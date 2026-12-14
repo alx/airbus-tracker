@@ -3,8 +3,8 @@
 #
 # Steps (idempotent; log: data/manifests/daily-update.log):
 #   1. refresh the adsb.lol release inventory
-#   2. compute missing 2026 prod days (upstream release, no local parquet)
-#   3. ingest them via the resumable backfill.sh range machinery
+#   2. compute missing prod days in the current and previous archive years (upstream release, no local parquet)
+#   3. ingest them via backfill.sh, serially
 #   4. rebuild BOTH tiers (make tiers) - the public cutoff rolls forward
 #      daily even when no new archive day lands
 #   5. make validate (integrity + no-leak gate on dist/public)
@@ -37,65 +37,89 @@ log() { printf '%s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$*" | tee -a "$LOG"; 
 log "daily-update start (dry-run=$DRY, log=$LOG)"
 
 # --- 1. refresh inventory ---------------------------------------------------
-if ! "$PY" scripts/adsblol/discover_releases.py >>"$LOG" 2>&1; then
-    log "discover FAILED; inventory not refreshed (retry later)"
-    exit 1
+# Keep checking the previous archive for delayed releases across the UTC
+# boundary. Refresh the moving release pages rather than replaying old cache.
+today="$(date -u +%F)" || exit 1
+year="${today:0:4}"
+years=("$year")
+if (( year > 2026 )); then
+    years=("$((year - 1))" "$year")
 fi
-log "inventory refreshed"
+optional_year=
+if (( year > 2026 )) && [[ "${today:5}" < "01-15" ]]; then
+    optional_year="$year"
+fi
+for archive_year in "${years[@]}"; do
+    args=(--year "$archive_year" --fresh)
+    if [[ "$archive_year" == "$optional_year" ]]; then
+        args+=(--allow-missing-repo)
+    fi
+    if ! "$PY" scripts/adsblol/discover_releases.py "${args[@]}" >>"$LOG" 2>&1; then
+        log "discover FAILED for $archive_year (retry later)"
+        exit 1
+    fi
+    log "archive checked: $archive_year"
+done
 
 # --- 2. missing days ---------------------------------------------------------
 missing_list() {
-    "$PY" - <<'PYEOF'
+    "$PY" - "$optional_year" "${years[@]}" <<'PYEOF'
 import json
+import sys
 from pathlib import Path
 
-root = Path(".").resolve()
-inv_path = root / "data/manifests/release_inventory.json"
-if not inv_path.exists():
-    raise SystemExit("no release_inventory.json; run discover first")
-inv = json.loads(inv_path.read_text())
-days = inv.get("days", {})
-have = {p.name[:-len(".parquet")]
-        for p in (root / "data/derived/daily").glob("*.parquet")
-        if ".points." not in p.name}
-for d in sorted(days):
-    if d.startswith("2026") and "prod" in days[d].get("pods", {}) \
-            and d not in have:
-        print(d)
+optional_year, *years = sys.argv[1:]
+manifests = Path("data/manifests")
+daily = Path("data/derived/daily")
+for year in years:
+    suffix = "" if year == "2026" else f"-{year}"
+    inv_path = manifests / f"release_inventory{suffix}.json"
+    try:
+        inv = json.loads(inv_path.read_text())
+    except FileNotFoundError:
+        if year == optional_year:
+            continue
+        raise
+    for ds, entry in sorted(inv["days"].items()):
+        if (ds.startswith(f"{year}-") and "prod" in entry.get("pods", {})
+                and not (daily / f"{ds}.parquet").is_file()):
+            print(ds)
 PYEOF
 }
 
 MISSING="$(missing_list)" || { log "could not compute missing days"; exit 1; }
 
 if [[ -z "$MISSING" ]]; then
-    log "up to date: no missing 2026 prod days"
+    log "up to date: no missing prod days in ${years[*]}"
 else
-    count="$(printf '%s\n' "$MISSING" | grep -c .)"
-    from_d="$(printf '%s\n' "$MISSING" | head -1)"
-    to_d="$(printf '%s\n' "$MISSING" | tail -1)"
-    log "$count missing day(s) in range $from_d..$to_d (processed days skip)"
+    mapfile -t missing_days <<<"$MISSING"
+    log "${#missing_days[@]} missing prod day(s): ${missing_days[*]}"
     if [[ "$DRY" == "1" ]]; then
-        log "dry-run: would ingest $count day(s), then make tiers + validate"
+        log "dry-run: would ingest ${#missing_days[@]} day(s), then make tiers + validate"
         log "daily-update done (dry-run)"
         exit 0
     fi
     # --- 3. ingest (race guard: never while a backfill or reparse runs) -------
-    if pgrep -f "backfill.sh 2026" >/dev/null 2>&1; then
+    # Match the actual script command, not the shell wrapper that launched it.
+    if pgrep -f '^([^ ]*/)?bash [^ ]*backfill[.]sh( |$)' >/dev/null 2>&1; then
         log "a backfill is running; refusing to race it (exit 3, retry later)"
         exit 3
     fi
-    # A reparse re-ingests the same daily parquets this run would touch, so it
-    # must exclude a daily update for its whole duration (up to ~46 h).
-    if pgrep -f "reparse.sh" >/dev/null 2>&1; then
+    if pgrep -f '^([^ ]*/)?bash [^ ]*reparse[.]sh( |$)' >/dev/null 2>&1; then
         log "a reparse is running; refusing to race it (exit 3, retry later)"
         exit 3
     fi
-    if ! BACKFILL_LOG="$LOG" "$HERE/backfill.sh" "$from_d" "$to_d" >>"$LOG" 2>&1; then
-        log "backfill range returned non-zero; continuing to tier rebuild"
+    # Pass exact eligible days. A range spanning the boundary could include
+    # dates the provider hasn't released or days with only a staging pod.
+    for ds in "${missing_days[@]}"; do
+        if ! BACKFILL_LOG="$LOG" "$HERE/backfill.sh" "$ds" "$ds" >>"$LOG" 2>&1; then
+            log "backfill for $ds returned non-zero; continuing"
+        fi
+    done
+    remaining="$(missing_list)" || { log "could not recheck missing days"; exit 1; }
+    if [[ -n "$remaining" ]]; then
+        log "WARNING: still missing prod day(s); next run retries: ${remaining//$'\n'/ }"
     fi
-    after="$(missing_list | grep -c . || true)"
-    log "ingest pass complete; still missing: $after day(s)"
-    (( after > 0 )) && log "WARNING: $after day(s) still missing (no release, disk guard, or ingest failure); next run retries"
 fi
 
 if [[ "$DRY" == "1" ]]; then

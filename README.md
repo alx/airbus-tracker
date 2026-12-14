@@ -152,6 +152,21 @@ requires of you, are in [`LICENSE-DATA.md`](LICENSE-DATA.md).
 This is an independent research project, not affiliated with or endorsed by
 Airbus or Toulouse-Blagnac Airport.
 
+## Daily archive rollover
+
+The publisher's `scripts/daily_update.sh` (or `make daily-update`) refreshes
+the current UTC archive year and, starting in 2027, the previous year. This
+picks up late December releases after the rollover. New years use
+`release_inventory-YYYY.json`; the original 2026 inventory keeps its name.
+During January 1–14, a not-yet-created new-year archive is pending if no
+inventory exists yet. Other discovery failures stop the run.
+
+After updating the publisher checkout, run `scripts/daily_update.sh --dry-run`
+there to verify eligible archive dates. This refreshes manifests but does not
+ingest, build, or publish. After the first January archive is published,
+verify its observation date in the published daily dataset; a successful
+Pages deploy by itself does not prove that new data arrived.
+
 ## GitHub Pages
 
 [The project site](https://alx.github.io/toulouse-airbus-tracker/) deploys from

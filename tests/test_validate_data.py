@@ -149,5 +149,26 @@ class TestAnomalyDays(unittest.TestCase):
             self.assertEqual(vd._anomaly_days(p), set())
 
 
+class TestMultiYearInventory(unittest.TestCase):
+    def test_uses_each_years_flags_and_keeps_unknown_year_strict(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            manifests = Path(tmp)
+            (manifests / "release_inventory.json").write_text(json.dumps({
+                "days": {"2026-12-31": {"pods": {}, "anomaly": None}},
+            }))
+            (manifests / "release_inventory-2027.json").write_text(json.dumps({
+                "days": {"2027-01-01": {"pods": {"prod": {}},
+                                        "anomaly": "undersized"}},
+            }))
+            uncovered = {"2026-12-31", "2027-01-01", "2028-01-01"}
+            no_release, anomalous = vd._upstream_gap_dates(manifests, uncovered)
+            self.assertEqual(no_release, {"2026-12-31"})
+            self.assertEqual(anomalous, {"2027-01-01"})
+            self.assertEqual(vd.classify_gaps(
+                uncovered, "2028-02-01", no_release, anomalous,
+                {"2027-01-01", "2028-01-01"},
+            ), (["2026-12-31"], ["2027-01-01"], ["2028-01-01"], 0))
+
+
 if __name__ == "__main__":
     unittest.main()

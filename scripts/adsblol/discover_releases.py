@@ -197,6 +197,8 @@ def missing_days(inv: dict, start: date, end: date) -> list[str]:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--fresh", action="store_true", help="ignore cached pages")
+    ap.add_argument("--allow-missing-repo", action="store_true",
+                    help="allow a not-yet-created archive repository without an inventory")
     ap.add_argument("--out", default=None, help="output path for inventory json")
     ap.add_argument("--max-pages", type=int, default=30)
     ap.add_argument("--year", type=int, default=2026)
@@ -228,7 +230,14 @@ def main() -> int:
                       file=sys.stderr)
                 payload = None
         if payload is None:
-            payload, has_more = fetch_page(page, 100, token)
+            try:
+                payload, has_more = fetch_page(page, 100, token)
+            except urllib.error.HTTPError as exc:
+                if (exc.code == 404 and page == 1 and args.allow_missing_repo
+                        and not out_path.exists()):
+                    print(f"{REPO} not available yet; no inventory written")
+                    return 0
+                raise
             page_file.write_text(json.dumps(payload))
             print(f"  page {page}: {len(payload)} releases"
                   f"{' (final)' if not has_more else ''}")
