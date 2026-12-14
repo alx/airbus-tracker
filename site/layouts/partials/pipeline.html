@@ -17,9 +17,13 @@
 </section>
 <script defer src="{{ "js/pipeline.js" | relURL }}"></script>
 {{ else if not .IsHome }}
-<section class="wrap section">
-<h2 class="section-h">Awaiting flight records</h2>
+<link rel="stylesheet" href="{{ "css/pipeline.css" | relURL }}">
+<section class="wrap pipeline" id="pipeline" data-feed="{{ "data/daily.json" | relURL }}" data-summary="true">
+<h2 class="section-h">Daily aircraft observations</h2>
+<p role="status">Loading daily summaries…</p>
+<div id="pipe-detail"></div>
 <p>This release contains daily summaries. Inventory and ageing estimates will appear once the data publisher exports reconstructed flight legs.</p>
 <a href="{{ "test-flights/" | relURL }}">Browse candidate test flights →</a>
 </section>
+<script defer src="{{ "js/pipeline.js" | relURL }}"></script>
 {{ end }}

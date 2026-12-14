@@ -110,3 +110,28 @@
 .pipeline .pipe-warn {
   color: var(--warn);
 }
+
+#calendar h3 { margin-top: 0; }
+.pipe-calendar {
+  display: grid;
+  grid-template-columns: 3.5rem repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 1.25rem;
+  text-align: center;
+  font: 0.85rem var(--mono);
+  align-items: center;
+}
+.pipe-calendar span {
+  margin: 0;
+  background: var(--surface-2);
+  padding: 0.45rem 0;
+  border-radius: 4px;
+}
+.pipe-calendar span:empty { background: transparent; }
+.pipe-calendar .pipe-disrupted { box-shadow: inset 0 -2px var(--warn); }
+.pipe-calendar b { padding-top: 0.4rem; color: var(--accent); }
+@media (max-width: 560px) {
+  #calendar { padding: 0.6rem; }
+  .pipe-calendar { font-size: 0.7rem; gap: 2px; grid-template-columns: 2.5rem repeat(7, 1fr); }
+  #calendar select { max-width: 100%; }
+}
