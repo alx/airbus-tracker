@@ -1,0 +1,115 @@
+.programmes {
+  --fleet: #244eb0;
+  --repeat: #169588;
+  padding-bottom: 48px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.55;
+}
+.programmes .stamp {
+  margin: 0;
+  padding: 10px 0;
+  font-size: 14px;
+  color: var(--text-dim);
+  border-block: 1px solid var(--border);
+}
+.programmes h2, .programmes legend {
+  margin: 28px 0 8px;
+  font: normal clamp(23px, 3vw, 30px)/1.2 var(--display);
+  letter-spacing: -.025em;
+}
+.programmes p { max-width: 90ch; margin-block: 8px 16px; }
+.programmes .scroll { overflow: auto; max-height: 580px; }
+.programmes table {
+  width: 100%;
+  border-spacing: 0;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.programmes th, .programmes td {
+  text-align: right;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.programmes th:first-child { text-align: left; }
+.programmes thead th {
+  color: var(--text-dim);
+  background: var(--bg-alt);
+  font-size: 13px;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.programmes tbody th { background: white; position: sticky; left: 0; }
+.programmes tbody tr:hover th { color: var(--accent); }
+.programmes td small { display: inline-block; color: #35506a; min-width: 44px; font-size: 13px; }
+.programmes .key { font-size: 13px; color: var(--text-dim); max-width: none; }
+.programmes fieldset { margin: 30px 0 0; border: 0; min-width: 0; padding: 0; }
+.programmes legend { padding: 0 0 6px; }
+.programmes input { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; }
+.programmes label {
+  font-size: 14px;
+  display: inline-block;
+  background: var(--surface-2);
+  padding: 9px 14px;
+  margin: 3px 1px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.programmes input:checked + label { background: var(--fleet); color: white; }
+.programmes input:focus-visible + label { outline: 2px solid var(--text); outline-offset: 2px; }
+.programmes .view { display: none; }
+#p0:checked ~ .v0, #p1:checked ~ .v1, #p2:checked ~ .v2,
+#p3:checked ~ .v3, #p4:checked ~ .v4 { display: block; }
+.programmes .chart {
+  display: grid;
+  grid-template-columns: repeat(13,minmax(0,1fr));
+  gap: 8px;
+  text-align: center;
+  font-size: 13px;
+  align-items: end;
+}
+.programmes .chart time { display: block; color: var(--text-dim); margin-top: 6px; }
+.programmes .bar {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 135px;
+  margin-top: 5px;
+  background: #f5f8fc;
+  border-bottom: 1px solid #9aacc8;
+}
+.programmes .bar b { background: var(--fleet); }
+.programmes .bar i { background: var(--repeat); }
+.programmes .blue { color: var(--fleet); }
+.programmes .teal { color: #047466; }
+.programmes .missing {
+  background: repeating-linear-gradient(135deg,#fafbfd 0 5px,#e6eef7 5px 6px);
+  color: var(--text-dim);
+}
+.programmes details { border-bottom: 1px solid var(--border); padding-block: 12px; }
+.programmes summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+.programmes .matrix { border-spacing: 3px; }
+.programmes .matrix td { text-align: center; border: none; }
+.programmes .matrix thead th:not(:first-child) { text-align: center; }
+@media (max-width: 720px) {
+  .programmes .chart { gap: 3px; font-size: 11px; }
+  .programmes .chart time { writing-mode: vertical-rl; margin-inline: auto; }
+  .programmes th, .programmes td { padding: 7px 5px; font-size: 12px; }
+  .programmes label { padding: 8px 10px; }
+  .programmes .matrix small { display: block; }
+  .programmes .matrix th { white-space: normal; font-size: 11px; }
+  .programmes .matrix tbody th { white-space: nowrap; }
+  .programmes thead th { white-space: normal; }
+  .programmes td small { display: block; min-width: 0; font-size: 11px; }
+}
+.programmes .stamp { max-width: none; }
+.programmes .hero { padding-block: 20px 10px; }
+.programmes .mature { padding: 14px; border-left: 3px solid var(--repeat); background: var(--bg-alt); margin: 15px 0; }
+.programmes .mature h3 { margin: 0; font-size: 17px; }
+.programmes .mature p { font-size: 14px; }
+.programmes .mature > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px; padding: 6px 0; font-size: 14px; }
+@media (max-width: 480px) {
+  .programmes .comparison th, .programmes .comparison td { padding-inline: 3px; white-space: normal; font-size: 11px; }
+  .programmes .comparison th:first-child { width: 30%; }
+  .programmes .matrix td { padding: 4px 2px; }
+}

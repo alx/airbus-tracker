@@ -6,6 +6,11 @@ from collections import Counter, defaultdict
 from datetime import date, timedelta
 from statistics import median
 
+if __package__:
+    from .programmes import publish_programmes
+else:
+    from programmes import publish_programmes
+
 TEST = "test_flight_candidates"
 BELUGA = "beluga_movements"
 AREA = "unique_aircraft"
@@ -156,10 +161,12 @@ def publish(site):
     data = site / "static/data"
     rows = index_daily(json.loads((data / "daily.json").read_text()))
     with (data / "downloads/events.csv").open(encoding="utf-8-sig", newline="") as stream:
-        report = brief(rows, event_index(csv.DictReader(stream)))
+        events = event_index(csv.DictReader(stream))
+    report = brief(rows, events)
     payload = json.dumps(report, allow_nan=False)
     (site / "data").mkdir(exist_ok=True)
     (site / "data/economy.json").write_text(payload)
+    publish_programmes(site, {d: row[TEST] for d, row in rows.items()}, events)
     (data / "economic-brief.json").write_text(payload)
     with (data / "economic-history.csv").open("w", newline="") as stream:
         writer = csv.writer(stream)

@@ -63,7 +63,7 @@ def main(archive):
                        env={**os.environ, "TOULOUSE_SITE_URL": BASE})
         subprocess.run(["hugo", "--minify", "--baseURL", BASE, "--destination", str(DEST),
                         "--cleanDestinationDir"], cwd=work / "site", check=True)
-    for page in ("index.html", "data/index.html", "aircraft/index.html", "pipeline/index.html"):
+    for page in ("index.html", "data/index.html", "aircraft/index.html", "pipeline/index.html", "programmes/index.html"):
         if BASE not in (DEST / page).read_text():
             raise ValueError(f"Unexpected base URL in {page}")
 
