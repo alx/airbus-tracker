@@ -26,7 +26,7 @@ The site reads `indicators.json`, `daily.json`, `monthly.json`,
 ## Release versioning
 
 Every dataset is published with a release manifest at
-[`/data/release.json`](/data/release.json) that records which snapshot you are
+[`/data/release.json`]({{< relurl "/data/release.json" >}}) that records which snapshot you are
 looking at, a SHA-256 checksum for each file, the processed window, and the data
 quality summary.
 
@@ -44,6 +44,6 @@ If you need a subset, download the file and filter it locally.
 ## Schema and licence
 
 The aircraft registry, events, and metrics carry the fields documented on the
-[methodology](/methodology/) page. Derived data is shared under the
+[methodology]({{< relref "methodology" >}}) page. Derived data is shared under the
 **Open Database License (ODbL) 1.0**, as is the source
 [adsb.lol](https://www.adsb.lol/docs/open-data/historical) archive.

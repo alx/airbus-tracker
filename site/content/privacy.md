@@ -64,5 +64,5 @@ the section above for how to avoid them.
 ## Changes
 
 If this notice changes materially, the change is noted on the
-[changelog](/toulouse-airbus-monitoring/methodology/) and applies only to data
+[changelog]({{< relref "methodology" >}}) and applies only to data
 collected after it.

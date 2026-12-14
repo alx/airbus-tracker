@@ -1,0 +1,5 @@
+{{- $p := .Get 0 -}}
+{{- if not $p -}}
+  {{- errorf "relurl shortcode: a path is required" -}}
+{{- end -}}
+{{- strings.TrimPrefix "/" $p | relURL -}}

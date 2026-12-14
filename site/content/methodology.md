@@ -80,7 +80,7 @@ activity.
 ## Published figures are kept separate
 
 Airbus publishes its own production targets, delivery counts and backlog. Those
-figures live on a separate [reference page](/reference/) and are
+figures live on a separate [reference page]({{< relref "reference" >}}) and are
 deliberately kept apart from everything measured on this site.
 
 The reason is that the two kinds of number cannot be compared. This project

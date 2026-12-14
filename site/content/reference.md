@@ -98,16 +98,16 @@ build rate, and nothing here confirms or refutes any published figure.
 The full comparison, with its per-month detail and caveats, is published as
 machine-readable data:
 
-- [`delivery_reconciliation.json`](/data/reference/delivery_reconciliation.json) — per-month
+- [`delivery_reconciliation.json`]({{< relurl "/data/reference/delivery_reconciliation.json" >}}) — per-month
   comparison and caveats
-- [`fy-2025.json`](/data/reference/fy-2025.json) — the extracted
+- [`fy-2025.json`]({{< relurl "/data/reference/fy-2025.json" >}}) — the extracted
   audited figures, each with the sentence it came from
-- [`deliveries-annual.json`](/data/reference/deliveries-annual.json) — annual totals by programme
-- [`claim_validation.json`](/data/claim_validation.json) — every claim, its verdict, and the
+- [`deliveries-annual.json`]({{< relurl "/data/reference/deliveries-annual.json" >}}) — annual totals by programme
+- [`claim_validation.json`]({{< relurl "/data/claim_validation.json" >}}) — every claim, its verdict, and the
   evidence behind it
-- [`claims.yaml`](/data/reference/claims.yaml) — the register itself, so the predicates can be
+- [`claims.yaml`]({{< relurl "/data/reference/claims.yaml" >}}) — the register itself, so the predicates can be
   read rather than trusted
-- [`sources.yaml`](/data/reference/sources.yaml) — the known source document per financial year
+- [`sources.yaml`]({{< relurl "/data/reference/sources.yaml" >}}) — the known source document per financial year
 
 ## Airport traffic (published, not measured)
 
@@ -153,7 +153,7 @@ downloadable data so the extraction can be checked rather than trusted.
 
 ## Related
 
-- [Methodology](/methodology/) — why the reference layer exists
+- [Methodology]({{< relref "methodology" >}}) — why the reference layer exists
   and why it is kept separate from the observed indicators.
-- [Data](/data/) — downloadable files, including the extracted
+- [Data]({{< relref "data" >}}) — downloadable files, including the extracted
   reference figures.
