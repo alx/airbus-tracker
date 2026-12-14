@@ -82,6 +82,18 @@ def _anomaly_days(inventory_path: Path) -> set[str]:
             if isinstance(e, dict) and e.get("anomaly")}
 
 
+def _upstream_gap_dates(manifests: Path,
+                        uncovered: set[str]) -> tuple[set[str], set[str]]:
+    """Read the relevant per-year inventories without bridging unknown years."""
+    inventories = [
+        manifests / ("release_inventory.json" if year == "2026"
+                     else f"release_inventory-{year}.json")
+        for year in sorted({ds[:4] for ds in uncovered})
+    ]
+    return (set().union(*map(_days_without_release, inventories)),
+            set().union(*map(_anomaly_days, inventories)))
+
+
 def classify_gaps(
     uncovered: set[str],
     coverage_cutoff: str,
@@ -234,16 +246,14 @@ def main() -> int:
     # A day with no upstream release can never produce metrics, so it is not a
     # pipeline gap. Without this, one day missing from the archive would fail
     # validation forever with no action available.
-    no_release = _days_without_release(ROOT / "data" / "manifests" /
-                                       "release_inventory.json")
     # A day whose upstream release is flagged anomalous can ingest to zero
     # observations, so no metrics can exist either. That is an upstream data
     # problem, not a pipeline gap: re-running cannot fix it. It is reported
     # separately rather than silently passed, and ONLY when the tier is genuinely
     # empty - a day with a healthy release that yields nothing still fails, which
     # is what keeps this gate worth having.
-    anomalous = _anomaly_days(ROOT / "data" / "manifests" /
-                              "release_inventory.json")
+    no_release, anomalous = _upstream_gap_dates(
+        ROOT / "data" / "manifests", uncovered)
     empty = _empty_tier_days(con, daily_dir, sorted(uncovered))
     unreleased, upstream_empty, real_gaps, withheld = classify_gaps(
         uncovered, coverage_cutoff, no_release, anomalous, empty)
