@@ -22,7 +22,7 @@
           <td>{{ with $panel.current }}<b>{{ index . $key }}</b>
           {{ with $panel.change }}<small>{{ printf "%+.0f" (index . $key) }}</small>{{ end }}{{ else }}—{{ end }}</td>
         {{ end }}
-        <td>{{ with .current.mean }}{{ . }}{{ else }}—{{ end }}</td></tr>
+        <td>{{ with .current }}{{ .mean | default "—" }}{{ else }}—{{ end }}</td></tr>
       {{ end }}</tbody>
     </table>
   </div>
