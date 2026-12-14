@@ -199,11 +199,16 @@ def main() -> int:
     ap.add_argument("--fresh", action="store_true", help="ignore cached pages")
     ap.add_argument("--out", default=None, help="output path for inventory json")
     ap.add_argument("--max-pages", type=int, default=30)
+    ap.add_argument("--year", type=int, default=2026)
     args = ap.parse_args()
+    global REPO, API
+    REPO = f"adsblol/globe_history_{args.year}"
+    API = f"https://api.github.com/repos/{REPO}/releases"
+    suffix = "" if args.year == 2026 else f"-{args.year}"
 
     root = project_root()
-    out_path = Path(args.out) if args.out else root / "data/manifests/release_inventory.json"
-    cache = out_path.parent / "release_pages"
+    out_path = Path(args.out) if args.out else root / f"data/manifests/release_inventory{suffix}.json"
+    cache = out_path.parent / f"release_pages{suffix}"
     cache.mkdir(parents=True, exist_ok=True)
 
     token = _gh_token()
@@ -239,7 +244,7 @@ def main() -> int:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(inv, indent=2))
 
-    year_start, year_end = date(2026, 1, 1), date(2026, 12, 31)
+    year_start, year_end = date(args.year, 1, 1), date(args.year, 12, 31)
     # Only count days up to the last published archive: later days are not
     # missing, the archive simply has not been published yet.
     if inv["date_range"]:
@@ -251,9 +256,9 @@ def main() -> int:
 
     print(f"\nreleases: {inv['release_count']}  dates: {inv['date_count']}  "
           f"range: {inv['date_range']}")
-    print(f"2026 prod days: {len(prod_days)}  total prod bytes: "
+    print(f"{args.year} prod days: {len(prod_days)}  total prod bytes: "
           f"{prod_bytes / 1e9:.1f} GB ({prod_bytes / 2**40:.2f} TiB)")
-    print(f"2026 dates missing a release: {len(gaps)} "
+    print(f"{args.year} dates missing a release: {len(gaps)} "
           f"{gaps[:5]}{'...' if len(gaps) > 5 else ''}")
     print(f"anomalous (undersized) prod days: {anomalies}")
     print(f"wrote {out_path}")

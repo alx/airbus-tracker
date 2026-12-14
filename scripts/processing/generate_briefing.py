@@ -90,7 +90,7 @@ def build(days: int) -> tuple[str, dict]:
 
     # Aircraft first observed inside the window.
     newly = [r for r in itineraries.get("aircraft", [])
-             if lo <= (r.get("first_seen") or "") <= hi]
+             if lo <= (r.get("first_observed") or "") <= hi]
     newly.sort(key=lambda r: (r.get("category") or "", r.get("registration") or ""))
 
     # Airbus industrial links observed.
@@ -113,7 +113,7 @@ def build(days: int) -> tuple[str, dict]:
         "newly_observed_sample": [
             {"icao": r.get("icao"), "registration": r.get("registration"),
              "actype": r.get("actype"), "category": r.get("category"),
-             "first_seen": r.get("first_seen")}
+             "first_seen": r.get("first_observed")}
             for r in newly[:8]
         ],
         "airbus_site_links": site_links[:5],
@@ -138,7 +138,7 @@ def build(days: int) -> tuple[str, dict]:
     L.append("| --- | --- |")
     L.append(f"| Aircraft with industrial activity (aircraft-days) | {fmt(payload['totals']['airbus_related_aircraft_days'])} |")
     L.append(f"| Candidate test-flight aircraft-days | {fmt(payload['totals']['test_flight_candidate_days'])} |")
-    L.append(f"| Beluga observations | {fmt(payload['totals']['beluga_movements'])} |")
+    L.append(f"| Beluga flight days | {fmt(payload['totals']['beluga_movements'])} |")
     L.append(f"| Aircraft first observed in Toulouse | {fmt(len(newly))} |")
     L.append("")
 
@@ -217,6 +217,13 @@ def build(days: int) -> tuple[str, dict]:
                  f"denominator depends on ADS-B coverage.")
         L.append("")
 
+    industrial_data = load("industrial.json", {})
+    if industrial_data.get("as_of") == hi:
+        payload["pipeline"] = industrial_data["briefing"]
+        L.extend(["## Observed production candidates", ""])
+        for key in ("active", "aged", "inactive"):
+            L.append(f"- {key.capitalize()} at period end: {fmt(payload['pipeline']['metrics'][key])}")
+        L.extend(["", "Aged means over 30 days since first local test. Inactive means more than 14 days without a local movement. Coverage limits apply.", ""])
     L.append("---")
     L.append("")
     L.append("All figures are generated from the published datasets. Candidate "

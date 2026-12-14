@@ -1,0 +1,17 @@
+<link rel="stylesheet" href="{{ "css/pipeline.css" | relURL }}">
+<section class="wrap pipeline" id="pipeline" data-feed="{{ "data/industrial.json" | relURL }}" data-home="{{ "" | relURL }}" data-compact="{{ .IsHome }}">
+<div class="pipe-heading"><h2>{{ if .IsHome }}Industrial pipeline{{ else }}Observed inventory{{ end }}</h2>
+{{ if .IsHome }}<a href="{{ "pipeline/" | relURL }}">Explore aircraft and forecasts →</a>{{ else }}<a href="{{ "api/v1/manifest.json" | relURL }}">Data manifest ↗</a>{{ end }}</div>
+<p role="status">Loading observation coverage…</p>
+<div id="pipe-summary"></div>
+{{ if not .IsHome }}
+<div id="pipe-detail"></div>
+<details open><summary>How to read these estimates</summary>
+<p>Entry requires a local LFBO round trip lasting at least five minutes by a test candidate after 30 days of archive coverage, with no earlier observed LFBO movement for that address. An outbound flight to a different airport removes it from the open count. Later local evidence reopens it.</p>
+<p>Aircraft already present at the start, missing tracks, reused addresses and registration changes can bias the count. Summary days have fewer recoverable legs. A full day means the parser processed boundaries, with no guarantee of uninterrupted reception. Aged means over 30 days since entry. Durations use Kaplan–Meier estimates including open cases.</p>
+<p>The experimental nowcast estimates month-end exits for the current cohort, excluding future entrants. Historical simulations use the evidence available by each simulated date. Build vintages are recorded separately. All figures are independent estimates from adsb.lol under ODbL 1.0.</p>
+</details>
+<p><a href="{{ "api/v1/indicators/daily.csv" | relURL }}">Daily CSV</a> · <a href="{{ "api/v1/aircraft/lifecycle.json" | relURL }}">Aircraft JSON</a> · <a href="{{ "api/v1/forecasts/vintages.json" | relURL }}">Forecast vintages</a> · <a href="{{ "api/v1/alerts.json" | relURL }}">Alerts</a></p>
+{{ end }}
+</section>
+<script defer src="{{ "js/pipeline.js" | relURL }}"></script>

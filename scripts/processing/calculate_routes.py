@@ -29,7 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from tiering import add_tier_args, is_public_date, resolve_cutoff  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-DAILY = ROOT / "data" / "derived" / "daily" / "*.parquet"
+DAILY = ROOT / "data" / "derived" / "legs" / "*.parquet"
 AIRPORTS = ROOT / "data" / "reference" / "airports.json"
 OUT = ROOT / "site" / "static" / "data" / "routes.json"
 

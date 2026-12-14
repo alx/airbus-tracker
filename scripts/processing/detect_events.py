@@ -29,6 +29,7 @@ from pathlib import Path
 
 import duckdb  # pyright: ignore[reportMissingImports]
 import polars as pl  # pyright: ignore[reportMissingImports]
+from calculate_metrics import looks_like_flight
 from tiering import add_tier_args, resolve_cutoff
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -72,7 +73,7 @@ def build_events(daily_dir: Path, registry: dict[str, dict],
         SELECT date, icao, registration, actype, callsign,
                first_ts, last_ts, points, local_points,
                was_on_ground, max_alt_ft, min_dist_km, new_leg_count
-        FROM read_parquet(?)
+        FROM read_parquet(?, union_by_name=true) ORDER BY date, icao
     """, [paths]).fetchall()
     cols = ("date", "icao", "registration", "actype", "callsign", "first_ts",
             "last_ts", "points", "local_points", "was_on_ground", "max_alt_ft",
@@ -125,7 +126,7 @@ def build_events(daily_dir: Path, registry: dict[str, dict],
         # first_observation: this is the earliest day the aircraft appears.
         if days_seen[icao][0] == date:
             emit(date, icao, rec, "first_observation",
-                 f"first observation in the available 2026 dataset on {date}",
+                 f"first observation in the available dataset on {date}",
                  "OBSERVED", "archive day boundary")
 
         # repeated_activity: seen on more than one distinct day.
@@ -135,7 +136,7 @@ def build_events(daily_dir: Path, registry: dict[str, dict],
                  "OBSERVED", "cross-day aggregation")
 
         # test_flight_candidate: classified candidate with local activity.
-        if cat in ("test_candidate", "beluga"):
+        if cat == "test_candidate" and looks_like_flight(rec):
             min_dist = rec.get("min_dist_km")
             local = min_dist is not None and float(min_dist) <= 3.0
             if local:
@@ -143,8 +144,8 @@ def build_events(daily_dir: Path, registry: dict[str, dict],
                      f"{cat} with local activity within 3 km of LFBO; {evidence}",
                      conf, method)
 
-        # beluga_movement: any Beluga observation that day.
-        if cat == "beluga":
+        # beluga_movement: a flying Beluga that day.
+        if cat == "beluga" and looks_like_flight(rec):
             emit(date, icao, rec, "beluga_movement",
                  f"Beluga freighter observed; {evidence}",
                  conf, method)

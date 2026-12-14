@@ -37,7 +37,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from tiering import add_tier_args, is_public_date, resolve_cutoff  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-DAILY = ROOT / "data" / "derived" / "daily" / "*.parquet"
+DAILY = ROOT / "data" / "derived" / "legs" / "*.parquet"
 OUT = ROOT / "site" / "static" / "data" / "movements.json"
 
 # Airport codes are stored as given by the reference table. A movement is only
@@ -156,17 +156,14 @@ def build(rows: list[dict]) -> dict:
             if rec.get("arr_country"):
                 arr_country[rec["arr_country"]] += 1
 
-        # The outbound leg of the day is the LAST departure, not the first:
-        # an aircraft that started the day at Madrid and flew to Toulouse has
-        # dep=LEMD but last_dep=LFBO for the leg that actually left.
-        last_dep = rec.get("last_dep_airport")
-        if tight(last_dep, rec.get("dep_dist_km")) and arr_ok and last_dep != arr:
-            same_day_routes[(last_dep, arr)] += 1
-            if rec.get("last_dep_country") and rec.get("arr_country"):
-                route_countries[(rec["last_dep_country"], rec["arr_country"])] += 1
-
+        # Both endpoints now belong to one chronological leg.
         if dep_ok and arr_ok and dep != arr:
             routes[(dep, arr)] += 1
+            if (rec.get("dep_ts") is not None and rec.get("arr_ts") is not None
+                    and rec["dep_ts"] // 86400 == rec["arr_ts"] // 86400):
+                same_day_routes[(dep, arr)] += 1
+            if rec.get("dep_country") and rec.get("arr_country"):
+                route_countries[(rec["dep_country"], rec["arr_country"])] += 1
 
     def top(counter: Counter, n: int = 20) -> list[dict]:
         return [{"key": k, "count": v} for k, v in counter.most_common(n)]
@@ -186,8 +183,8 @@ def build(rows: list[dict]) -> dict:
         "definitions": {
             "unique_aircraft": "distinct ICAO hex with at least one O/D record",
             "activity_days": "distinct dates carrying O/D evidence",
-            "departures": "aircraft-days whose departure airport is known",
-            "arrivals": "aircraft-days whose arrival airport is known",
+            "departures": "leg records whose departure airport is known",
+            "arrivals": "leg records whose arrival airport is known",
             "route": "one departure airport paired with one arrival airport",
         },
         # The three quantities the review says must never be mixed.

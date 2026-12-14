@@ -208,6 +208,10 @@ impl AirportIndex {
 /// storing a track.
 #[derive(Default, Clone)]
 struct OdState {
+    // Compact boundary witnesses on the unclipped trace. A missing airport
+    // remains a boundary so an unknown landing cannot join unrelated legs.
+    boundaries: Vec<String>,
+    peak: Option<i32>,
     dep_airport: Option<String>,
     dep_country: Option<String>,
     dep_ts: Option<f64>,
@@ -236,6 +240,15 @@ struct OdState {
 }
 
 impl OdState {
+    fn boundary(&mut self, kind: &str, ts: f64, airport: Option<(&str, &str, f64)>) {
+        let (code, country, distance) = airport.unwrap_or(("", "", -1.0));
+        self.boundaries.push(format!(
+            "{kind},{ts},{code},{country},{distance:.3},{}",
+            self.peak.unwrap_or(-1)
+        ));
+        self.peak = None;
+    }
+
     /// Record one point, in timestamp order, for this aircraft.
     fn observe(
         &mut self,
@@ -247,7 +260,16 @@ impl OdState {
         idx: &AirportIndex,
     ) {
         if on_ground {
-            if let Some((a, d)) = idx.nearest(lat, lon) {
+            let airport = idx.nearest(lat, lon);
+            if self.airborne {
+                self.boundary(
+                    "A",
+                    ts,
+                    airport.map(|(a, d)| (a.code(), a.country.as_str(), d)),
+                );
+            }
+            self.last_ground = self.last_ground.take().filter(|_| airport.is_some());
+            if let Some((a, d)) = airport {
                 self.saw_ground = true;
                 let code = a.code().to_string();
                 let cc = a.country.clone();
@@ -272,7 +294,12 @@ impl OdState {
         } else {
             // First airborne point after a grounded stretch closes an origin.
             if !self.airborne {
-                if let Some((code, cc, gts, gd, gir)) = self.last_ground.clone() {
+                let ground = self
+                    .last_ground
+                    .take()
+                    .filter(|g| (0.0..=900.0).contains(&(ts - g.2)));
+                if let Some((code, cc, gts, gd, gir)) = ground {
+                    self.boundary("D", gts, Some((&code, &cc, gd)));
                     if self.dep_airport.is_none() {
                         self.dep_airport = Some(code.clone());
                         self.dep_country = Some(cc.clone());
@@ -287,6 +314,8 @@ impl OdState {
                     self.last_dep_ts = Some(gts);
                     self.last_dep_dist_km = Some(gd);
                     self.last_dep_in_region = gir;
+                } else {
+                    self.boundary("D", ts, None);
                 }
             }
             self.airborne = true;
@@ -785,7 +814,12 @@ fn parse_points(
             if (-90.0..=90.0).contains(&la) && (-180.0..=180.0).contains(&lo) {
                 let ts = meta.base_ts + off;
                 let in_region = haversine_km(area.lat, area.lon, la, lo) <= area.radius_km;
-                stats.od.observe(on_ground, la, lo, ts, in_region, idx);
+                if on_ground || alt_ft.is_some() {
+                    stats.od.observe(on_ground, la, lo, ts, in_region, idx);
+                    if !on_ground {
+                        stats.od.peak = stats.od.peak.max(alt_ft);
+                    }
+                }
             }
         }
 
@@ -1072,7 +1106,12 @@ fn main() {
     //
     // One trace file is one aircraft's day, so the per-file O/D state is that
     // aircraft's O/D. `od_by_icao` is filled in the merge loop above.
-    let daily_facts = collapse_daily(&merged, area.radius_km, &od_by_icao);
+    let mut daily_facts = collapse_daily(&merged, area.radius_km, &od_by_icao);
+    if airport_index.is_none() {
+        for fact in &mut daily_facts {
+            fact.boundaries = "unavailable".into();
+        }
+    }
     let mut daily_rows = daily_facts.len();
     if let Some(path) = daily_out.as_deref() {
         let d = date.clone().unwrap_or_else(|| "unknown".to_string());
@@ -1228,6 +1267,31 @@ fn _unused(_: HashMap<String, String>) {}
 mod tests {
     use super::*;
 
+    #[test]
+    fn preserves_every_boundary_before_clipping() {
+        let idx = AirportIndex::from_json(
+            br#"[{"icao":"LFBO","cc":"FR","lat":43.63,"lon":1.36},{"icao":"LEMD","cc":"ES","lat":40.47,"lon":-3.56}]"#, 8.0
+        ).unwrap();
+        let mut od = OdState::default();
+        for (t, ground, lat, lon) in [
+            (0., true, 43.63, 1.36),
+            (30., false, 43.63, 1.36),
+            (3000., true, 40.47, -3.56),
+            (3980., true, 40.47, -3.56),
+            (4000., false, 40.47, -3.56),
+            (7000., true, 43.63, 1.36),
+        ] {
+            od.observe(ground, lat, lon, t, true, &idx);
+        }
+        assert_eq!(
+            od.boundaries
+                .iter()
+                .map(|s| s.split(',').nth(2).unwrap())
+                .collect::<Vec<_>>(),
+            ["LFBO", "LEMD", "LEMD", "LFBO"]
+        );
+    }
+
     fn tls() -> Area {
         Area {
             lat: 43.6291,
@@ -1363,6 +1427,7 @@ mod tests {
 /// One aircraft's activity on one day: the atomic fact the site aggregates.
 #[derive(Default, Clone)]
 struct DailyAircraftFact {
+    boundaries: String,
     icao: String,
     registration: Option<String>,
     actype: Option<String>,
@@ -1492,6 +1557,7 @@ fn collapse_daily(
     // that were actually grounded somewhere can have an O/D.
     for rec in out.iter_mut() {
         if let Some(od) = od_by_icao.get(&rec.icao) {
+            rec.boundaries = od.boundaries.join(";");
             rec.dep_airport = od.dep_airport.clone();
             rec.dep_country = od.dep_country.clone();
             rec.dep_ts = od.dep_ts;
@@ -1547,6 +1613,7 @@ fn write_daily_parquet(
         Field::new("last_dep_airport", DataType::Utf8, true),
         Field::new("last_dep_country", DataType::Utf8, true),
         Field::new("last_dep_ts", DataType::Float64, true),
+        Field::new("boundaries", DataType::Utf8, false),
         Field::new("ground_airports", DataType::Int32, false),
     ]));
 
@@ -1661,6 +1728,12 @@ fn write_daily_parquet(
         std::sync::Arc::new(Float64Array::from(
             facts.iter().map(|f| f.last_dep_ts).collect::<Vec<_>>(),
         )),
+        std::sync::Arc::new(StringArray::from(
+            facts
+                .iter()
+                .map(|f| f.boundaries.clone())
+                .collect::<Vec<_>>(),
+        )),
         std::sync::Arc::new(Int32Array::from(
             facts
                 .iter()
@@ -1758,6 +1831,7 @@ mod daily_tests {
 /// Files can repeat an ICAO, so this keeps the earliest departure, the first
 /// arrival, and the widest ground-airport count rather than overwriting.
 fn merge_od(dst: &mut OdState, src: &OdState) {
+    dst.boundaries.extend_from_slice(&src.boundaries);
     if src.dep_airport.is_some() {
         let take = match (&dst.dep_airport, dst.dep_ts, src.dep_ts) {
             (None, _, _) => true,

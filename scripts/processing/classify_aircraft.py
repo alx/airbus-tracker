@@ -236,10 +236,13 @@ def classify(reg: dict, rules: dict) -> dict:
     # --- activity: what it was SEEN DOING -----------------------------
     # Derived from behaviour, not identity: a test airframe parked for a month
     # is "local_presence", not a test flight.
-    if is_beluga and local:
+    from calculate_metrics import looks_like_flight
+    if is_beluga and local and looks_like_flight(reg):
         activity = "logistics_movement"
-    elif strong >= 1 and local:
+    elif category == "test_candidate" and local and looks_like_flight(reg):
         activity = "candidate_test_flight"
+    elif category in ("test_candidate", "beluga"):
+        activity = "local_presence"
     elif local:
         # Ordinary traffic that happens to come close: clearly NOT industrial.
         activity = "ordinary_commercial_operation" if not is_airbus_type \
@@ -268,8 +271,8 @@ def build_registry(files: list[Path], con: duckdb.DuckDBPyConnection) -> list[di
     paths = [str(p) for p in files]
     rows = con.execute("""
         SELECT icao,
-               arbitrary(registration) FILTER (WHERE registration IS NOT NULL),
-               arbitrary(actype) FILTER (WHERE actype IS NOT NULL),
+               arg_max(registration, date) FILTER (WHERE registration IS NOT NULL),
+               arg_max(actype, date) FILTER (WHERE actype IS NOT NULL),
                min(first_ts),
                max(last_ts),
                sum(points),
@@ -280,9 +283,9 @@ def build_registry(files: list[Path], con: duckdb.DuckDBPyConnection) -> list[di
                min(min_dist_km),
                sum(new_leg_count),
                count(*),
-               string_agg(DISTINCT callsign, '|')
-        FROM read_parquet(?)
-        GROUP BY icao
+               string_agg(DISTINCT callsign, '|' ORDER BY callsign)
+        FROM read_parquet(?, union_by_name=true)
+        GROUP BY icao ORDER BY icao
     """, [paths]).fetchall()
 
     out: list[dict] = []

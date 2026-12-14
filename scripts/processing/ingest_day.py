@@ -133,15 +133,16 @@ def ingest_one(ds: str, root: Path, args, log) -> dict:
         return record
 
     # 2. parse
-    raw_dir = root / "data/raw/adsblol/2026" / ds / "extracted"
+    raw_dir = root / "data/raw/adsblol" / ds[:4] / ds / "extracted"
     if not raw_dir.exists():
         record["status"] = "no_extracted_traces"
         return record
     parser = root / "rust/trace_parser/target/release/trace_parser"
-    if not parser.exists():
+    if not parser.exists() or (root / "rust/trace_parser/src/main.rs").stat().st_mtime > parser.stat().st_mtime:
         log("building Rust parser")
-        run(["mise", "exec", "--", "cargo", "build", "--release",
-             "--manifest-path", "rust/trace_parser/Cargo.toml"], root, log)
+        if run(["mise", "exec", "--", "cargo", "build", "--release",
+             "--manifest-path", "rust/trace_parser/Cargo.toml"], root, log) != 0:
+            raise RuntimeError("trace parser build failed")
 
     derived.parent.mkdir(parents=True, exist_ok=True)
 
@@ -177,7 +178,7 @@ def ingest_one(ds: str, root: Path, args, log) -> dict:
     # 4. free the disk. The raw archive is the whole point of this script:
     #    without deleting it, a year loop cannot run on a normal machine.
     if not args.keep_raw:
-        day_dir = root / "data/raw/adsblol/2026" / ds
+        day_dir = root / "data/raw/adsblol" / ds[:4] / ds
         freed = sum(f.stat().st_size for f in day_dir.rglob("*") if f.is_file())
         try:
             shutil.rmtree(day_dir)

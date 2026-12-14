@@ -367,7 +367,9 @@ def main() -> int:
     data_root = Path(args.out) if args.out else root / "data"
     ds = args.date
 
-    inventory = load_json(data_root / "manifests/release_inventory.json", None)
+    year = datetime.strptime(ds, "%Y-%m-%d").year
+    suffix = "" if year == 2026 else f"-{year}"
+    inventory = load_json(data_root / f"manifests/release_inventory{suffix}.json", None)
     if not inventory or ds not in inventory.get("days", {}):
         print(f"error: {ds} is not in the release inventory; run discover first",
               file=sys.stderr)
@@ -382,7 +384,7 @@ def main() -> int:
     assets = release["assets"]
     expected = sum(a["size"] for a in assets)
 
-    raw_dir = data_root / "raw/adsblol/2026" / ds
+    raw_dir = data_root / f"raw/adsblol/{year}" / ds
     manifest_path = data_root / "manifests/downloads" / f"{ds}.json"
     manifest = load_json(manifest_path, {
         "date": ds, "pod": pod, "tag": release["tag"],

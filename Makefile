@@ -17,7 +17,7 @@ DATA    := data
 help:
 	@echo "Toulouse Airbus Industrial Flow Tracker"
 	@echo ""
-	@echo "  make discover                 enumerate available 2026 releases"
+	@echo "  make discover YEAR=2026       enumerate releases for an archive year"
 	@echo "  make download DATE=YYYY-MM-DD download one archive day"
 	@echo "  make ingest   DATE=YYYY-MM-DD download + parse one day, free the raw archive"
 	@echo "  make backfill FROM=YYYY-MM-DD TO=YYYY-MM-DD  process a date range (serial)"
@@ -44,7 +44,7 @@ venv:
 all: aggregate export site
 
 discover:
-	$(PY) scripts/adsblol/discover_releases.py
+	$(PY) scripts/adsblol/discover_releases.py --year $(or $(YEAR),2026)
 
 download:
 	@test -n "$(DATE)" || { echo "usage: make download DATE=YYYY-MM-DD"; exit 2; }
@@ -71,6 +71,7 @@ aggregate: venv
 	$(PY) scripts/processing/calculate_metrics.py --tier $(TIER)
 
 export: venv trajectories
+	$(PY) scripts/processing/publish_industrial.py --tier $(TIER)
 	$(PY) scripts/processing/export_site_data.py --tier $(TIER)
 	$(PY) scripts/processing/calculate_test_durations.py --tier $(TIER)
 	$(PY) scripts/processing/calculate_type_mix.py --tier $(TIER)
@@ -86,12 +87,12 @@ export: venv trajectories
 	$(PY) scripts/processing/generate_briefing.py --days 7
 	-$(PY) scripts/reference/reconcile_deliveries.py --tier $(TIER)
 	-$(PY) scripts/reference/validate_claims.py --tier $(TIER)
-	-$(PY) scripts/processing/build_release_manifest.py --tier $(TIER)
 	-$(PY) scripts/reference/extract_airport_traffic.py
 	-$(PY) scripts/processing/calculate_cohorts.py --tier $(TIER)
 	-$(PY) scripts/processing/calculate_replay.py --tier $(TIER)
 	@# Publish the reference-layer JSON so the /reference/ page links resolve.
 	@mkdir -p site/static/data/reference
+	@rm -f site/static/data/reference/delivery_reconciliation.json
 	-cp -f data/reference/airbus/delivery_reconciliation.json site/static/data/reference/
 	-cp -f data/reference/airbus/fy-*.json site/static/data/reference/
 	-cp -f data/reference/airbus/sources.yaml site/static/data/reference/
@@ -100,8 +101,10 @@ export: venv trajectories
 	-cp -f data/reference/claims.yaml site/static/data/reference/
 	$(PY) scripts/processing/generate_aircraft_pages.py
 
+	$(PY) scripts/processing/build_release_manifest.py --tier $(TIER)
+
 trajectories: venv
-	$(PY) scripts/processing/export_trajectories.py
+	$(PY) scripts/processing/export_trajectories.py --tier $(TIER)
 
 aircraft-pages: venv
 	$(PY) scripts/processing/generate_aircraft_pages.py

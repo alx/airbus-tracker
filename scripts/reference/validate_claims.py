@@ -50,7 +50,7 @@ add_tier_args = _tiering.add_tier_args
 is_public_date = _tiering.is_public_date
 resolve_cutoff = _tiering.resolve_cutoff
 
-DAILY = ROOT / "data" / "derived" / "daily"
+DAILY = ROOT / "data" / "derived" / "legs"
 REGISTRY = ROOT / "data" / "derived" / "aircraft" / "registry.parquet"
 CLAIMS = ROOT / "data" / "reference" / "claims.yaml"
 OUT = ROOT / "site" / "static" / "data" / "claim_validation.json"
@@ -101,7 +101,7 @@ def od_files(cutoff: str | None = None) -> list[str]:
 
 def load_od(files: list[str]) -> pl.DataFrame:
     cols = ["date", "icao", "dep_airport", "arr_airport",
-            "last_dep_airport", "arr_country"]
+            "last_dep_airport", "arr_country", "identity"]
     frames = []
     for path in files:
         names = pl.read_parquet(path).collect_schema().names()
@@ -137,17 +137,16 @@ def evidence_for(claim: dict, od: pl.DataFrame, tests: set[str]) -> dict:
 
     if kind == "site_linkage" and site:
         inbound = od.filter(
-            (pl.col("last_dep_airport") == HOME) & (pl.col("arr_airport") == site))
+            (pl.col("dep_airport") == site) & (pl.col("arr_airport") == HOME))
         outbound = od.filter(
-            (pl.col("dep_airport") == HOME) & (pl.col("last_dep_airport") == site))
+            (pl.col("dep_airport") == HOME) & (pl.col("arr_airport") == site))
         n = inbound.height + outbound.height
         ev.update({
             "site": site,
             "observed_count": n,
             "inbound_legs": inbound.height,
             "outbound_legs": outbound.height,
-            "distinct_days": (inbound["date"].n_unique()
-                              + outbound["date"].n_unique()),
+            "distinct_days": pl.concat([inbound, outbound])["date"].n_unique(),
         })
 
     elif kind == "site_activity" and site:
@@ -155,7 +154,8 @@ def evidence_for(claim: dict, od: pl.DataFrame, tests: set[str]) -> dict:
             (pl.col("dep_airport") == HOME) | (pl.col("arr_airport") == HOME))
         ev.update({"site": site,
                    "observed_count": touching.filter(
-                       pl.col("icao").is_in(list(tests))).height})
+                       pl.col("identity") == TEST_IDENTITY if "identity" in touching.columns
+                       else pl.col("icao").is_in(list(tests))).height})
 
     elif kind == "concentration":
         # The denominator must be actual FLIGHT LEGS, where dep != arr. Rows

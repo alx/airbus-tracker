@@ -11,27 +11,23 @@
     </dl>
   </div>
 </section>
+{{ partial "pipeline.html" . }}
 
 <section class="coverage-warning" id="coverage-warning" aria-labelledby="coverage-warning-h">
   <div class="wrap">
     <h2 id="coverage-warning-h">Partial data: origin/destination analysis is incomplete</h2>
     <p>
-      The 2026 archive is fully ingested, but the departure and arrival
-      reconstruction is still being back-filled. On the
+      Departure and arrival evidence varies by archive day. On the
       <strong id="cw-days">a subset</strong> of days processed so far, this site
       can show where each aircraft came from and went to. On the other
       <strong id="cw-missing">remaining</strong> days it cannot yet.
     </p>
     <p>
       This affects the <a href="{{ "analysis/" | relURL }}">analysis</a>, <a href="{{ "map/" | relURL }}">map</a>,
-      and <a href="{{ "aircraft/" | relURL }}">aircraft</a> pages. Daily activity counts and the
-      aircraft directory are complete; anything derived from flight routing is
-      not.
+      and <a href="{{ "aircraft/" | relURL }}">aircraft</a> pages. Daily aircraft counts use separate evidence and can remain available when routes are missing.
     </p>
     <p class="coverage-warning-note">
-      A day with no routing shown means the day has not been reconstructed yet.
-      It does <strong>not</strong> mean no aircraft flew. The back-fill runs
-      continuously and this notice disappears on its own once it completes.
+      A missing route can reflect incomplete observations. The <a href="{{ "pipeline/" | relURL }}">pipeline</a> distinguishes summary days from days with individual flight records.
     </p>
   </div>
 </section>

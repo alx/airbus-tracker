@@ -31,7 +31,7 @@ import glob
 import importlib.util
 import json
 import sys
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 import polars as pl  # pyright: ignore[reportMissingImports]
@@ -56,7 +56,7 @@ add_tier_args = _tiering.add_tier_args
 is_public_date = _tiering.is_public_date
 resolve_cutoff = _tiering.resolve_cutoff
 
-DAILY = ROOT / "data" / "derived" / "daily"
+DAILY = ROOT / "data" / "derived" / "legs"
 AIRBUS = ROOT / "data" / "reference" / "airbus"
 REGISTRY = ROOT / "data" / "derived" / "aircraft" / "registry.parquet"
 OUT = AIRBUS / "delivery_reconciliation.json"
@@ -65,7 +65,7 @@ HOME = "LFBO"
 # Airbus papers a delivery on a date that need not be the flight date.
 SLIP_DAYS = 7
 # Identities that plausibly ferry aircraft out of Toulouse.
-INDUSTRIAL_IDENTITY = ("airbus_test_experimental", "beluga_transport")
+INDUSTRIAL_IDENTITY = ("airbus_test_experimental",)
 
 
 def now_iso() -> str:
@@ -81,6 +81,7 @@ def od_files(cutoff: str | None = None) -> list[str]:
     """
     out: list[str] = []
     unreadable: list[str] = []
+    coverage = json.loads((ROOT / "site/static/api/v1/coverage.json").read_text())
     for path in sorted(glob.glob(str(DAILY / "*.parquet"))):
         if ".points." in path:
             continue
@@ -99,7 +100,7 @@ def od_files(cutoff: str | None = None) -> list[str]:
                   file=sys.stderr)
             unreadable.append(path)
             continue
-        if "dep_airport" in names:
+        if "dep_airport" in names and coverage.get(Path(path).stem) == "full":
             out.append(path)
     if unreadable:
         print(f"  note: {len(unreadable)} day file(s) could not be read and are "
@@ -111,7 +112,7 @@ def od_files(cutoff: str | None = None) -> list[str]:
 # visible rather than silently widening the result.
 OD_COLS = [
     "date", "icao", "last_dep_airport", "last_dep_country",
-    "arr_airport", "arr_country",
+    "arr_airport", "arr_country", "identity", "actype",
 ]
 
 
@@ -159,6 +160,7 @@ def main() -> int:
 
     files = od_files(cutoff)
     if not files:
+        OUT.unlink(missing_ok=True)
         print("no days carry O/D data yet; run the reparse first",
               file=__import__("sys").stderr)
         return 1
@@ -169,13 +171,12 @@ def main() -> int:
 
     # Only industrial identities are ferry candidates: an airline A320 leaving
     # Toulouse is not delivering an aircraft.
-    reg = pl.read_parquet(REGISTRY)
-    industrial = {r[0] for r in reg.filter(
-        pl.col("identity").is_in(list(INDUSTRIAL_IDENTITY))
-    ).select("icao").iter_rows()}
-
     if obs.height:
-        obs = obs.filter(pl.col("icao").is_in(list(industrial)))
+        obs = obs.filter(pl.col("identity").is_in(list(INDUSTRIAL_IDENTITY))
+                         & ~pl.col("actype").is_in(["A337", "A3ST", "BLG"])).unique(["date","icao"])
+    if args.slip_days < 0:
+        ap.error("slip-days must be non-negative")
+    observed_dates = [date.fromisoformat(d) for d in obs["date"]] if obs.height else []
 
     observed_by_month: dict[str, int] = {}
     if obs.height:
@@ -251,6 +252,10 @@ def main() -> int:
             # its published count is null rather than 0.
             "published_deliveries": pub if in_source else None,
             "observed_ferry_outs": obs_n if in_window else None,
+            "observed_in_expanded_window": sum(
+                date.fromisoformat(m_start) - timedelta(days=args.slip_days) <= d
+                <= date.fromisoformat(m_end) + timedelta(days=args.slip_days)
+                for d in observed_dates) if in_window else None,
             "observed_days": days if in_window else None,
             "coverage_complete": complete,
             "ratio": ratio,
@@ -296,7 +301,7 @@ def main() -> int:
             "departures lose their destination and some ferry-outs are missed "
             "entirely.",
             "Airbus's delivery paperwork date is not necessarily the flight "
-            f"date; a +/-{args.slip_days} day tolerance is expected.",
+            f"date; expanded counts include +/-{args.slip_days} days and can overlap. Ratios compare LFBO with worldwide figures, never detection rates.",
             "Months outside the observed window are reported as null, not zero: "
             "an absence there is a data gap, not a finding.",
             "Months are only compared when BOTH sides are complete: inside the "

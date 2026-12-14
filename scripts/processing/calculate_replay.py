@@ -67,6 +67,7 @@ def replayable_days(
     ready: list[Path] = []
     blocked: list[dict] = []
     withheld_count = 0
+    coverage = json.loads((ROOT / "site/static/api/v1/coverage.json").read_text())
     for path in day_files():
         day = path.name[:10]
         if not is_public_date(day, cutoff):
@@ -75,8 +76,8 @@ def replayable_days(
             # so coverage stays honest without disclosing which days are hidden.
             withheld_count += 1
             continue
-        if has_od(path):
-            ready.append(path)
+        if coverage.get(day) in ("summary", "full"):
+            ready.append(DAILY.parent / "legs" / path.name)
         else:
             blocked.append({"date": day,
                             "reason": "no reconstructed O/D yet (reparse pending)"})
@@ -99,8 +100,7 @@ def build_day(path: Path, names: dict[str, str]) -> dict:
     df = df.select(cols)
     legs = df.filter(
         pl.col("dep_airport").is_not_null()
-        & pl.col("arr_airport").is_not_null()
-        & (pl.col("dep_airport") != pl.col("arr_airport")))
+        & pl.col("arr_airport").is_not_null())
 
     rows = []
     for r in legs.iter_rows(named=True):
@@ -139,9 +139,6 @@ def main() -> int:
     cutoff = resolve_cutoff(args)
 
     ready, blocked, withheld = replayable_days(cutoff)
-    if not ready:
-        print("no days carry O/D yet; run the reparse first")
-        return 1
 
     names = airport_names()
     days = [build_day(p, names) for p in ready]
@@ -173,11 +170,8 @@ def main() -> int:
         "caveats": [
             "A day absent from 'replayable' has not been processed yet. That is "
             "a data gap, NOT an absence of aircraft activity.",
-            "Legs are reconstructed from ADS-B traces inside the observation "
-            "area; a leg whose departure or arrival fell outside it may be "
-            "missing or truncated.",
-            "Only movements inside a 30 km circle around Toulouse-Blagnac are "
-            "visible in full.",
+            "Full-trace boundaries are retained for aircraft observed in the LFBO area. "
+            "Summary days can omit movements. Unknown endpoints are excluded.",
         ],
     }
 

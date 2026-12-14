@@ -5,8 +5,7 @@ Tags each dataset release so a researcher can cite exactly which snapshot they
 used, and so two runs can be compared. Without this, "the Toulouse data" means
 whatever happened to be published that day.
 
-A release id is derived from the data itself (the processed window and the
-row counts), not from wall-clock time or a git hash alone. A rebuild that
+Release IDs include dataset and methodology hashes as well as row counts. A rebuild that
 produces identical data therefore produces an identical id, which is what makes
 "did the data change?" answerable.
 
@@ -43,6 +42,7 @@ DOWNLOADS = {
 # actually exists rather than describing an imagined service.
 JSON_FEEDS = {
     "indicators.json": "Headline indicators",
+    "industrial.json": "Industrial lifecycle and nowcast",
     "daily.json": "Daily aggregate series",
     "monthly.json": "Monthly aggregate series",
     "aircraft.json": "Aircraft directory",
@@ -103,6 +103,12 @@ def release_id(q: dict, cutoff: str | None) -> str:
         "total_observations": q.get("total_observations"),
         "cutoff": cutoff,
     }
+    for path in (ROOT/"config/classification_rules.yaml", ROOT/"rust/trace_parser/src/main.rs",
+                 *sorted((ROOT/"scripts/reference").glob("*.py")),
+                 STATIC.parent/"api/v1/manifest.json", *sorted((ROOT/"scripts/processing").glob("*.py")),
+                 *sorted((STATIC/"downloads").glob("*.csv"))):
+        if path.is_file():
+            material[str(path.relative_to(ROOT))] = hashlib.sha256(path.read_bytes()).hexdigest()
     digest = hashlib.sha256(
         json.dumps(material, sort_keys=True).encode()).hexdigest()[:12]
     return f"r{digest}"
