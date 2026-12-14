@@ -8,8 +8,8 @@
     <p class="hero-sub">Independent tracking of flight testing and Beluga logistics using public ADS-B observations.</p>
   </header>
   {{ with hugo.Data.economy }}
-    {{ $period := index .windows 1 }}
-    {{ if and (ne $period.usable $period.required) (eq .default 7) }}{{ $period = index .windows 0 }}{{ end }}
+    {{/* Each bar spans seven UTC days. Compare the last two bars. */}}
+    {{ $period := index (where .windows "days" 7) 0 }}
     <section aria-labelledby="latest">
       <div class="period"><h2 id="latest">Latest {{ $period.days }} days</h2>
         <span>{{ time.Format "2 Jan 2006" $period.start }} – {{ time.Format "2 Jan 2006" $period.end }} UTC</span>
@@ -19,7 +19,10 @@
         <article>
           <h3>{{ if $i }}Beluga flights · aircraft-days{{ else }}Candidate tests · aircraft-days{{ end }}</h3>
           <div class="value"><strong>{{ if ne .current nil }}{{ .current }}{{ else }}—{{ end }}</strong>
-            {{ if ne .delta nil }}<span>{{ if gt .delta 0 }}↑ {{ .delta }} more{{ else if lt .delta 0 }}↓ {{ sub 0 .delta }} fewer{{ else }}Unchanged{{ end }}{{ if ne .pct nil }} ({{ printf "%+.1f" .pct }}%){{ end }}</span>
+            {{ if ne .delta nil }}
+              <span>{{ if gt .delta 0 }}↑{{ else if lt .delta 0 }}↓{{ end }}
+                {{ if eq .delta 0.0 }}Unchanged{{ else if ne .pct nil }}{{ printf "%+.1f%%" .pct }}{{ else }}+{{ .delta }}{{ end }}
+                vs {{ .prior }} the week before</span>
             {{ else }}<span>Incomplete comparison</span>{{ end }}
           </div>
           <div class="trend" aria-hidden="true">
@@ -31,7 +34,7 @@
         </article>
         {{ end }}
       </div>
-      <p class="note">Aircraft-days compared with the previous {{ $period.days }} days. Each aircraft counts once per day. Bars show 13 weekly totals on separate scales. <a href="{{ "methodology/" | relURL }}">How we count</a></p>
+      <p class="note">The last two bars show the previous week and the latest week. Each aircraft counts once per day. <a href="{{ "methodology/" | relURL }}">How we count</a></p>
     </section>
   {{ end }}
   <nav aria-label="Explore the tracker" class="paths">
