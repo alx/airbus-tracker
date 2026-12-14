@@ -72,6 +72,11 @@ The aircraft registry, events, and metrics carry the fields documented on the
 
 ## Aircraft programme comparisons
 
+Programme counts use distinct candidate addresses per UTC date from the event file.
+Sightings may include ground activity. Daily flight totals remain separate.
+Version 2 lists excess sightings in differences and excluded dates in gaps.
+The weekly CSV names these measures observed_addresses and sighting_days.
+
 The [programme view]({{< relurl "programmes/" >}}) compares consecutive 28-day periods.
 [Programme JSON]({{< relurl "data/programmes.json" >}}) includes the type mapping, current addresses, follow-up counts and unverified dates.
 The [weekly CSV]({{< relurl "data/programme-weeks.csv" >}}) has one row per programme, week and follow-up interval.

@@ -104,3 +104,16 @@ class ProgrammeTests(unittest.TestCase):
             self.assertEqual(len(records), 5*13*4)
             self.assertEqual(records[-1]["status"], "pending")
             self.assertEqual(records[-1]["seen_again"], "")
+
+    def test_sightings_exceed_daily_flights(self):
+        for i in range(56):
+            self.add(i)
+            self.add(i, "abc456", "A20N")
+            self.totals[self.end - i*DAY] = 1
+        report = self.report()
+        self.assertEqual(report["usable"], 56)
+        self.assertEqual(report["flight_days"], 28)
+        self.assertEqual(report["panels"][0]["current"]["total"], 56)
+        self.assertEqual(report["panels"][1]["current"]["total"], 28)
+        self.assertEqual(len(report["differences"]), 56)
+        self.assertEqual(report["gaps"], [])

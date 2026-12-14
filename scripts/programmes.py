@@ -1,4 +1,4 @@
-"""Programme breadth and repeat activity from reconciled test aircraft-days."""
+"""Programme breadth and repeat sightings from candidate sightings."""
 import csv
 import json
 from collections import defaultdict
@@ -20,15 +20,19 @@ def span(start, length):
 
 
 def reconcile(totals, events):
-    usable, gaps = {}, []
+    usable, gaps, differences = {}, [], []
     for day in span(min(totals), (max(totals) - min(totals)).days + 1):
         count = totals.get(day)
         bucket = events.get(str(day), {})
-        if count is not None and count == len(bucket):
+        # Older exports include local sightings without evidence of flight.
+        # Never assign the smaller daily flight total to particular addresses.
+        if count is not None and count <= len(bucket):
+            if count < len(bucket):
+                differences.append(dict(date=str(day), daily=count, events=len(bucket)))
             usable[day] = bucket
         else:
             gaps.append(dict(date=str(day), daily=count, events=len(bucket)))
-    return usable, gaps
+    return usable, gaps, differences
 
 
 def family(codes):
@@ -110,7 +114,7 @@ def matured(usable, entries, group):
 
 def analyse(totals, events):
     cutoff = max(totals)
-    usable, gaps = reconcile(totals, events)
+    usable, gaps, differences = reconcile(totals, events)
     latest = period(usable, cutoff)
     prior = period(usable, cutoff - 28*DAY)
     ends = [cutoff - 7*i*DAY for i in reversed(range(13))]
@@ -129,14 +133,16 @@ def analyse(totals, events):
             panel["cohorts"].append(follow_up(usable, entries, end, name, cutoff))
         panel["peak"] = max([1] + [w["values"]["total"] for w in panel["history"] if w["values"]])
         panels.append(panel)
-    return dict(version=1, through=str(cutoff), since=str(cutoff-27*DAY),
+    flight_days = [totals.get(d) for d in span(cutoff - 27*DAY, 28)]
+    return dict(version=2, differences=differences,
+                flight_days=sum(flight_days) if None not in flight_days else None, through=str(cutoff), since=str(cutoff-27*DAY),
                 previous=str(cutoff-55*DAY), previous_end=str(cutoff-28*DAY),
                 older_start=str(cutoff-83*DAY), older_end=str(cutoff-56*DAY),
                 usable=sum(d in usable for d in span(cutoff-55*DAY, 56)),
                 groups=GROUPS, panels=panels, gaps=gaps,
                 addresses=sorted((latest or {}).values(), key=lambda a: (-a["days"], a["icao"])),
                 source="adsb.lol via daily.json and downloads/events.csv",
-                unit="Test candidate ICAO addresses and UTC aircraft-days")
+                unit="Candidate sightings by ICAO address and UTC date, including possible ground activity")
 
 
 def publish_programmes(site, totals, events):
@@ -147,7 +153,7 @@ def publish_programmes(site, totals, events):
     (data / "programmes.json").write_text(payload)
     with (data / "programme-weeks.csv").open("w", newline="") as stream:
         writer = csv.writer(stream)
-        writer.writerow(["through_utc", "group", "active_addresses", "aircraft_days",
+        writer.writerow(["through_utc", "group", "observed_addresses", "sighting_days",
                          "additional_days", "starts", "days_after_start", "status", "seen_again"])
         for panel in report["panels"]:
             for week, cohort in zip(panel["history"], panel["cohorts"]):
