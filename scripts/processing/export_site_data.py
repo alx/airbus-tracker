@@ -128,7 +128,7 @@ def build_indicators(daily: list[dict], monthly: list[dict],
         "cards": [
             {"key": "unique_aircraft", "label": "Unique aircraft observed",
              "value": unique_aircraft,
-             "note": "distinct ICAO hex in the processed 2026 archive"},
+             "note": "distinct ICAO hex in the processed archive"},
             {"key": "airbus_candidates", "label": "Aircraft with industrial activity",
              "value": len(candidates),
              "note": "seen on candidate test flights or Beluga logistics "
@@ -137,10 +137,10 @@ def build_indicators(daily: list[dict], monthly: list[dict],
              "value": new_aircraft,
              "note": "first seen in our ADS-B archive, not proof of a "
                      "newly built airframe"},
-            {"key": "test_movements", "label": "Candidate test-flight movements",
+            {"key": "test_movements", "label": "Candidate test aircraft-days",
              "value": test_movements,
              "note": "ADS-B-derived candidates, not official Airbus statistics"},
-            {"key": "beluga_movements", "label": "Beluga transport movements",
+            {"key": "beluga_movements", "label": "Beluga aircraft-days in flight",
              "value": beluga_movements,
              "note": "Beluga freighter observations"},
         ],
@@ -291,7 +291,10 @@ def main() -> int:
     registry = parquet_to_records(con, derived / "aircraft/registry.parquet")
     events = parquet_to_records(con, derived / "events/events.parquet")
     quality = parquet_to_records(con, derived / "data_quality.parquet")
-    inventory = read_json(Path(args.inventory))
+    inventory = read_json(Path(args.inventory)) or {}
+    for year in {r["date"][:4] for r in daily} - {"2026"}:
+        other = read_json(Path(args.inventory).with_name(f"release_inventory-{year}.json")) or {}
+        inventory.setdefault("days", {}).update(other.get("days", {}))
 
     if not daily:
         print("error: no daily metrics; run calculate_metrics.py first",

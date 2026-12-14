@@ -90,7 +90,7 @@ def compute(daily_dir: Path, registry_path: Path,
         SELECT date, icao, registration, actype, callsign,
                points, local_points, was_on_ground, min_dist_km,
                max_alt_ft, source_mask, new_leg_count
-        FROM read_parquet(?)
+        FROM read_parquet(?, union_by_name=true) ORDER BY date, icao
     """, [paths]).fetchall()
     cols = ("date", "icao", "registration", "actype", "callsign", "points",
             "local_points", "was_on_ground", "min_dist_km", "max_alt_ft",
@@ -176,7 +176,8 @@ def compute(daily_dir: Path, registry_path: Path,
             # Copying it is what let the Beluga rule drift to flag-only and
             # under-count by ~7x.
             if looks_like_flight(rec):
-                bucket["test_flight_candidates"].add(rec["icao"])
+                if identity == "airbus_test_experimental":
+                    bucket["test_flight_candidates"].add(rec["icao"])
                 if identity == "beluga_transport":
                     bucket["beluga_movements"].add(rec["icao"])
         if rec["was_on_ground"]:

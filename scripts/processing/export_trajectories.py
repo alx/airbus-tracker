@@ -82,7 +82,9 @@ def main():
     ap.add_argument("--daily-dir", default=str(ROOT / "data/derived/daily"))
     ap.add_argument("--registry", default=str(ROOT / "data/derived/aircraft/registry.parquet"))
     ap.add_argument("--out-dir", default=str(ROOT / "site/static/data/maps"))
-    args = ap.parse_args()
+    from tiering import add_tier_args, resolve_cutoff
+    args = add_tier_args(ap).parse_args()
+    cutoff = resolve_cutoff(args)
 
     daily, out = Path(args.daily_dir), Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -97,6 +99,11 @@ def main():
             cat[icao] = (c, conf)
 
     point_files = sorted(daily.glob("*.points.parquet"))
+    point_files = [p for p in point_files if not cutoff or p.name[:10] < cutoff]
+    visible = {p.name[:10] for p in point_files}
+    for stale in out.glob("????-??-??.geojson"):
+        if stale.stem not in visible:
+            stale.unlink()
     if not point_files:
         print("no point-tier files; run ingest first", file=sys.stderr)
         return 1

@@ -97,9 +97,9 @@ def load_days(con, cutoff: str | None) -> dict[str, list[dict]]:
                last_dep_airport, last_dep_country, ground_airports
         FROM read_parquet(?, union_by_name = true)
         WHERE dep_airport IS NOT NULL OR arr_airport IS NOT NULL
-        ORDER BY icao, date
+        ORDER BY icao, date, dep_ts
         """,
-        [str(DAILY)],
+        [str(DAILY.parent.parent / "legs" / "*.parquet")],
     ).fetchall()
     cols = [d[0] for d in con.description]
     by_icao: dict[str, list[dict]] = defaultdict(list)

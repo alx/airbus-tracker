@@ -43,6 +43,7 @@ DOWNLOADS = {
 # actually exists rather than describing an imagined service.
 JSON_FEEDS = {
     "indicators.json": "Headline indicators",
+    "industrial.json": "Industrial lifecycle and nowcast",
     "daily.json": "Daily aggregate series",
     "monthly.json": "Monthly aggregate series",
     "aircraft.json": "Aircraft directory",
@@ -103,6 +104,11 @@ def release_id(q: dict, cutoff: str | None) -> str:
         "total_observations": q.get("total_observations"),
         "cutoff": cutoff,
     }
+    for path in (ROOT/"config/classification_rules.yaml", ROOT/"rust/trace_parser/src/main.rs",
+                 STATIC.parent/"api/v1/manifest.json", *sorted((ROOT/"scripts/processing").glob("*.py")),
+                 *sorted((STATIC/"downloads").glob("*.csv"))):
+        if path.is_file():
+            material[str(path.relative_to(ROOT))] = hashlib.sha256(path.read_bytes()).hexdigest()
     digest = hashlib.sha256(
         json.dumps(material, sort_keys=True).encode()).hexdigest()[:12]
     return f"r{digest}"

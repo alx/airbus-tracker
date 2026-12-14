@@ -12,6 +12,7 @@
     <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Toggle navigation">☰</button>
     <nav class="site-nav" id="site-nav" aria-label="Primary">
       <a href="{{ "" | relURL }}"{{ if .IsHome }} aria-current="page"{{ end }}>Overview</a>
+      <a href="{{ "pipeline/" | relURL }}">Pipeline</a>
       <a href="{{ "activity/" | relURL }}"{{ if eq .RelPermalink ("activity/" | relURL) }} aria-current="page"{{ end }}>Activity</a>
       <a href="{{ "test-flights/" | relURL }}"{{ if eq .RelPermalink ("test-flights/" | relURL) }} aria-current="page"{{ end }}>Test flights</a>
       <a href="{{ "aircraft/" | relURL }}"{{ if eq .RelPermalink ("aircraft/" | relURL) }} aria-current="page"{{ end }}>Aircraft</a>

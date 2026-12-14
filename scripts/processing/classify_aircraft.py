@@ -268,8 +268,8 @@ def build_registry(files: list[Path], con: duckdb.DuckDBPyConnection) -> list[di
     paths = [str(p) for p in files]
     rows = con.execute("""
         SELECT icao,
-               arbitrary(registration) FILTER (WHERE registration IS NOT NULL),
-               arbitrary(actype) FILTER (WHERE actype IS NOT NULL),
+               arg_max(registration, date) FILTER (WHERE registration IS NOT NULL),
+               arg_max(actype, date) FILTER (WHERE actype IS NOT NULL),
                min(first_ts),
                max(last_ts),
                sum(points),
@@ -280,9 +280,9 @@ def build_registry(files: list[Path], con: duckdb.DuckDBPyConnection) -> list[di
                min(min_dist_km),
                sum(new_leg_count),
                count(*),
-               string_agg(DISTINCT callsign, '|')
-        FROM read_parquet(?)
-        GROUP BY icao
+               string_agg(DISTINCT callsign, '|' ORDER BY callsign)
+        FROM read_parquet(?, union_by_name=true)
+        GROUP BY icao ORDER BY icao
     """, [paths]).fetchall()
 
     out: list[dict] = []

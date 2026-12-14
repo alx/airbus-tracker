@@ -101,13 +101,14 @@ def collect_local_days(con, test_icas: set[str],
     if not files:
         return {}
     rows = con.execute(
-        "SELECT date, icao, min_dist_km FROM read_parquet(?)"
+        "SELECT date, icao, min_dist_km, max_alt_ft, new_leg_count FROM read_parquet(?)"
         " WHERE min_dist_km <= ?",
         [files, LOCAL_KM],
     ).fetchall()
     days: dict[str, list[str]] = defaultdict(list)
-    for d, icao, _md in rows:
-        if icao in test_icas:
+    from calculate_metrics import looks_like_flight
+    for d, icao, _md, alt, count in rows:
+        if icao in test_icas and looks_like_flight(dict(max_alt_ft=alt, new_leg_count=count)):
             days[icao].append(d)
     for icao in days:
         days[icao].sort()

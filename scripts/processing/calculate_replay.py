@@ -67,6 +67,7 @@ def replayable_days(
     ready: list[Path] = []
     blocked: list[dict] = []
     withheld_count = 0
+    coverage = json.loads((ROOT / "site/static/api/v1/coverage.json").read_text())
     for path in day_files():
         day = path.name[:10]
         if not is_public_date(day, cutoff):
@@ -75,8 +76,8 @@ def replayable_days(
             # so coverage stays honest without disclosing which days are hidden.
             withheld_count += 1
             continue
-        if has_od(path):
-            ready.append(path)
+        if coverage.get(day) in ("summary", "full"):
+            ready.append(DAILY.parent / "legs" / path.name)
         else:
             blocked.append({"date": day,
                             "reason": "no reconstructed O/D yet (reparse pending)"})
@@ -139,9 +140,6 @@ def main() -> int:
     cutoff = resolve_cutoff(args)
 
     ready, blocked, withheld = replayable_days(cutoff)
-    if not ready:
-        print("no days carry O/D yet; run the reparse first")
-        return 1
 
     names = airport_names()
     days = [build_day(p, names) for p in ready]
