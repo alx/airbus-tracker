@@ -74,3 +74,24 @@ The dashboard reads `data/industrial.json`. Consumers can start with `api/v1/man
 Keep `data/derived/industrial-vintages/<tier>` on persistent storage between builds. Each revision maps file paths to immutable objects under `objects/<sha256>`. Deduplication limits daily partition storage. Budget disk space for changing aggregate files. The deployed history lists revisions and forecasts. Original objects remain on the build host. The watchlist and custom ageing threshold use local browser storage. Nothing is emailed automatically.
 
 ADS-B data derives from adsb.lol under ODbL 1.0. See the repository data licence for attribution and third-party figures.
+
+## Working calendar
+
+The pipeline page reads the last 84 UTC dates through the industrial feed cutoff.
+The comparison uses consecutive 7- or 28-day windows ending at that cutoff.
+The cards show absolute changes in observed event counts. Each total requires a
+finite count on every full-trace day in the window and no gaps or summary days.
+For entries, each date must also have 30 preceding days of full or summary
+coverage, matching the cohort eligibility rule. An earlier gap can still affect
+which aircraft are known to the tracker.
+
+Weekday means use the visible eligible dates, including observed zeroes and
+flagged disruptions. The heat scale is relative to the selected measure's
+visible maximum. Calendar activity alone cannot establish factory hours,
+a production stoppage or a delivery. Run the checks with
+`node --test tests/calendar.test.js`.
+
+When the release lacks industrial.json, the calendar uses daily.json instead.
+Only daily aircraft counts are available in this mode. Period totals count
+aircraft-days, so an address can contribute once per day. Each date must have
+a numeric observation. Summary coverage cannot establish individual flight legs.

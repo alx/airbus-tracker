@@ -1,4 +1,53 @@
 (() => {
+  // Calendar windows always end at the archive cutoff, even across gaps.
+  function activitySeries(rows, end, key, length) {
+    const byDate = new Map(rows.map((r) => [r.date, r]));
+    const dateAt = (offset) =>
+      new Date(Date.parse(end) + offset * 86400000).toISOString().slice(0, 10);
+    return Array.from({ length }, (_, i) => {
+      const offset = i + 1 - length;
+      const date = dateAt(offset);
+      const row = byDate.get(date);
+      let reason = null;
+      if (row?.coverage !== "full" && !(row?.coverage === "daily" && Object.hasOwn(summaryMeasures, key)))
+        reason = row?.coverage === "summary" ? "Summary only" : "Missing";
+      else if (!Number.isFinite(row[key])) reason = "Missing";
+      else if (key === "entrants") {
+        for (let n = 1; n <= 30; n++) {
+          if (!["full", "summary"].includes(byDate.get(dateAt(offset - n))?.coverage)) {
+            reason = "Insufficient history";
+            break;
+          }
+        }
+      }
+      return { date, reason, value: reason ? null : row[key], disrupted: row?.disrupted };
+    });
+  }
+
+  function total(days) {
+    return days.length && days.every((d) => d.value != null)
+      ? days.reduce((sum, d) => sum + d.value, 0)
+      : null;
+  }
+
+  const summaryMeasures = {
+    test_flight_candidates: "Test candidates",
+    airbus_candidates: "Airbus candidates",
+    unique_aircraft: "All aircraft",
+  };
+
+  function dailyObservations(data) {
+    return data.dates.map((date, i) => {
+      const row = { date, coverage: "daily" };
+      for (const key of Object.keys(summaryMeasures)) row[key] = data[key]?.[i];
+      return row;
+    });
+  }
+
+  if (typeof document === "undefined") {
+    module.exports = { activitySeries, total, dailyObservations };
+    return;
+  }
   const panel = document.querySelector("#pipeline");
   if (!panel) return;
   const status = panel.querySelector("[role=status]");
@@ -191,13 +240,96 @@
       "Choose an aircraft for its supporting legs. Your watchlist stays in this browser.",
     );
   }
+  function calendar(data) {
+    const box = add(detail, "section", null, "pipe-plot");
+    box.id = "calendar";
+    add(box, "h3", "Industrial working calendar");
+    const tools = add(box, "div", null, "pipe-tools");
+    const select = add(add(tools, "label", "Measure "), "select");
+    for (const [key, name] of Object.entries(data.summary ? summaryMeasures : {
+      tests: "Local test circuits",
+      inbound: "Beluga arrivals",
+      entrants: "New entries",
+      exits: "Outbound candidates",
+      background: "Other LFBO flights",
+    })) add(select, "option", name).value = key;
+    const period = add(add(tools, "label", "Compare "), "select");
+    for (const n of [7, 28]) add(period, "option", n + " days").value = n;
+    const output = add(box, "div");
+    output.setAttribute("aria-live", "polite");
+    const grid = add(box, "div", null, "pipe-calendar");
+    const note = add(box, "p");
+    const names = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+    function render() {
+      const n = Number(period.value);
+      const days = activitySeries(data.daily, data.as_of, select.value, 84);
+      const current = days.slice(-n), prior = days.slice(-2 * n, -n);
+      const a = total(current), b = total(prior);
+      output.replaceChildren();
+      const cards = add(output, "div", null, "pipe-cards");
+      for (const [label, group, value] of [
+        ["Latest", current, a], ["Previous", prior, b],
+      ]) {
+        const card = add(cards, "div");
+        add(card, "small", label + " · " + group.filter((d) => !d.reason).length + "/" + n + " usable days");
+        add(card, "strong", value ?? "—");
+        add(card, "small", group[0].date + " to " + group.at(-1).date);
+      }
+      const change = add(cards, "div");
+      add(change, "small", "Change in count");
+      add(change, "strong", a == null || b == null ? "—" : (a > b ? "+" : "") + (a - b));
+      add(change, "small", "Requires two complete periods");
+      grid.replaceChildren();
+      const visible = days.filter((d) => d.date >= data.daily[0].date);
+      const peak = Math.max(1, ...visible.map((d) => d.value));
+      const weekday = (d) => (new Date(d.date).getUTCDay() + 6) % 7;
+      add(grid, "small", "UTC");
+      for (const name of names) add(grid, "small", name);
+      visible.forEach((d, i) => {
+        const day = weekday(d);
+        if (!i || !day) {
+          add(grid, "small", d.date.slice(5));
+          for (let j = 0; j < day; j++) add(grid, "span");
+        }
+        const symbol = { "Summary only": "S", "Insufficient history": "H" }[d.reason];
+        const cell = add(grid, "span", d.reason ? symbol || "—" : d.value);
+        cell.title = d.date + " · " + (d.reason || d.value) + (d.disrupted ? " · Disruption flagged" : "");
+        cell.setAttribute("aria-label", cell.title);
+        if (d.value > 0) cell.style.backgroundColor = "rgba(25, 129, 199," + (0.12 + 0.32 * d.value / peak) + ")";
+        if (d.disrupted) cell.className = "pipe-disrupted";
+      });
+      while (grid.children.length % 8) add(grid, "span");
+      add(grid, "small", "Mean");
+      names.forEach((name, i) => {
+        const group = visible.filter((d) => weekday(d) === i && !d.reason);
+        const mean = add(grid, "b", group.length ? (total(group) / group.length).toFixed(1) : "—");
+        mean.title = name + " · " + group.length + " usable days";
+      });
+      note.textContent = "Up to 12 weeks ending " + data.as_of +
+        ". Each row starts on the date shown (MM-DD). Brighter blue means more activity. " +
+        (data.summary
+          ? "0 = none observed, — = missing. Weekday means use available counts only."
+          : "0 = none observed, S = summary only, — = missing, H = fewer than 30 preceding covered days. " +
+        "Amber underlines flag disruptions. Weekday means include usable days only, including flagged days.");
+    }
+    select.onchange = period.onchange = render;
+    render();
+  }
+
   function show(data) {
-    const r = data.daily.at(-1),
-      week = data.daily.slice(-7);
-    const sum = (k) =>
-      week.length === 7 && week.every((x) => x[k] != null)
-        ? week.reduce((s, x) => s + x[k], 0)
-        : null;
+    if (panel.dataset.summary === "true" && data.dates?.length) {
+      const daily = dailyObservations(data);
+      status.textContent = "Daily summaries through " + daily.at(-1).date +
+        " UTC. Period totals count aircraft-days. An aircraft seen on two days counts twice. Reception gaps can reduce counts.";
+      calendar({ daily, as_of: daily.at(-1).date, summary: true });
+      return;
+    }
+    const r = data.daily?.at(-1);
+    if (!r) {
+      status.textContent = "No daily observations in this release.";
+      return;
+    }
+    const sum = (key) => total(activitySeries(data.daily, data.as_of, key, 7));
     status.textContent =
       "Through " +
       data.as_of +
@@ -211,6 +343,7 @@
     for (const [label, value, unit] of [
       ["Open cases", r.active, "Aircraft"],
       ["Over 30 days", r.aged, "Open cases"],
+      ["Local test circuits", sum("tests"), "Last 7 days"],
       ["New entries", sum("entrants"), "Last 7 days"],
       ["Outbound", sum("exits"), "Last 7 days"],
       ["Beluga arrivals", sum("inbound"), "Last 7 days"],
@@ -224,7 +357,7 @@
     add(
       target,
       "p",
-      "Based on observed LFBO test circuits and outbound flights. An exit does not confirm delivery. Dashes indicate insufficient evidence.",
+      "Based on observed LFBO test circuits and outbound flights. An exit does not confirm delivery. Weekly totals require seven full-trace days. Each entry day also needs 30 preceding covered days. Dashes indicate insufficient evidence.",
     );
     if (r.coverage !== "full" || data.daily.length < 31)
       add(
@@ -234,6 +367,7 @@
         "pipe-warn",
       );
     if (!detail) return;
+    calendar(data);
     chart(data.daily.slice(-120));
     add(detail, "h3", "Month-end outlook");
     const f = data.nowcast;
