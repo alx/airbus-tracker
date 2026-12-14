@@ -21,6 +21,10 @@
   <div class="wrap">
     <div class="cta">
       <div class="cta-body">
+        {{ if .IsHome }}
+        <h2 id="cta-h" class="cta-h">Follow Toulouse by email</h2>
+        <p class="cta-lead">Get occasional updates on test flights, Beluga activity and new datasets.</p>
+        {{ else }}
         <p class="cta-kicker">Toulouse Airbus Intelligence Briefing</p>
         <h2 id="cta-h" class="cta-h">An occasional briefing on observed Airbus activity</h2>
         <p class="cta-lead">
@@ -40,6 +44,7 @@
           </ul>
         </div>
 
+        {{ end }}
         <form class="cta-form" action="{{ $formspree }}" method="POST">
           <label class="cta-label" for="cta-email">Email address</label>
           <div class="cta-field">

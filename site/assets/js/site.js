@@ -1071,6 +1071,7 @@
   // ---------- boot ----------
   function boot() {
     wireNav();
+    if (document.getElementById("landing")) return;
     var dash = document.getElementById("dashboard");
     if (dash) {
       var type = dash.getAttribute("data-dashboard");
@@ -1078,7 +1079,7 @@
       if (fn) fn();
       return;
     }
-    // homepage
+    // Full briefing
     initAnalyticsLazy();
     Promise.all([
       fetchJSON("indicators.json"),
