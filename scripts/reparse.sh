@@ -63,17 +63,18 @@ if ! flock -n 9; then
         "reparse: refused to start, another instance holds $LOCK" >> "$LOG"
     exit 0
 fi
-# The lock only protects instances started after this guard existed. An older
-# instance (for example one launched with setsid before the guard was added)
-# holds no lock, so also refuse when a reparse process from another pid exists.
-SELF="$$"
-if pgrep -f "reparse\.sh [0-9]{4}-[0-9]{2}-[0-9]{2}" 2>/dev/null \
-        | grep -vx "$SELF" >/dev/null 2>&1; then
-    echo "reparse: an older reparse process is already running; exiting" >&2
-    printf '%s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
-        "reparse: refused to start, another reparse process is active" >> "$LOG"
-    exit 0
-fi
+# The flock above is the ONLY duplicate-instance guard. There used to be a
+# second check here using `pgrep -f "reparse.sh <dates>"`, and it was broken in
+# a way that made the script refuse to start whenever it was launched from a
+# wrapper: `pgrep -f` matches any process whose COMMAND LINE contains the
+# pattern, including the shell that launched this script. A launch like
+#
+#     bash -c 'cd ... && ./scripts/reparse.sh 2026-01-01 2026-12-09'
+#
+# matches its own parent, so the guard fired against the invocation itself.
+# Anchoring the regex only moved the problem: a `bash -c` wrapper still starts
+# with an interpreter name. flock is the correct mechanism - it is held by the
+# process, not inferred from a command line - so the pgrep check is gone.
 # Use the project venv: the validation step needs duckdb, which the system
 # python3 does not have. `backfill.sh` never imports duckdb, which is why it can
 # get away with plain python3; this script must not.
