@@ -5,13 +5,19 @@
   <header class="hero">
     <p class="hero-kicker">LFBO · Toulouse–Blagnac</p>
     <h1>Aircraft programmes</h1>
-    <p class="hero-sub">Are more aircraft testing, or are the same aircraft flying on more days?</p>
+    <p class="hero-sub">How many test candidates were observed, and how often did they appear again?</p>
   </header>
   {{ with hugo.Data.programmes }}
   {{ $report := . }}
-  <p class="stamp">{{ .since }} – {{ .through }} compared with {{ .previous }} – {{ .previous_end }} · {{ .usable }}/56 days verified against event counts</p>
+  <p class="stamp">{{ .since }} – {{ .through }} compared with {{ .previous }} – {{ .previous_end }} · {{ .usable }}/56 days usable for sightings</p>
+  <div class="mature">
+    <strong>Latest 28 days</strong>
+    {{ with (index .panels 0).current }}<div>Candidate sighting days <b>{{ .total }}</b></div>{{ end }}
+    {{ if ne .flight_days nil }}<div>Candidate flight days · all programmes <b>{{ .flight_days }}</b></div>{{ end }}
+    <p>The event file can include ground activity. Programme figures count sightings. The separate daily flight total cannot identify which addresses flew.</p>
+  </div>
   <h2>What drove the 28-day change?</h2>
-  <p>Each active ICAO address contributes one day plus any additional days it flew. The two changes add up to the change in test aircraft-days.</p>
+  <p>Each active ICAO address contributes one day plus any additional days it was seen. The two changes add up to the change in candidate sighting days.</p>
   <div class="scroll">
     <table class="comparison">
       <thead><tr><th>Programme</th><th>Active</th><th>Extra</th><th>Total</th><th>Days / ID</th></tr></thead>
@@ -35,8 +41,8 @@
     {{ end }}
     {{ range $i, $panel := .panels }}
     <section class="view v{{ $i }}">
-      <h2>{{ .name }} · 13 weeks of test activity</h2>
-      {{ with .current }}<p>In the latest 28 days, <b>{{ .multiple }} of {{ .active }}</b> active addresses flew on at least two days.</p>{{ end }}
+      <h2>{{ .name }} · 13 weeks of sightings</h2>
+      {{ with .current }}<p>In the latest 28 days, <b>{{ .multiple }} of {{ .active }}</b> addresses appeared on at least two days.</p>{{ end }}
       <div class="chart">
       {{ range .history }}
         <div>
@@ -61,7 +67,7 @@
           {{ else }}<td colspan="3">Incomplete</td>{{ end }}</tr>{{ end }}</tbody>
         </table></div>
       </details>
-      <h2>How often did testing continue?</h2>
+      <h2>How often did candidates reappear?</h2>
       <div class="mature">
         <h3>Seen again within 28 days</h3>
         <p>Only groups with a full follow-up period enter this comparison. Each start counts once, even with multiple returns.</p>
@@ -72,7 +78,7 @@
           {{ else }}No starts{{ end }}{{ else }}Incomplete history{{ end }}</div>
         {{ end }}
       </div>
-      <p>A start is a test sighting after 28 days without one for that address. Each row follows the same group from its start week. Cells count addresses seen again in each interval after their own start date.</p>
+      <p>A start is a candidate sighting after 28 days without one for that address. Each row follows the same group from its start week. Cells count addresses seen again in each interval after their own start date.</p>
       <div class="scroll"><table class="matrix">
         <thead><tr><th>Start week ending</th><th>Starts</th><th>Days 1–7</th><th>8–14</th><th>15–21</th><th>22–28</th></tr></thead>
         <tbody>
@@ -88,7 +94,7 @@
         {{ end }}
         </tbody>
       </table></div>
-      <p class="key">Darker cells mean a higher share. Later = follow-up still open. Dash = incomplete evidence. Dot = no starts. Small groups can produce large swings. A return here means another test sighting, regardless of type code.</p>
+      <p class="key">Darker cells mean a higher share. Later = follow-up still open. Dash = incomplete evidence. Dot = no starts. Small groups can produce large swings. A return here means another candidate sighting, regardless of type code.</p>
       <details>
         <summary>Inspect active addresses · latest 28 days</summary>
         {{ if .current }}
@@ -106,9 +112,10 @@
     {{ end }}
   </fieldset>
   <details>
-    <summary>Coverage and reconciliation · {{ len .gaps }} unverified dates in the archive</summary>
-    <p>Each UTC date needs a daily test count equal to the number of distinct candidate addresses in its events. A missing date or mismatch suppresses affected windows. Follow-up requires complete coverage for every possible start day that week. Matching counts cannot guarantee uninterrupted reception.</p>
-    {{ with .gaps }}<div class="scroll"><table>
+    <summary>Coverage and reconciliation · {{ len .gaps }} excluded dates in the archive</summary>
+    <p>We exclude missing daily counts and dates with fewer event addresses than flight candidates. More addresses can reflect ground sightings. Counts alone cannot verify individual flights. Follow-up requires complete coverage for every possible start day that week. Matching counts cannot guarantee uninterrupted reception.</p>
+    <p>{{ len .differences }} dates have more sightings than flight candidates. The table lists excluded dates first, followed by these differences.</p>
+    {{ with (append .differences .gaps) }}<div class="scroll"><table>
       <thead><tr><th>Date</th><th>Daily series</th><th>Event addresses</th></tr></thead>
       <tbody>{{ range . }}<tr><th scope="row">{{ .date }}</th><td>{{ if ne .daily nil }}{{ .daily }}{{ else }}Missing{{ end }}</td><td>{{ .events }}</td></tr>{{ end }}</tbody>
     </table></div>{{ end }}

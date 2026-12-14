@@ -9,8 +9,8 @@
 {{ with hugo.Data.economy }}{{ partial "economic-brief.html" . }}{{ end }}
 {{ with hugo.Data.programmes }}
 <aside class="wrap" style="padding-block: 0 1.4rem">
-  <a href="{{ "programmes/" | relURL }}"><strong>Compare A320, A330 and A350 test activity →</strong></a>
-  {{ with (index .panels 0).change }}<br>Last 28 days vs previous 28 · {{ printf "%+.0f" .active }} active addresses · {{ printf "%+.0f" .extra }} additional test days after each address’s first day.{{ end }}
+  <a href="{{ "programmes/" | relURL }}"><strong>Compare A320, A330 and A350 candidate sightings →</strong></a>
+  {{ with (index .panels 0).change }}<br>Last 28 days vs previous 28 · {{ printf "%+.0f" .active }} active addresses · {{ printf "%+.0f" .extra }} additional sighting days after each address’s first day.{{ end }}
 </aside>
 {{ end }}
 <section class="wrap lead-chart" aria-labelledby="activity-h">
