@@ -4,7 +4,10 @@
 # timer fire retries. Exits 0/1 for systemd.
 set -uo pipefail
 
-ROOT="/home/alx/org/projects/toulouse-airbus-tracker"
+# Derive ROOT from this script's own location rather than hardcoding an
+# absolute path. The project moved once already and a hardcoded path silently
+# broke the nightly pipeline; this cannot go stale when it moves again.
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 WEBHOOK="${TOULOUSE_ALERT_WEBHOOK:-}"
 
 alert() {
