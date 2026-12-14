@@ -66,9 +66,6 @@ SHELL = """<!doctype html>
 <a class="brand" href="../../"><strong>Toulouse Airbus</strong> <em>Industrial Flow Tracker</em></a>
 <a class="back-link" href="../../aircraft/">&larr; All aircraft</a>
 </div></header>
-<main class="site-main"><div class="wrap">
-<div id="detail" data-icao="__HEX__"></div>
-</div></main>
 <section class="detail-cta"><div class="wrap">
 <div class="cta">
 <h2 class="cta-h">Get the daily Toulouse Airbus digest</h2>
@@ -86,6 +83,9 @@ SHELL = """<!doctype html>
 </form>
 </div>
 </div></section>
+<main class="site-main"><div class="wrap">
+<div id="detail" data-icao="__HEX__"></div>
+</div></main>
 <footer class="site-footer"><div class="wrap">
 <p>ADS-B-derived data from the adsb.lol historical archive (ODbL). Not official Airbus flight data.</p>
 </div></footer>

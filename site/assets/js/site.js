@@ -122,8 +122,7 @@
     airbus_candidates: "/aircraft/",
     new_aircraft: "/aircraft/",
     test_movements: "/test-flights/",
-    beluga_movements: "/beluga/",
-    days_processed: "/data/"
+    beluga_movements: "/beluga/"
   };
 
   function renderCards(indicators) {
@@ -179,9 +178,8 @@
           label: seriesLabel(series) + " (monthly)",
           data: monthly.months.map(function (m) { return m[series] || 0; }),
           borderColor: "#4da3ff",
-          backgroundColor: "rgba(77,163,255,0.15)",
-          fill: true,
-          tension: 0.3
+          backgroundColor: "rgba(77,163,255,0.55)",
+          borderWidth: 1
         }]
       };
     }
@@ -202,9 +200,8 @@
           label: seriesLabel(series) + " (weekly)",
           data: worder.map(function (w) { return wagg[w].n > 0 ? wagg[w].sum : null; }),
           borderColor: "#4da3ff",
-          backgroundColor: "rgba(77,163,255,0.15)",
-          fill: true,
-          tension: 0.3
+          backgroundColor: "rgba(77,163,255,0.55)",
+          borderWidth: 1
         }]
       };
     }
@@ -239,8 +236,20 @@
     if (!canvas || typeof Chart === "undefined") return;
     var data = buildChartData(daily, monthly, activeSeries, granularity);
     if (chartInstance) { chartInstance.destroy(); chartInstance = null; }
+    // Bars for weekly/monthly, line only for daily.
+    //
+    // The user asked for bars everywhere, and that is what the monthly and
+    // weekly views use. Daily is the exception and it is a readability
+    // constraint, not a preference: the archive holds ~338 daily points, so one
+    // bar per day is about two pixels wide and the chart becomes a solid block.
+    // At 48 weekly or 12 monthly buckets a bar is legible, so those switched.
+    var denseDaily = granularity === "daily";
+    if (denseDaily) {
+      // a line needs its fill/tension; a bar ignores both
+      data.datasets.forEach(function (d) { d.tension = 0.3; });
+    }
     chartInstance = new Chart(canvas.getContext("2d"), {
-      type: "line",
+      type: denseDaily ? "line" : "bar",
       data: data,
       options: {
         responsive: true,
@@ -863,10 +872,10 @@
     var series = (data.series || []).slice().sort(function (a, b) { return (b.total || 0) - (a.total || 0); }).slice(0, 8);
     var datasets = series.map(function (s, i) {
       var c = ANALYTIC_PALETTE[i % ANALYTIC_PALETTE.length];
-      return { label: s.actype, data: s.counts, borderColor: c, backgroundColor: c, fill: false, tension: 0.3, pointRadius: 2 };
+      return { label: s.actype, data: s.counts, borderColor: c, backgroundColor: c, borderWidth: 1 };
     });
     new Chart(canvas.getContext("2d"), {
-      type: "line",
+      type: "bar",
       data: { labels: data.months || [], datasets: datasets },
       options: {
         responsive: true, maintainAspectRatio: false,
@@ -885,8 +894,8 @@
     (data.surges || []).forEach(function (s) { surge[s.month] = true; });
     var pointColors = months.map(function (m) { return surge[m] ? "#f0b429" : "#4da3ff"; });
     new Chart(canvas.getContext("2d"), {
-      type: "line",
-      data: { labels: months, datasets: [{ label: "Fleet test-activity days", data: data.fleet_monthly_active_days || [], borderColor: "#4da3ff", backgroundColor: "rgba(77,163,255,0.15)", fill: true, tension: 0.3, pointBackgroundColor: pointColors, pointRadius: 4 }] },
+      type: "bar",
+      data: { labels: months, datasets: [{ label: "Fleet test-activity days", data: data.fleet_monthly_active_days || [], borderColor: "#4da3ff", backgroundColor: pointColors, borderWidth: 1 }] },
       options: {
         responsive: true, maintainAspectRatio: false,
         interaction: { mode: "index", intersect: false },
@@ -901,8 +910,11 @@
     if (!canvas || typeof Chart === "undefined" || !dict) return;
     var months = Object.keys(dict).sort();
     new Chart(canvas.getContext("2d"), {
-      type: "line",
-      data: { labels: months, datasets: [{ label: label, data: months.map(function (m) { return dict[m]; }), borderColor: color, backgroundColor: color, fill: false, tension: 0.3, pointRadius: 3 }] },
+      // Bars, not a line: the user asked for bars across the landing page, and
+      // these series are monthly counts - a line implies continuity between
+      // discrete periods. No fill/tension on bars.
+      type: "bar",
+      data: { labels: months, datasets: [{ label: label, data: months.map(function (m) { return dict[m]; }), borderColor: color, backgroundColor: color, borderWidth: 1 }] },
       options: {
         responsive: true, maintainAspectRatio: false,
         interaction: { mode: "index", intersect: false },
