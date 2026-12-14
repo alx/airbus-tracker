@@ -1,0 +1,11 @@
+# Archive trace files are gzip-compressed JSON with a .json suffix
+# (verified: magic 1f 8b). Analyzers must not parse them as plain JSON.
+data/**
+public/**
+
+# Hugo layouts are Go html/template files. The generic HTML/JS analyzers
+# misparse the {{ ... }} template syntax (flagging valid <html> tags as
+# unescaped/unpaired), so they are excluded here. They are validated by the
+# Hugo build itself, which is the authoritative check for these files.
+site/layouts/**
+site/content/**

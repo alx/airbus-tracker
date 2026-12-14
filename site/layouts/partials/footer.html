@@ -1,0 +1,42 @@
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h3>Data source</h3>
+        <p>
+          Aircraft observations come from the
+          <a href="https://www.adsb.lol/docs/open-data/historical" rel="noopener">{{ .Site.Params.dataSource }}</a>,
+          published under the
+          <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener">{{ .Site.Params.dataLicense }}</a>.
+          Derived datasets are shared under the same licence.
+        </p>
+      </div>
+      <div class="footer-col">
+        <h3>Scope &amp; limits</h3>
+        <p>
+          This site observes aircraft movements around {{ .Site.Params.airport }}.
+          ADS-B coverage is incomplete: the absence of a recorded observation does
+          not establish the absence of aircraft activity. Nothing here measures
+          Airbus production output, aircraft completion, customer delivery, or
+          manufacturing milestones.
+        </p>
+      </div>
+      <div class="footer-col">
+        <h3>Method</h3>
+        <p>
+          Every figure is a direct observation or an explicitly labelled
+          aggregate. Candidate test flights are ADS-B-derived candidates, not
+          official Airbus flight-test statistics. See the
+          <a href="{{ "methodology/" | relURL }}">methodology</a>.
+        </p>
+      </div>
+    </div>
+    <p class="footer-meta">
+      <strong>Independent research project.</strong> Not affiliated with, endorsed
+      by, or operated by Airbus or Toulouse-Blagnac Airport.
+      {{ if not .IsHome }}· {{ .Title }}{{ end }}
+      · <a href="{{ "privacy/" | relURL }}">Privacy notice</a>
+      · Built as a static site; no runtime backend.
+    </p>
+  </div>
+</footer>

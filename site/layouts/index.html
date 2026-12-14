@@ -1,0 +1,156 @@
+{{ define "main" }}
+<section class="hero">
+  <div class="wrap">
+    <p class="hero-kicker">Industrial aviation intelligence · Toulouse-Blagnac (LFBO)</p>
+    <h1>Airbus Industrial Activity — Toulouse</h1>
+    <p class="hero-sub">Observing aircraft emergence, testing, flight activity and logistics around Airbus's Toulouse ecosystem.</p>
+    <dl class="hero-meta" id="hero-meta" aria-label="Data freshness">
+      <div><dt>Reporting period</dt><dd id="meta-period">—</dd></div>
+      <div><dt>Last archive processed</dt><dd id="meta-fresh">—</dd></div>
+      <div><dt>Archive coverage</dt><dd id="meta-coverage">—</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="coverage-warning" id="coverage-warning" aria-labelledby="coverage-warning-h">
+  <div class="wrap">
+    <h2 id="coverage-warning-h">Partial data: origin/destination analysis is incomplete</h2>
+    <p>
+      The 2026 archive is fully ingested, but the departure and arrival
+      reconstruction is still being back-filled. On the
+      <strong id="cw-days">a subset</strong> of days processed so far, this site
+      can show where each aircraft came from and went to. On the other
+      <strong id="cw-missing">remaining</strong> days it cannot yet.
+    </p>
+    <p>
+      This affects the <a href="/analysis/">analysis</a>, <a href="/map/">map</a>,
+      and <a href="/aircraft/">aircraft</a> pages. Daily activity counts and the
+      aircraft directory are complete; anything derived from flight routing is
+      not.
+    </p>
+    <p class="coverage-warning-note">
+      A day with no routing shown means the day has not been reconstructed yet.
+      It does <strong>not</strong> mean no aircraft flew. The back-fill runs
+      continuously and this notice disappears on its own once it completes.
+    </p>
+  </div>
+</section>
+  <div class="wrap">
+    <h2 id="indicators-h" class="section-h">Key indicators</h2>
+    <p class="section-note">Cumulative figures across the processed 2026 archive. Each card links to its analysis.</p>
+    <div class="card-grid" id="indicator-cards" role="list">
+      <p class="loading">Loading indicators…</p>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt" aria-labelledby="activity-h">
+  <div class="wrap">
+    <h2 id="activity-h" class="section-h">Daily observed Airbus-related activity</h2>
+    <p class="section-note">
+      Daily counts with a 7-day rolling mean. Candidate test flights are ADS-B-derived
+      candidates, not official Airbus flight-test statistics.
+    </p>
+    <div class="chart-controls" id="chart-controls" role="group" aria-label="Chart series">
+      <button class="chip is-active" data-series="airbus_candidates">Airbus candidates</button>
+      <button class="chip" data-series="test_flight_candidates">Test flights</button>
+      <button class="chip" data-series="beluga_movements">Beluga</button>
+      <button class="chip" data-series="new_aircraft">First observed</button>
+      <span class="chart-gran">
+        <label><input type="radio" name="gran" value="daily" checked> Daily</label>
+        <label><input type="radio" name="gran" value="weekly"> Weekly</label>
+        <label><input type="radio" name="gran" value="monthly"> Monthly</label>
+      </span>
+    </div>
+    <div class="chart-box">
+      <canvas id="activity-chart" role="img" aria-label="Daily Airbus-related activity chart"></canvas>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="heatmap-h">
+  <div class="wrap">
+    <h2 id="heatmap-h" class="section-h">Industrial activity across 2026</h2>
+    <p class="section-note">
+      Daily unique aircraft observed in the LFBO area — one cell per day, brighter means busier.
+      The year fills in as the archive backfill progresses; dark cells are days not yet processed.
+    </p>
+    <div class="heatmap-panel">
+      <div class="heatmap-controls" id="heatmap-controls" role="group" aria-label="Heatmap variable"></div>
+      <div id="activity-heatmap" class="heatmap-scroll" role="img"
+        aria-label="Daily activity heatmap for 2026"></div>
+      <div class="heatmap-legend" id="heatmap-legend"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt" id="analytics-section" aria-labelledby="analytics-h">
+  <div class="wrap">
+    <h2 id="analytics-h" class="section-h">Test &amp; fleet analytics</h2>
+    <p class="section-note">
+      Derived from the processed 2026 archive: test-campaign durations, fleet type mix,
+      test-flight cadence, aircraft first observed in Toulouse, Beluga logistics and
+      point-level test-sortie durations. ADS-B-derived candidates, not official Airbus
+      flight-test statistics.
+    </p>
+    <div class="analytics-grid">
+      <div class="analytics-card">
+        <h3 class="analytics-card-h">Longest test campaigns</h3>
+        <div class="chart-box"><canvas id="chart-test-durations" role="img" aria-label="Top aircraft by active test days"></canvas></div>
+        <p class="analytics-card-note">Active test days per airframe (top 15). A campaign is a run of consecutive local-activity days.</p>
+      </div>
+      <div class="analytics-card">
+        <h3 class="analytics-card-h">Fleet type mix over time</h3>
+        <div class="chart-box"><canvas id="chart-type-mix" role="img" aria-label="Aircraft type mix by month"></canvas></div>
+        <p class="analytics-card-note">Distinct aircraft observed per type per month (top 8 types).</p>
+      </div>
+      <div class="analytics-card">
+        <h3 class="analytics-card-h">Test-flight cadence</h3>
+        <div class="chart-box"><canvas id="chart-cadence" role="img" aria-label="Monthly test-flight activity"></canvas></div>
+        <p class="analytics-card-note">Fleet test-activity days per month; months flagged as surges are highlighted.</p>
+      </div>
+      <div class="analytics-card">
+        <h3 class="analytics-card-h">Aircraft first observed in Toulouse</h3>
+        <div class="chart-box"><canvas id="chart-new-airframes" role="img" aria-label="Monthly aircraft first observed in Toulouse"></canvas></div>
+        <p class="analytics-card-note">Aircraft first observed per month, after the baseline window. This is a first observation in our ADS-B archive — it does not prove an aircraft is newly built.</p>
+      </div>
+      <div class="analytics-card">
+        <h3 class="analytics-card-h">Beluga industrial activity</h3>
+        <div class="chart-box"><canvas id="chart-beluga" role="img" aria-label="Monthly Beluga activity"></canvas></div>
+        <p class="analytics-card-note">Beluga freighter observations per month — an industrial logistics indicator.</p>
+      </div>
+      <div class="analytics-card">
+        <h3 class="analytics-card-h">Test sorties by type</h3>
+        <div class="chart-box"><canvas id="chart-sorties" role="img" aria-label="Local test sorties by aircraft type"></canvas></div>
+        <p class="analytics-card-note">Point-level local test flights (sorties) by aircraft type.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="events-h">
+  <div class="wrap">
+    <h2 id="events-h" class="section-h">Recent events</h2>
+    <p class="section-note">First observations, candidate test flights, repeated activity and Beluga movements, newest first.</p>
+    <ol class="event-feed" id="event-feed">
+      <p class="loading">Loading events…</p>
+    </ol>
+  </div>
+</section>
+
+<section class="section section-alt" aria-labelledby="reference-h">
+  <div class="wrap">
+    <h2 id="reference-h" class="section-h">Published figures</h2>
+    <p class="section-note">
+      Airbus publishes its own production targets, delivery counts and backlog.
+      Those figures are kept on a separate
+      <a href="{{ "reference/" | relURL }}">reference page</a> and are not mixed
+      with anything measured here. This site observes aircraft; it does not know
+      how many aircraft Airbus built, so no observed figure on this site confirms,
+      contradicts, or implies a production rate.
+    </p>
+  </div>
+</section>
+
+{{ partial "cta-newsletter.html" . }}
+{{ end }}

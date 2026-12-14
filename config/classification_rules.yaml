@@ -1,0 +1,137 @@
+# Aircraft classification rules for the Toulouse Airbus Industrial Flow Tracker.
+#
+# Every rule states WHY it exists and how strong the evidence is. Classification
+# is never based on a single assumed pattern: each aircraft gets an evidence
+# list and a confidence level, and the reasoning is published with it.
+#
+# IMPORTANT DISTINCTION
+#   "Airbus-related" does not mean "Airbus industrial activity". An easyJet A320
+#   is an Airbus product but says nothing about Toulouse production. The
+#   `category` field separates:
+#     test_candidate  - manufacturer / flight-test aircraft (the industrial signal)
+#     beluga          - Beluga freighter logistics
+#     airbus_type     - Airbus-built aircraft in ordinary service (context only)
+#     other           - not Airbus
+#
+# Sources
+#   - French experimental registration block F-W* is issued to manufacturers
+#     and test establishments (DGAC / ICAO prefix F, national series W).
+#   - Airbus test callsigns AIB*, FWZ*, FWX* are observed in the archive.
+#   - F-GXL* + A337 + BGA* was verified as a self-consistent fleet in the
+#     2026-12-08 daily tier (five aircraft, all local to LFBO).
+
+version: 1
+
+# --- Registration evidence -------------------------------------------------
+registrations:
+  # French experimental block. Manufacturer test aircraft are registered here.
+  - pattern: F-WW
+    meaning: manufacturer test registration (French experimental series)
+    signal: strong
+  - pattern: F-WZ
+    meaning: Airbus flight-test registration (French experimental series)
+    signal: strong
+  - pattern: F-W
+    meaning: French experimental registration, possibly manufacturer or test
+    signal: moderate
+  # Airbus BelugaXL freighters observed as a coherent fleet in the archive.
+  - pattern: F-GXL
+    meaning: Airbus BelugaXL freighter registration series
+    signal: strong
+    corroborates: beluga
+
+# --- Callsign evidence -----------------------------------------------------
+callsigns:
+  - pattern: AIB
+    meaning: Airbus flight-test callsign
+    signal: strong
+  - pattern: FWZ
+    meaning: Airbus flight-test callsign (F-WZ registration counterpart)
+    signal: strong
+  - pattern: FWX
+    meaning: Airbus flight-test callsign
+    signal: strong
+  - pattern: BGA
+    meaning: Beluga freighter callsign
+    signal: strong
+    corroborates: beluga
+
+# --- Type evidence ---------------------------------------------------------
+# Type alone never establishes industrial activity, only that the airframe is
+# an Airbus product. Used as corroboration, never as the sole basis.
+airbus_types:
+  # A320 family
+  - { code: A318, family: A320 }
+  - { code: A319, family: A320 }
+  - { code: A320, family: A320 }
+  - { code: A321, family: A320 }
+  - { code: A20N, family: A320neo }
+  - { code: A21N, family: A320neo }
+  # A220 (Airbus internal "BCS" programme naming; readsb emits BCS1/BCS3)
+  - { code: BCS1, family: A220 }
+  - { code: BCS3, family: A220 }
+  # A330 family
+  - { code: A332, family: A330 }
+  - { code: A333, family: A330 }
+  - { code: A338, family: A330 }
+  - { code: A339, family: A330 }
+  - { code: A337, family: A330 }   # also the BelugaXL type code, see beluga
+  # A350 family
+  - { code: A359, family: A350 }
+  - { code: A35K, family: A350 }
+  - { code: A35H, family: A350 }
+  - { code: A35L, family: A350 }
+  # A380 (final assembly in Toulouse)
+  - { code: A388, family: A380 }
+  # A300 (freighter and Beluga base type). A3ST is the BelugaST designator;
+  # it must be listed here or a Beluga is treated as a non-Airbus airframe.
+  - { code: A306, family: A300 }
+  - { code: A3ST, family: A300 }
+  # A400M military transport (final assembly in Seville)
+  - { code: A400, family: A400 }
+
+# --- Beluga freighters -----------------------------------------------------
+# A Beluga is identified by type AND at least one corroborating signal. Type
+# alone is not enough, because A306 also covers ordinary A300-600 freighters.
+beluga:
+  types:
+    - { code: A337, meaning: BelugaXL (A300-600ST XL) }
+    - { code: A3ST, meaning: BelugaST (A300-600ST) }
+    - { code: BLG,  meaning: Beluga (generic) }
+  # A306 is ambiguous (A300-600 freighter or BelugaST); accepted only with a
+  # strong callsign or registration corroboration.
+  ambiguous_types:
+    - { code: A306, meaning: A300-600, requires_corroboration: true }
+  # B752 BelugaST freighters operated for Airbus under transport callsigns.
+  corroboration_callsigns:
+    - { pattern: BGA, meaning: Beluga callsign }
+    - { pattern: BCS, meaning: Beluga transport callsign }
+
+# --- Confidence levels -----------------------------------------------------
+# Assigned in this order; the first level whose condition holds is used.
+confidence:
+  confirmed:
+    description: two or more independent strong signals, or a verified fleet
+    example: "F-WZNZ + AIB819 (registration and callsign both strong)"
+  high:
+    description: one strong signal plus corroborating context
+    example: "F-WWDD (strong reg) on an A388 (Airbus type)"
+  probable:
+    description: a single strong signal with no corroboration
+    example: "AIB01XB callsign only, no registration seen"
+  possible:
+    description: weak evidence only (Airbus type plus local activity pattern)
+    example: "A320 flying local patterns with no test identity"
+  unknown:
+    description: insufficient evidence
+
+# --- Test-flight candidate thresholds --------------------------------------
+# A candidate test flight is an observed local pattern, not a claim about
+# official flight testing. These thresholds are deliberately conservative.
+test_flight:
+  # Aircraft must show a local activity signature to count.
+  min_local_points: 20        # points inside the airport radius
+  max_altitude_ft: 20000      # test profiles stay low; cruise is excluded
+  # An aircraft is a candidate if it has a test identity OR a strong local
+  # pattern. Identity-only matches are reported separately as weaker evidence.
+  require_identity_for_confirmed: true

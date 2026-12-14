@@ -1,0 +1,35 @@
+{
+  "description": "Figures extracted from Airbus SE's audited annual financial statements. Recorded so published statements can be checked against observed movements.",
+  "generated_at": "2026-12-14T09:24:17Z",
+  "financial_year": 2025,
+  "comparative_year": 2024,
+  "document": "Airbus SE annual financial statements 2025 (audited)",
+  "source_url": "https://www.airbus.com/en/investors/results-reports-presentations",
+  "pdf": "airbus-se-annual-financial-statements-2025.pdf",
+  "pdf_sha256": "32f9ff276df00fa20fc44d8337c046624b68b3c4ceb406be93e95c1eb167dc3a",
+  "units": "EUR million unless the key says aircraft",
+  "figures": {
+    "revenue_eur_m": {
+      "value_2025": 73420.0,
+      "value_2024": 69230.0,
+      "context": " and 2024 (in \u20ac million) Note 2025 2024 Revenue 12 73,420 69,230 Cost of sales (62,453) (58,555) Gross margin 12 10,967 10,675 Selling expenses (856) (877) Administrative expenses (1,722) (1,744) Research and development expenses 13 (3,153) (3,250) Other incom"
+    },
+    "ebit_eur_m": {
+      "value_2025": 6082.0,
+      "value_2024": 5304.0,
+      "context": " spare parts 5,449 3,707 4,309 0 13,465 Profit before financial result and income taxes (EBIT) 4,555 953 639 (65) 6,082 thereof: depreciation and amortisation (2,443) (251) (481) 42 (3,133) research and development expenses (2,537) (346) (269) (1) (3,153) shar"
+    },
+    "deliveries_aircraft": {
+      "value_2025": 793,
+      "value_2024": 766,
+      "context": "3 million). In 2025, this is reflecting higher deliveries of 793 aircraft (2024: 766 deliveries) as well as growth in services businesses and lower R&D expenses partly offset by negative foreign exchange impacts. It also includes a negative impact related to t",
+      "corroboration": "scripts/reference/ingest_airbus_deliveries.py parsed 793 deliveries for 2025 and 766 for 2024 from Airbus's orders-and-deliveries workbook; the audited statements agree"
+    },
+    "order_backlog_eur_m": {
+      "value_2025": 618824.0,
+      "value_2024": 628917.0,
+      "context": "AIRBUS - FINANCIAL STATEMENTS 2025 - 22 Segment order backlog 31 December 2025 2024 (In \u20ac million) (in %) (In \u20ac million) (in %) Airbus 539,693 86 558,925 89 Airbus Helicopters 29,028 5 24,064 4 Airbus Defence and Space 50,771 8 46,803 7 Eliminations (668) 0 (8"
+    }
+  },
+  "warning": "The audited statements contain 793 as BOTH capital stock (EUR million) AND aircraft delivered. Figures here are extracted by label, never by searching for a bare number."
+}

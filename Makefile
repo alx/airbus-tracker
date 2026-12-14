@@ -1,0 +1,148 @@
+# Toulouse Airbus Industrial Flow Tracker
+#
+# Pipeline: discover -> download -> ingest (one day at a time) -> aggregate ->
+# export -> site. The raw archive is ~1.2 TB for the full year, so ingestion is
+# deliberately serial and each day's raw archive is deleted after parsing.
+#
+# Processing scripts need the project virtualenv (duckdb/polars). The ingest
+# and download scripts are stdlib-only but run fine under the same interpreter.
+
+PY      := .venv/bin/python3
+HUGO    := hugo
+SITE    := site
+DATA    := data
+
+.PHONY: help venv all discover download ingest backfill aggregate export trajectories aircraft-pages site serve validate test clean tier-public tier-subscriber tiers daily-update daily-update-dry
+
+help:
+	@echo "Toulouse Airbus Industrial Flow Tracker"
+	@echo ""
+	@echo "  make discover                 enumerate available 2026 releases"
+	@echo "  make download DATE=YYYY-MM-DD download one archive day"
+	@echo "  make ingest   DATE=YYYY-MM-DD download + parse one day, free the raw archive"
+	@echo "  make backfill FROM=YYYY-MM-DD TO=YYYY-MM-DD  process a date range (serial)"
+	@echo "  make aggregate                classify aircraft + detect events + metrics"
+	@echo "  make export                   generate static site data + aircraft detail pages"
+	@echo "  make aircraft-pages           regenerate /aircraft/<hex>/ detail pages only"
+	@echo "  make test                     run the Python test suite"
+	@echo "  make site                     build the Hugo site"
+	@echo "  make serve                    serve the site (hugo server, :1314)"
+	@echo "  make validate                 check data integrity"
+	@echo "  make all                      aggregate + export + site"
+	@echo "  make tier-public              public build (last 7 days withheld) -> dist/public"
+	@echo "  make tier-subscriber          subscriber build (full data) -> dist/subscriber"
+	@echo "  make tiers                    both tier builds, sequentially"
+	@echo "  make daily-update             incremental refresh: new days + tiers + validate + deploy"
+	@echo "  make daily-update-dry         discover + report only (never ingests)"
+	@echo ""
+	@echo "Requires .venv (uv venv .venv && uv pip install duckdb polars pyarrow pyyaml fastexcel)."
+
+venv:
+	@$(PY) -c "import duckdb, polars, fastexcel" 2>/dev/null \
+		|| (echo "venv missing or incomplete; run: uv venv .venv && uv pip install duckdb polars pyarrow pyyaml" && exit 1)
+
+all: aggregate export site
+
+discover:
+	$(PY) scripts/adsblol/discover_releases.py
+
+download:
+	@test -n "$(DATE)" || { echo "usage: make download DATE=YYYY-MM-DD"; exit 2; }
+	$(PY) scripts/adsblol/download_archive.py --date $(DATE) --extract
+
+ingest:
+	@test -n "$(DATE)" || { echo "usage: make ingest DATE=YYYY-MM-DD"; exit 2; }
+	$(PY) scripts/processing/ingest_day.py --date $(DATE)
+
+backfill:
+	@test -n "$(FROM)" && test -n "$(TO)" || { echo "usage: make backfill FROM=YYYY-MM-DD TO=YYYY-MM-DD"; exit 2; }
+	./scripts/backfill.sh $(FROM) $(TO)
+
+# TIER=subscriber (default) exports full data; TIER=public withholds the
+# rolling recent 7-day window. Gating builds use the tier-* targets below.
+TIER ?= subscriber
+
+# Production baseURL for tier builds (gh-pages subpath deploy, org-9k3c).
+PROD_BASE_URL ?= https://girard-davila.net/toulouse-airbus-monitoring/
+
+aggregate: venv
+	$(PY) scripts/processing/classify_aircraft.py --tier $(TIER)
+	$(PY) scripts/processing/detect_events.py --tier $(TIER)
+	$(PY) scripts/processing/calculate_metrics.py --tier $(TIER)
+
+export: venv trajectories
+	$(PY) scripts/processing/export_site_data.py --tier $(TIER)
+	$(PY) scripts/processing/calculate_test_durations.py --tier $(TIER)
+	$(PY) scripts/processing/calculate_type_mix.py --tier $(TIER)
+	$(PY) scripts/processing/calculate_test_cadence.py --tier $(TIER)
+	$(PY) scripts/processing/calculate_new_airframes.py --tier $(TIER)
+	$(PY) scripts/processing/calculate_beluga.py --tier $(TIER)
+	$(PY) scripts/processing/calculate_sortie_durations.py --tier $(TIER)
+	$(PY) scripts/processing/calculate_movements.py --tier $(TIER)
+	$(PY) scripts/processing/calculate_itinerary.py --tier $(TIER)
+	$(PY) scripts/processing/calculate_routes.py --tier $(TIER)
+	$(PY) scripts/processing/calculate_background.py --tier $(TIER)
+	$(PY) scripts/processing/calculate_anomalies.py --tier $(TIER)
+	$(PY) scripts/processing/generate_briefing.py --days 7
+	-$(PY) scripts/reference/reconcile_deliveries.py --tier $(TIER)
+	-$(PY) scripts/reference/validate_claims.py --tier $(TIER)
+	-$(PY) scripts/processing/build_release_manifest.py --tier $(TIER)
+	-$(PY) scripts/reference/extract_airport_traffic.py
+	-$(PY) scripts/processing/calculate_cohorts.py --tier $(TIER)
+	-$(PY) scripts/processing/calculate_replay.py --tier $(TIER)
+	@# Publish the reference-layer JSON so the /reference/ page links resolve.
+	@mkdir -p site/static/data/reference
+	-cp -f data/reference/airbus/delivery_reconciliation.json site/static/data/reference/
+	-cp -f data/reference/airbus/fy-*.json site/static/data/reference/
+	-cp -f data/reference/airbus/sources.yaml site/static/data/reference/
+	-cp -f data/reference/toulouse-airport/traffic.json site/static/data/reference/
+	-cp -f data/reference/airbus/deliveries-annual.json site/static/data/reference/
+	-cp -f data/reference/claims.yaml site/static/data/reference/
+	$(PY) scripts/processing/generate_aircraft_pages.py
+
+trajectories: venv
+	$(PY) scripts/processing/export_trajectories.py
+
+aircraft-pages: venv
+	$(PY) scripts/processing/generate_aircraft_pages.py
+
+test: venv
+	$(PY) -m unittest discover -s tests -v
+
+site:
+	cd $(SITE) && $(HUGO) --gc --minify
+
+# Gating builds (epic org-n8x6): each tier runs the full aggregate+export
+# chain with its own cutoff, then builds to dist/<tier>. Sequential only -
+# the derived dir and static tree are shared between the two passes.
+tier-public:
+	$(MAKE) aggregate TIER=public
+	$(MAKE) export TIER=public
+	@rm -rf dist/public
+	@cd $(SITE) && $(HUGO) --gc --minify --baseURL "$(PROD_BASE_URL)" --destination ../dist/public
+
+tier-subscriber:
+	$(MAKE) aggregate TIER=subscriber
+	$(MAKE) export TIER=subscriber
+	@rm -rf dist/subscriber
+	@cd $(SITE) && $(HUGO) --gc --minify --baseURL "$(PROD_BASE_URL)" --destination ../dist/subscriber
+
+tiers: tier-public tier-subscriber
+
+daily-update:
+	./scripts/daily_update.sh
+
+daily-update-dry:
+	./scripts/daily_update.sh --dry-run
+
+serve:
+	cd $(SITE) && $(HUGO) server --bind 0.0.0.0 --port 1314
+
+validate: venv
+	$(PY) scripts/validation/validate_data.py
+
+verify-analytics: venv
+	$(PY) scripts/validation/verify_analytics.py
+
+clean:
+	rm -rf $(SITE)/public $(SITE)/resources

@@ -1,0 +1,74 @@
+{
+  "description": "Toulouse-Blagnac airport traffic as published by the airport. Reference context only - NOT a measurement by this project.",
+  "generated_at": "2026-12-14T13:17:24Z",
+  "airport": {
+    "icao": "LFBO",
+    "iata": "TLS",
+    "name": "Toulouse-Blagnac"
+  },
+  "source": {
+    "publisher": "Aeroport Toulouse-Blagnac (press releases)",
+    "language": "fr",
+    "retrieved": "2026-12-14T13:17:24Z"
+  },
+  "periods": [
+    {
+      "period": "2026-Q1",
+      "passengers": 1689291,
+      "passengers_sentence": "baisse sur l\u2019Europe Publi\u00e9 le 26 mai 2026 Le trafic du premier trimestre 2026 \u00e0 l\u2019a\u00e9roport de Toulouse-Blagnac s\u2019\u00e9l\u00e8ve \u00e0 1 689 291 passagers, en baisse de 2,2% par rapport \u00e0 la m\u00eame p\u00e9riode de 2025. Ce niveau repr\u00e9sente 78% du trafic enregistr\u00e9 en 2019. Passagers Trafic international : 907 576 passagers (-4% vs T1 2025, 94% du T1 2019) Le trafic international repr\u00e9sente 54% du",
+      "commercial_movements": 14659,
+      "commercial_movements_sentence": "rait\u00e9es, le volume de fret et poste augmente de 10% par rapport au T1 2025 et repr\u00e9sente 48% du T1 2019. Mouvements Les mouvements commerciaux, au nombre de 14 659, reculent de 4% par rapport au T1 2025 et repr\u00e9sente 71% du T1 2019. Image Image Voir nos destinations Quelles sont les destinations desservies depuis l'a\u00e9roport de Toulouse ? L'a\u00e9roport de Toulouse-Blagnac propose d",
+      "freight_tonnes": 9123,
+      "published_fr": "26 mai 2026",
+      "url": "https://www.toulouse.aeroport.fr/espace-presse/publications/1er-trimestre-2026-forte-dynamique-sur-paris-et-linternational-hors",
+      "sha256": "3d7e6f3fc496f1c8d70d80185670cf5c7cf95e98688e47289f00b719dda7954b"
+    },
+    {
+      "period": "2026-Q2",
+      "passengers": 2132814,
+      "passengers_sentence": "l que le national Publi\u00e9 le 28 ao\u00fbt 2026 Le trafic du deuxi\u00e8me trimestre 2026 \u00e0 l\u2019a\u00e9roport de Toulouse-Blagnac s\u2019\u00e9l\u00e8ve \u00e0 2 132 814 passagers, en hausse de 3,5% par rapport \u00e0 la m\u00eame p\u00e9riode de 2025. Une croissance expliqu\u00e9e par une offre de voyages plus importante depuis le mois d\u2019avril. Ce niveau repr\u00e9sente d\u00e9sormais 83% du trafic de 2019. Passagers Trafic international : 1 26",
+      "commercial_movements": 16845,
+      "commercial_movements_sentence": "rait\u00e9es, le volume de fret et poste augmente de 14% par rapport au T2 2025 et repr\u00e9sente 53% du T2 2019. Mouvements Les mouvements commerciaux, au nombre de 16 845, augmentent de 1% par rapport au T2 2025 et repr\u00e9sente 73% du T2 2019. Image Image Bilan de trafic sur la p\u00e9riode du 01/04/2026 au 30/06/2026. Voir nos destinations T\u00e9l\u00e9charger le communiqu\u00e9 de presse Contact presse",
+      "freight_tonnes": 8751,
+      "window": {
+        "from": "2026-04-01",
+        "to": "2026-06-30"
+      },
+      "published_fr": "28 ao\u00fbt 2026",
+      "url": "https://www.toulouse.aeroport.fr/espace-presse/publications/2eme-trimestre-2026-un-trafic-dynamique-tant-sur-linternational-que-le",
+      "sha256": "3ca3f042ea21b07071a404bc024325951777475a289b94fd0d42830f7dfdcba6"
+    },
+    {
+      "period": "2026-Q3",
+      "passengers": 2015286,
+      "passengers_sentence": "se confirme Publi\u00e9 le 12 novembre 2026 Le trafic du troisi\u00e8me trimestre 2026 \u00e0 l\u2019a\u00e9roport de Toulouse-Blagnac s\u2019\u00e9l\u00e8ve \u00e0 2 015 286 passagers, en hausse de 4,6 % par rapport \u00e0 la m\u00eame p\u00e9riode de 2025 et de 2,2 % en cumul\u00e9 depuis le d\u00e9but de l\u2019ann\u00e9e 2026. Passagers Trafic international : 1 323 804 passagers (+3,5 % vs T3 2025, 93 % du T3 2019) Le trafic international repr\u00e9sente 6",
+      "commercial_movements": 15549,
+      "commercial_movements_sentence": "t\u00e9es, le volume de fret et poste augmente de 4,2 % par rapport au T3 2025 et repr\u00e9sente 50 % du T3 2019. Mouvements Les mouvements commerciaux, au nombre de 15 549, augmentent de 1,9 % par rapport au T3 2025 et repr\u00e9sentent 71% du T3 2019. Image Image Bilan de trafic sur la p\u00e9riode du 01/07/2026 au 30/09/2026. Voir nos destinations T\u00e9l\u00e9charger le communiqu\u00e9 de presse Contact pr",
+      "freight_tonnes": 7824,
+      "window": {
+        "from": "2026-07-01",
+        "to": "2026-09-30"
+      },
+      "published_fr": "12 novembre 2026",
+      "url": "https://www.toulouse.aeroport.fr/espace-presse/publications/3eme-trimestre-2026-la-progression-du-trafic-se-confirme",
+      "sha256": "a8e6111943e06db04d580453dc5775edeadec875a8db08d81f86c7b740599dae"
+    },
+    {
+      "period": "2025",
+      "passengers": 7621409,
+      "passengers_sentence": "dynamique positive avec une croissance de pr\u00e8s de 2% par rapport \u00e0 2024. Le trafic total 2025 de l\u2019a\u00e9roport s\u2019\u00e9tablit \u00e0 7 621 409 passagers commerciaux, en baisse de 2,8 % par rapport \u00e0 2024, repr\u00e9sentant 79% du volume enregistr\u00e9 en 2019. La fermeture de la base easyJet en avril 2025 et l\u2019augmentation de la fiscalit\u00e9 sur les billets d\u2019avion sont les principales causes de cette",
+      "freight_tonnes": 32429,
+      "published_fr": "05 mars 2026",
+      "url": "https://www.toulouse.aeroport.fr/espace-presse/publications/en-2025-evolution-du-trafic-contrastee-selon-les-destinations",
+      "sha256": "02203362fcdd047a3384522f233839dd96c9f71da5cf2fede7125516eade50d7"
+    }
+  ],
+  "skipped": [],
+  "not_comparable_warning": "These are airport-wide published counts. This project counts ADS-B aircraft inside a 30 km circle on days carrying reconstructed O/D. The two measure different things and must never be combined into a ratio, a coverage figure, or a baseline.",
+  "scope_note": "LFBO only. Peer Airbus sites publish no reachable machine-readable traffic data: Hamburg and AENA returned 404, data.gouv.fr holds no aviation-traffic datasets, and DGAC traffic paths returned 404.",
+  "caveats": [
+    "Published figures, not measurements by this site.",
+    "Quarterly releases; not every period reports movements.",
+    "French-language source; original sentences are retained with each figure so the extraction can be checked."
+  ]
+}

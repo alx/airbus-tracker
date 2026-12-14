@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+"""Export simplified aircraft trajectories as per-day GeoJSON for the map.
+
+Reads the per-day point tier (daily/YYYY-MM-DD.points.parquet), groups points
+by aircraft, segments them into flights, simplifies each track, and writes one
+GeoJSON per day plus an index. The map loads a single day at a time.
+
+Segmentation: a new flight starts at the readsb new_leg flag or after a gap
+longer than GAP_S seconds. Simplification: Douglas-Peucker at TOL_DEG, then a
+stride cap of MAX_PTS points. GeoJSON coordinates are [lon, lat].
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+GAP_S = 900       # split flights on gaps > 15 min
+TOL_DEG = 0.0004  # Douglas-Peucker tolerance (~40 m at Toulouse latitude)
+MAX_PTS = 250     # cap points per exported track
+
+
+def _perp(p, a, b):
+    """Distance from point p to the segment a-b (degree space, for simplify)."""
+    lat, lon = p
+    la1, lo1 = a
+    la2, lo2 = b
+    dx, dy = lo2 - lo1, la2 - la1
+    if dx == 0 and dy == 0:
+        return math.hypot(lon - lo1, lat - la1)
+    t = max(0.0, min(1.0, ((lon - lo1) * dx + (lat - la1) * dy) / (dx * dx + dy * dy)))
+    return math.hypot(lon - (lo1 + t * dx), lat - (la1 + t * dy))
+
+
+def simplify(pts, tol):
+    """Iterative Douglas-Peucker; keeps endpoints and points beyond tol."""
+    if len(pts) < 3:
+        return pts
+    keep = [False] * len(pts)
+    keep[0] = keep[-1] = True
+    stack = [(0, len(pts) - 1)]
+    while stack:
+        i, j = stack.pop()
+        if j <= i + 1:
+            continue
+        far, dmax = i, -1.0
+        for k in range(i + 1, j):
+            d = _perp(pts[k], pts[i], pts[j])
+            if d > dmax:
+                dmax, far = d, k
+        if dmax > tol:
+            keep[far] = True
+            stack.append((i, far))
+            stack.append((far, j))
+    return [p for p, k in zip(pts, keep, strict=True) if k]
+
+
+def stride(pts, n):
+    if len(pts) <= n:
+        return pts
+    step = (len(pts) - 1) / (n - 1)
+    return [pts[round(i * step)] for i in range(n)]
+
+
+def haversine_km(a, b, c, d):
+    R = 6371.0088
+    p1, p2 = math.radians(a), math.radians(c)
+    dp, dl = p2 - p1, math.radians(d - b)
+    x = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2 * R * math.asin(min(1.0, math.sqrt(x)))
+
+
+def main():
+    # Lazy import: duckdb is only needed to read the point tier; keeping it out
+    # of module scope lets the pure helpers be unit-tested without duckdb present.
+    import duckdb  # pyright: ignore[reportMissingImports]
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--daily-dir", default=str(ROOT / "data/derived/daily"))
+    ap.add_argument("--registry", default=str(ROOT / "data/derived/aircraft/registry.parquet"))
+    ap.add_argument("--out-dir", default=str(ROOT / "site/static/data/maps"))
+    args = ap.parse_args()
+
+    daily, out = Path(args.daily_dir), Path(args.out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    con = duckdb.connect()
+
+    cat = {}
+    reg = Path(args.registry)
+    if reg.exists():
+        for icao, c, conf in con.execute(
+                "SELECT icao, category, confidence FROM read_parquet(?)",
+                [str(reg)]).fetchall():
+            cat[icao] = (c, conf)
+
+    point_files = sorted(daily.glob("*.points.parquet"))
+    if not point_files:
+        print("no point-tier files; run ingest first", file=sys.stderr)
+        return 1
+
+    cols = ("icao", "registration", "actype", "callsign", "ts_utc",
+            "lat", "lon", "on_ground", "new_leg")
+    index = {"generated_by": "export_trajectories.py", "days": []}
+    total_pts = total_trk = 0
+
+    for pf in point_files:
+        date = pf.name[: -len(".points.parquet")]
+        rows = con.execute(
+            "SELECT icao, registration, actype, callsign, ts_utc, lat, lon, "
+            "on_ground, new_leg FROM read_parquet(?) ORDER BY icao, ts_utc",
+            [str(pf)]).fetchall()
+
+        by_ac = defaultdict(list)
+        for r in rows:
+            by_ac[r[0]].append(dict(zip(cols, r, strict=True)))
+
+        feats = []
+        for icao, pts in by_ac.items():
+            segs, cur, prev = [], [], None
+            for p in pts:
+                if cur and (p["new_leg"] or (prev is not None and p["ts_utc"] - prev > GAP_S)):
+                    segs.append(cur)
+                    cur = []
+                cur.append(p)
+                prev = p["ts_utc"]
+            if cur:
+                segs.append(cur)
+
+            ccat, cconf = cat.get(icao, ("other", "UNKNOWN"))
+            for seg in segs:
+                simp = stride(simplify([(p["lat"], p["lon"]) for p in seg], TOL_DEG), MAX_PTS)
+                if len(simp) < 2:
+                    continue
+                dist = sum(haversine_km(simp[i][0], simp[i][1], simp[i + 1][0], simp[i + 1][1])
+                           for i in range(len(simp) - 1))
+                feats.append({
+                    "type": "Feature",
+                    "geometry": {"type": "LineString",
+                                 "coordinates": [[lo, la] for la, lo in simp]},
+                    "properties": {
+                        "icao": icao,
+                        "registration": seg[0]["registration"],
+                        "actype": seg[0]["actype"],
+                        "callsign": seg[0]["callsign"],
+                        "category": ccat, "confidence": cconf,
+                        "start_ts": seg[0]["ts_utc"], "end_ts": seg[-1]["ts_utc"],
+                        "points": len(seg), "distance_km": round(dist, 2),
+                        "on_ground": bool(seg[0]["on_ground"]),
+                    },
+                })
+
+        dest = out / f"{date}.geojson"
+        dest.write_text(json.dumps({"type": "FeatureCollection", "features": feats}))
+        size = dest.stat().st_size
+        index["days"].append({"date": date, "tracks": len(feats), "bytes": size})
+        total_pts += len(rows)
+        total_trk += len(feats)
+        print(f"{date}: {len(rows):>7} pts -> {len(feats):>5} tracks ({size // 1024} KiB)")
+
+    (out / "index.json").write_text(json.dumps(index, indent=2))
+    print(f"\n{len(index['days'])} day files: {total_pts} pts -> {total_trk} tracks "
+          f"-> {out}/index.json")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

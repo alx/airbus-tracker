@@ -1,0 +1,169 @@
+# Claim register (org-fbw3.34.6)
+#
+# Published Airbus statements, recorded so they can be TESTED against this
+# project's observed movements rather than merely quoted.
+#
+# Schema
+#   id            stable identifier; never reuse a retired id
+#   statement     the claim as Airbus states it
+#   source        where the statement comes from
+#   claim_type    ACHIEVEMENT | TARGET | CAPABILITY
+#                   ACHIEVEMENT  a statement about the past
+#                   TARGET       a forward intention (rate, year, ambition)
+#                   CAPABILITY   something this project's dataset can see
+#   kind          what the evidence predicate measures:
+#                   site_linkage | site_activity | route_persistence |
+#                   concentration | delivery_reconciliation
+#   params        predicate parameters (site, min_sample, threshold_pct, ...)
+#   observable    false when this dataset CANNOT test the claim. Such claims are
+#                 reported NOT_OBSERVABLE and are never scored as failures.
+#   observable_note  why, when observable is false
+#
+# The rule this register exists to enforce: TARGET claims and out-of-coverage
+# sites are NOT_OBSERVABLE. Absence of observation is never treated as refutation.
+
+schema_version: 1
+generated_from: "Airbus FY2025 results and orders-and-deliveries pages"
+
+claims:
+  # ---- Achievements: verifiable against our own observations ---------------
+  - id: del-2025-total
+    statement: "Airbus delivered 793 commercial aircraft in 2025"
+    source: "Airbus orders-and-deliveries, deliveries-annual.json 2025.total"
+    claim_type: ACHIEVEMENT
+    kind: delivery_reconciliation
+    params: {year: 2025, expected_total: 793}
+    # The global total cannot be verified from a 30 km circle around one site.
+    # What CAN be tested is whether our observed ferry-outs track the published
+    # delivery rhythm; that is a separate claim below.
+    observable: false
+    observable_note: >
+      A 30 km circle around Toulouse cannot confirm a global delivery total.
+      Only movements inside the circle are visible.
+
+  - id: del-rhythm-tracks-2026
+    statement: >
+      Observed ferry-outs from Toulouse track Airbus's published 2026 delivery
+      rhythm (not a 1:1 match, since only some deliveries leave Toulouse).
+    source: "scripts/reference/reconcile_deliveries.py"
+    claim_type: ACHIEVEMENT
+    kind: delivery_reconciliation
+    params: {year: 2026, min_sample: 3}
+    observable: true
+
+  - id: lfbo-test-origin
+    statement: "Airbus test flights originate from Toulouse-Blagnac (LFBO)"
+    source: "project observation"
+    claim_type: CAPABILITY
+    kind: site_linkage
+    params: {site: LFBO, min_sample: 3}
+    observable: true
+
+  - id: lfbo-beluga-operations
+    statement: "Beluga ST operates from Toulouse-Blagnac"
+    source: "project observation"
+    claim_type: CAPABILITY
+    kind: site_activity
+    params: {site: LFBO, min_sample: 1}
+    observable: true
+
+  # CORRECTED during the build. I first wrote this as observable on the belief
+  # that the dataset only covers the Toulouse area, which would make the share
+  # circular. That belief was WRONG: the daily tier tracks test airframes across
+  # 288 airports, and only 12.5% of rows touch LFBO. The claim is measurable.
+  #
+  # The denominator must be actual FLIGHT LEGS (dep != arr). 33,626 of 47,630
+  # rows are "airframe stayed put" at one airport, which is an observation of
+  # position, not a flight. Counting those would swamp the denominator.
+  #
+  # Measured: 2,056 of 14,004 flight legs touch LFBO = 14.7%, so this claim is
+  # CONTRADICTED. That is a finding about a claim THIS PROJECT wrote, not about
+  # Airbus, and the tool reporting it is the point.
+  - id: conc-lfbo-test-dominance
+    statement: >
+      The large majority of observed Airbus test-flight legs involve
+      Toulouse-Blagnac.
+    source: "project observation"
+    claim_type: CAPABILITY
+    kind: concentration
+    params: {threshold_pct: 50.0}
+    observable: true
+
+  # ---- Out of coverage: must be NOT_OBSERVABLE, never CONTRADICTED ---------
+  - id: site-tianjin-a320
+    statement: "Airbus Tianjin completes A320 aircraft"
+    source: "Airbus network description"
+    claim_type: CAPABILITY
+    kind: site_linkage
+    params: {site: ZBTJ}
+    observable: false
+    observable_note: >
+      Tianjin is outside this dataset's observation coverage. Zero observations
+      there say nothing about Airbus activity.
+
+  - id: site-mobile-a320
+    statement: "Airbus Mobile completes A320 family aircraft"
+    source: "Airbus network description"
+    claim_type: CAPABILITY
+    kind: site_linkage
+    params: {site: KMEM}
+    observable: false
+    observable_note: >
+      Mobile is outside this dataset's observation coverage.
+
+  - id: site-cyrus-freighter
+    statement: "A330-743L freighter completion is planned at Cyrus, Kansas"
+    source: "Airbus network description"
+    claim_type: CAPABILITY
+    kind: site_linkage
+    params: {site: KICT}
+    observable: false
+    observable_note: "Cyrus is outside this dataset's observation coverage."
+
+  # ---- Targets: forward intentions, never scored as failures ---------------
+  - id: tgt-2026-850
+    statement: "Airbus targets 850 deliveries in 2026"
+    source: "Airbus FY2025 results"
+    claim_type: TARGET
+    kind: delivery_reconciliation
+    params: {year: 2026, target: 850}
+    observable: false
+    observable_note: >
+      A forward production target is not a claim about observed activity; it can
+      be neither confirmed nor refuted by observations.
+
+  - id: tgt-2029-800
+    statement: "Airbus targets 800 deliveries by 2029"
+    source: "Airbus FY2025 results"
+    claim_type: TARGET
+    kind: delivery_reconciliation
+    params: {year: 2029, target: 800}
+    observable: false
+    observable_note: "Forward production target."
+
+  - id: tgt-nb-rate-2028
+    statement: "Airbus targets 12 narrowbody deliveries per month by 2028"
+    source: "Airbus FY2025 results"
+    claim_type: TARGET
+    kind: delivery_reconciliation
+    params: {year: 2028, rate_per_month: 12}
+    observable: false
+    observable_note: "Forward production target."
+
+  - id: tgt-a350-freighter-2027
+    statement: "Eight A350 freighters are to be delivered from 2027"
+    source: "Airbus FY2025 results"
+    claim_type: TARGET
+    kind: delivery_reconciliation
+    params: {year: 2027, count: 8}
+    observable: false
+    observable_note: "Forward programme commitment; no aircraft exist to observe."
+
+  - id: tgt-fcf-2029
+    statement: "Airbus targets more than EUR 5.5bn free cash flow by 2029"
+    source: "Airbus FY2025 results"
+    claim_type: TARGET
+    kind: delivery_reconciliation
+    params: {year: 2029, fcf_bn: 5.5}
+    observable: false
+    observable_note: "A financial target is not observable from flight data at all."

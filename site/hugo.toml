@@ -1,0 +1,34 @@
+# Toulouse Airbus Industrial Flow Tracker — Hugo configuration.
+#
+# The site is fully static: every published value is read from the generated
+# JSON under static/data/ (client-side fetch). Hugo never touches DuckDB or the
+# adsb.lol API at runtime.
+#
+# The Hugo project lives in site/ so that the Python/Rust data workspace at the
+# repository root (data/, scripts/, rust/) is never mistaken for Hugo's
+# .Site.Data directory.
+
+baseURL = "/"
+languageCode = "en-gb"
+title = "Toulouse Airbus Industrial Flow Tracker"
+timeZone = "Europe/Paris"
+
+# Data files are loaded client-side from static/data/*.json, so Hugo's own
+# data/ directory is intentionally unused.
+disableKinds = ["taxonomy", "term"]
+
+enableRobotsTXT = true
+enableGitInfo = false
+
+[params]
+  description = "Observing aircraft emergence, testing, flight activity and logistics around Airbus's Toulouse ecosystem."
+  airport = "Toulouse-Blagnac (LFBO / TLS)"
+  # Attribution required by the ODbL licence of the source dataset.
+  dataSource = "adsb.lol historical archive (globe_history_2026)"
+  dataLicense = "Open Database License (ODbL) 1.0"
+
+[markup]
+  [markup.goldmark]
+    [markup.goldmark.renderer]
+      unsafe = true
+

@@ -1,0 +1,23 @@
+{{ define "main" }}
+<article class="page">
+  <div class="wrap">
+    <header class="page-header">
+      <h1>{{ .Title }}</h1>
+      {{ with .Description }}<p class="page-desc">{{ . }}</p>{{ end }}
+    </header>
+
+    {{ with .Params.dashboard }}
+    <div class="dashboard" data-dashboard="{{ . }}" id="dashboard">
+      <p class="loading">Loading…</p>
+    </div>
+    {{ end }}
+
+    {{ if .Content }}
+    <div class="page-content">
+      {{ .Content }}
+    </div>
+    {{ end }}
+  </div>
+</article>
+{{ partial "cta-newsletter.html" . }}
+{{ end }}

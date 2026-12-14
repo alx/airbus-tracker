@@ -1,0 +1,23 @@
+# Known Airbus financial-statement source documents, by financial year.
+#
+# Airbus rewrites its signed document links, so each year's URL is recorded here
+# rather than baked into the extractor. Adding FY2026 is a data edit:
+#
+#   1. place the audited PDF in data/reference/airbus/_cache/
+#   2. add its financial_years entry below
+#   3. run: extract_financials.py --fy 2026 --url <url>
+#
+# The extractor writes fy-<year>.json and never overwrites an earlier year, so
+# year-over-year target changes stay visible.
+
+schema_version: 1
+
+financial_years:
+  2025:
+    url: "https://www.airbus.com/en/investors/results-reports-presentations"
+    document: "Airbus SE annual financial statements 2025 (audited)"
+    pdf: "airbus-se-annual-financial-statements-2025.pdf"
+    retrieved: "2026-12-14"
+    note: >
+      Audited annual financial statements, not a results presentation. Contains
+      793 as both capital stock (EUR million) and aircraft delivered.

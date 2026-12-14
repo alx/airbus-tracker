@@ -1,0 +1,139 @@
+# Toulouse Airbus Industrial Flow Tracker
+
+A static website and data pipeline that observes aircraft activity around
+**Toulouse-Blagnac (LFBO / TLS)** — Airbus's final-assembly and delivery hub —
+and surfaces signals of the industrial flow: test flights, Airbus-type traffic,
+and Beluga (A300-600ST) freighter logistics.
+
+> **Honest boundary.** Everything here is derived from public ADS-B archives
+> (adsb.lol `globe_history_2026`, ODbL-licensed). This is **not** official
+> Airbus data. "Test candidates" are *inferred* from ADS-B patterns, not
+> confirmed flight-test rosters. Beluga movements are a logistics indicator, not
+> direct evidence of production output. Where the data does not support a
+> claim, no claim is made.
+
+## What the site shows
+
+| Page | Content |
+|---|---|
+| **Overview** (`/`) | Indicator cards, activity chart, event feed |
+| **Activity** (`/activity/`) | Daily/monthly counts: Airbus candidates, test candidates, Beluga, new aircraft |
+| **Test flights** (`/test-flights/`) | Aircraft classified as test candidates (F-WW\*/F-WZ\* regs, AIB\* callsigns, circling near LFBO) |
+| **Aircraft** (`/aircraft/`) | Every observed aircraft; each links to a detail page `/aircraft/<hex>/` with evidence + event timeline |
+| **Beluga** (`/beluga/`) | A300-600ST freighter movements |
+| **Map** (`/map/`) | Simplified trajectories around LFBO, one GeoJSON day at a time |
+| **Analysis / Methodology / Data** | How it works, and the published datasets |
+
+The site is fully **client-side rendered**: Hugo emits static HTML, and
+`site.js` fetches the generated JSON under `/data/`. Chart.js and Leaflet are
+vendored locally (no runtime CDN).
+
+## Pipeline
+
+```text
+discover → download → ingest → aggregate → export → site
+           (per day,  (Rust    (classify   (site    (Hugo
+            serial)   parse)   + events +  JSON +   static
+                       │       metrics)    GeoJSON  build)
+                       ▼                       + detail pages)
+            daily tier + point tier;
+            raw archive deleted after parse
+```
+
+The full-year archive is ~1.2 TB, so ingestion is deliberately **serial** and
+each day's raw archive is deleted immediately after parsing (peak ~6 GB/day).
+The pipeline is resumable — `backfill` skips days that already have a daily tier.
+
+## Requirements
+
+- **Python 3.11+** in a virtualenv with `duckdb polars pyarrow pyyaml requests`
+  (the system `python3-venv` here is broken — use `uv venv`).
+- **Hugo** (extended, for the site build).
+- **Rust** via `mise` (for the trace parser).
+
+```bash
+uv venv .venv
+uv pip install duckdb polars pyarrow pyyaml requests
+```
+
+## Quickstart
+
+```bash
+make discover                      # enumerate available 2026 releases
+make ingest DATE=2026-12-08        # download + parse one day, free the raw archive
+make backfill FROM=2026-11-25 TO=2026-12-09   # process a date range (serial)
+make aggregate                     # classify aircraft + detect events + metrics
+make export                        # site JSON + trajectory GeoJSON + detail pages
+make site                          # build the Hugo site
+make serve                         # hugo server on :1314
+make validate                      # data-integrity checks (6 gates)
+make test                          # Python unit tests
+make all                           # aggregate + export + site
+```
+
+## Data model
+
+Each ingested day produces two tiers under `data/derived/daily/`:
+
+- **Point tier** (`<date>.points.parquet`, ~2 MB/day) — individual positions
+  inside the LFBO geofence (bbox + haversine), for trajectory export and
+  spot-checks. Not required to persist long-term.
+- **Daily tier** (`<date>.parquet`, ~26 KB/day) — **one row per aircraft per
+  day** (15 columns: first/last ts, points, max alt, min distance, new-leg
+  count, source mask…). This is what the year loop accumulates; a full year is
+  ~9 MB.
+
+`aggregate` joins the daily tiers against `config/classification_rules.yaml`:
+
+- **Registry** (`data/derived/aircraft/registry.parquet`) — per-aircraft
+  category (`test_candidate` / `beluga` / `airbus_type` / `other`), confidence
+  (`CONFIRMED` / `HIGH` / `PROBABLE` / `POSSIBLE` / `UNKNOWN`) and an evidence
+  string.
+- **Events** (`data/derived/events/events.parquet`) — `first_observation`,
+  `repeated_activity`, `test_flight_candidate`, `beluga_movement`.
+- **Metrics** — daily/monthly rollups + a data-quality summary.
+
+`export` writes the static JSON (`indicators`, `daily`, `monthly`, `aircraft`,
+`events`, `coverage`, `quality`), the per-day trajectory GeoJSON, and one
+self-contained detail page per aircraft.
+
+## Rust trace parser
+
+`rust/trace_parser/` parses readsb trace JSON (gzip-inside-`.json`, per the
+readsb `README-json.md` schema) with `flate2` + `rayon` + `arrow` + `parquet`
+and a hand-rolled JSON cursor. It never materialises the per-point detail dict
+and applies the geofence during parse. Verified ~10× faster than an independent
+Python implementation on identical input (set-equality of kept points, not just
+counts). Run with `mise exec -- cargo …`.
+
+## Trajectories & detail pages
+
+- **Trajectories** (`scripts/processing/export_trajectories.py`) segment the
+  point tier into flights (`new_leg` flag or >15 min gaps), Douglas-Peucker
+  simplify (~40 m), cap at 250 pts/track, and emit one GeoJSON per day. The map
+  loads a single day at a time.
+- **Detail pages** (`scripts/processing/generate_aircraft_pages.py`) embed each
+  aircraft's full record + complete event history into a self-contained static
+  page at `/aircraft/<hex>/` (no runtime fetch).
+
+## Tests & validation
+
+- `make test` — stdlib `unittest` suite for the pure geometry/event helpers
+  (`tests/`). pytest is unavailable in this environment (PEP 668).
+- `make validate` — six integrity gates: daily tiers present, registry schema,
+  metrics coverage, event→registry resolution, and a data-quality summary.
+
+## Limitations
+
+- ADS-B is surveillance data, not a production record; coverage gaps and
+  receiver geometry affect what is observed.
+- Classification is heuristic (registration prefix, callsign pattern, proximity,
+  altitude); confidence reflects that.
+- The published window is whatever has been ingested — currently a sample, not
+  the full year.
+
+## License & attribution
+
+Source data © the adsb.lol historical archive (`globe_history_2026`), licensed
+**ODbL 1.0**. Attribution is required and surfaced on the site. Code in this
+repository is provided as-is for research/observational use.

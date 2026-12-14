@@ -1,0 +1,1036 @@
+/* Toulouse Airbus Industrial Flow Tracker — client-side rendering.
+ *
+ * The site is fully static. Every figure is fetched from the generated JSON
+ * under /data/ and rendered here. No runtime backend, no adsb.lol API at
+ * request time. Charts use Chart.js; the map uses Leaflet. Both are vendored
+ * locally so the site works without third-party CDNs.
+ */
+(function () {
+  "use strict";
+
+  // Subpath-aware data root: SITE_BASE is injected by head.html from the
+  // Hugo baseURL path ("/" in dev, "/toulouse-airbus-monitoring/" in prod).
+  var DATA = (window.SITE_BASE || "/") + "data/";
+  // Subpath-aware in-site URL resolver. SITE_BASE is "/" in dev and
+  // "/toulouse-airbus-monitoring/" in prod; strip any leading slash on the
+  // input so both "/aircraft/" and "aircraft/" resolve under BASE.
+  var BASE = window.SITE_BASE || "/";
+  function siteUrl(path) {
+    return BASE + String(path == null ? "" : path).replace(/^\//, "");
+  }
+
+  // ---------- helpers ----------
+  function el(tag, attrs, children) {
+    var node = document.createElement(tag);
+    if (attrs) {
+      Object.keys(attrs).forEach(function (k) {
+        if (k === "class") node.className = attrs[k];
+        else node.setAttribute(k, attrs[k]);
+      });
+    }
+    (children || []).forEach(function (c) {
+      node.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+    });
+    return node;
+  }
+
+  function fetchJSON(name) {
+    return fetch(DATA + name).then(function (r) {
+      if (!r.ok) throw new Error(name + " -> HTTP " + r.status);
+      return r.json();
+    });
+  }
+
+  function fmt(n) {
+    if (n === null || n === undefined || isNaN(n)) return "—";
+    return Number(n).toLocaleString("en-GB");
+  }
+
+  function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+
+  // createElement cannot make SVG nodes: they must be created in the SVG
+  // namespace or the browser renders nothing. Text goes through
+  // createTextNode so no string is ever parsed as markup.
+  var SVG_NS = "http://www.w3.org/2000/svg";
+  function svg(tag, attrs, text) {
+    var node = document.createElementNS(SVG_NS, tag);
+    if (attrs) {
+      Object.keys(attrs).forEach(function (k) { node.setAttribute(k, attrs[k]); });
+    }
+    if (text !== undefined && text !== null) node.appendChild(document.createTextNode(String(text)));
+    return node;
+  }
+
+  // ---------- homepage: partial-data warning ----------
+  // The banner self-cancels: when the back-fill completes every day is
+  // replayable, and the notice must disappear rather than becoming a permanent
+  // stale claim about data that is now complete.
+  function renderCoverageWarning() {
+    var box = document.getElementById("coverage-warning");
+    if (!box) return;
+    fetchJSON("replay.json").then(function (r) {
+      var c = (r && r.coverage) || {};
+      var ready = c.replayable_days;
+      var total = c.total_archive_days;
+      if (ready === undefined || !total) return;
+      if (ready >= total) {
+        box.parentNode.removeChild(box);
+        return;
+      }
+      var days = document.getElementById("cw-days");
+      var missing = document.getElementById("cw-missing");
+      if (days) days.textContent = ready + " of " + total + " days";
+      if (missing) missing.textContent = (total - ready) + " days";
+    }).catch(function (err) {
+      // Leave the static wording in place: the warning is still broadly true and
+      // a network error must not silently remove a caveat.
+      console.error("coverage warning unavailable:", err);
+    });
+  }
+
+  // ---------- homepage: hero meta ----------
+  function renderHeroMeta(indicators) {
+    var period = document.getElementById("meta-period");
+    var fresh = document.getElementById("meta-fresh");
+    var cov = document.getElementById("meta-coverage");
+    if (!period) return;
+    var rp = (indicators && indicators.reporting_period) || {};
+    period.textContent = rp.first_date && rp.last_date
+      ? rp.first_date + " → " + rp.last_date
+      : "—";
+    fresh.textContent = rp.last_date || "—";
+    if (cov) {
+      var d = (indicators && indicators.detail) || {};
+      var pct = rp.coverage_pct !== undefined ? rp.coverage_pct : d.coverage_pct;
+      var avail = rp.available_days !== undefined ? rp.available_days : d.available_days;
+      if (pct === null || pct === undefined) {
+        cov.textContent = "—";
+      } else if (avail) {
+        // Measured against the days that actually exist upstream, not against
+        // a fixed 365: a missing release is not a processing gap.
+        cov.textContent = pct + "% (" + (rp.days_processed || d.days_processed || 0) +
+          " of " + avail + " available days)";
+      } else {
+        cov.textContent = pct + "%";
+      }
+    }
+  }
+
+  // ---------- homepage: indicator cards ----------
+  var CARD_LINKS = {
+    unique_aircraft: "/aircraft/",
+    airbus_candidates: "/aircraft/",
+    new_aircraft: "/aircraft/",
+    test_movements: "/test-flights/",
+    beluga_movements: "/beluga/",
+    days_processed: "/data/"
+  };
+
+  function renderCards(indicators) {
+    var grid = document.getElementById("indicator-cards");
+    if (!grid) return;
+    clear(grid);
+    var cards = (indicators && indicators.cards) || [];
+    if (!cards.length) {
+      grid.appendChild(el("p", { class: "loading" }, ["No indicator data yet."]));
+      return;
+    }
+    cards.forEach(function (c) {
+      var href = siteUrl(CARD_LINKS[c.key] || "/");
+      var card = el("a", { class: "card", href: href, role: "listitem" }, [
+        el("span", { class: "card-label" }, [c.label]),
+        el("span", { class: "card-value" }, [fmt(c.value)]),
+        el("span", { class: "card-note" }, [c.note || ""])
+      ]);
+      grid.appendChild(card);
+    });
+  }
+
+  // ---------- homepage: activity chart ----------
+  var chartInstance = null;
+  var activeSeries = "airbus_candidates";
+  var granularity = "daily";
+
+  function seriesLabel(key) {
+    return {
+      airbus_candidates: "Airbus candidates",
+      test_flight_candidates: "Test-flight candidates",
+      beluga_movements: "Beluga movements",
+      new_aircraft: "First observed"
+    }[key] || key;
+  }
+
+  // ISO-8601 week key (e.g. "2026-W05") for the weekly chart granularity.
+  function isoWeekKey(dateStr) {
+    var d = new Date(dateStr + "T00:00:00Z");
+    var day = d.getUTCDay() || 7;
+    d.setUTCDate(d.getUTCDate() + 4 - day);
+    var ys = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+    var wk = Math.ceil((((d - ys) / 86400000) + 1) / 7);
+    return d.getUTCFullYear() + "-W" + (wk < 10 ? "0" + wk : wk);
+  }
+
+  function buildChartData(daily, monthly, series, gran) {
+    if (gran === "monthly" && monthly && monthly.months && monthly.months.length) {
+      var mlabels = monthly.months.map(function (m) { return m.month; });
+      return {
+        labels: mlabels,
+        datasets: [{
+          label: seriesLabel(series) + " (monthly)",
+          data: monthly.months.map(function (m) { return m[series] || 0; }),
+          borderColor: "#4da3ff",
+          backgroundColor: "rgba(77,163,255,0.15)",
+          fill: true,
+          tension: 0.3
+        }]
+      };
+    }
+    if (gran === "weekly" && daily && daily.dates) {
+      var wvalues = daily[series] || [];
+      var wagg = {};
+      var worder = [];
+      for (var wi = 0; wi < daily.dates.length; wi++) {
+        var wkey = isoWeekKey(daily.dates[wi]);
+        if (!(wkey in wagg)) { wagg[wkey] = { sum: 0, n: 0 }; worder.push(wkey); }
+        var wv = wvalues[wi];
+        if (wv !== null && wv !== undefined) { wagg[wkey].sum += wv; wagg[wkey].n++; }
+      }
+      worder.sort();
+      return {
+        labels: worder,
+        datasets: [{
+          label: seriesLabel(series) + " (weekly)",
+          data: worder.map(function (w) { return wagg[w].n > 0 ? wagg[w].sum : null; }),
+          borderColor: "#4da3ff",
+          backgroundColor: "rgba(77,163,255,0.15)",
+          fill: true,
+          tension: 0.3
+        }]
+      };
+    }
+    if (!daily || !daily.dates) return { labels: [], datasets: [] };
+    var values = daily[series] || [];
+    var rolling = daily[series + "_7d"] || [];
+    var datasets = [{
+      label: seriesLabel(series),
+      data: values,
+      borderColor: "#4da3ff",
+      backgroundColor: "rgba(77,163,255,0.12)",
+      fill: true,
+      tension: 0.3,
+      pointRadius: 2
+    }];
+    if (rolling.length) {
+      datasets.push({
+        label: "7-day mean",
+        data: rolling,
+        borderColor: "#f0b429",
+        borderDash: [5, 4],
+        fill: false,
+        tension: 0.3,
+        pointRadius: 0
+      });
+    }
+    return { labels: daily.dates, datasets: datasets };
+  }
+
+  function renderChart(daily, monthly) {
+    var canvas = document.getElementById("activity-chart");
+    if (!canvas || typeof Chart === "undefined") return;
+    var data = buildChartData(daily, monthly, activeSeries, granularity);
+    if (chartInstance) { chartInstance.destroy(); chartInstance = null; }
+    chartInstance = new Chart(canvas.getContext("2d"), {
+      type: "line",
+      data: data,
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: "index", intersect: false },
+        plugins: {
+          legend: { labels: { color: "#94a3b8", font: { size: 12 } } },
+          tooltip: { mode: "index", intersect: false }
+        },
+        scales: {
+          x: { ticks: { color: "#64748b", maxRotation: 0, autoSkip: true }, grid: { color: "rgba(36,48,68,0.5)" } },
+          y: { beginAtZero: true, ticks: { color: "#64748b" }, grid: { color: "rgba(36,48,68,0.5)" } }
+        }
+      }
+    });
+  }
+
+  function wireChartControls(daily, monthly) {
+    var controls = document.getElementById("chart-controls");
+    if (!controls) return;
+    controls.querySelectorAll(".chip[data-series]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        controls.querySelectorAll(".chip[data-series]").forEach(function (b) { b.classList.remove("is-active"); });
+        btn.classList.add("is-active");
+        activeSeries = btn.getAttribute("data-series");
+        renderChart(daily, monthly);
+      });
+    });
+    controls.querySelectorAll('input[name="gran"]').forEach(function (radio) {
+      radio.addEventListener("change", function () {
+        granularity = radio.value;
+        renderChart(daily, monthly);
+      });
+    });
+  }
+
+  // ---------- homepage: event feed ----------
+  var EVENT_LABELS = {
+    first_observation: "First observed",
+    test_flight_candidate: "Test-flight candidate",
+    beluga_movement: "Beluga movement",
+    repeated_activity: "Repeated activity"
+  };
+
+  function renderEvents(events) {
+    var feed = document.getElementById("event-feed");
+    if (!feed) return;
+    clear(feed);
+    var list = (events && events.events) || [];
+    if (!list.length) {
+      feed.appendChild(el("p", { class: "loading" }, ["No events yet."]));
+      return;
+    }
+    list.slice(0, 40).forEach(function (e) {
+      var ident = e.registration || e.icao || "—";
+      var type = e.event_type || "event";
+      var li = el("li", { class: "event" }, [
+        el("span", { class: "event-type " + type }, [EVENT_LABELS[type] || type]),
+        el("div", { class: "event-main" }, [
+          el("div", { class: "event-id" }, [ident + (e.actype ? " · " + e.actype : "")]),
+          el("div", { class: "event-meta" }, [(e.date || "") + (e.callsign ? " · " + e.callsign : "")]),
+          e.evidence ? el("div", { class: "event-evidence" }, [e.evidence]) : null
+        ].filter(Boolean))
+      ]);
+      feed.appendChild(li);
+    });
+  }
+
+  // ---------- dashboard: aircraft table ----------
+  function aircraftTable(records, opts) {
+    opts = opts || {};
+    var wrap = el("div", {});
+    var bar = el("div", { class: "filter-bar" });
+    var search = el("input", { type: "search", placeholder: "Search registration, ICAO, callsign, type…", "aria-label": "Search aircraft" });
+    bar.appendChild(search);
+    wrap.appendChild(bar);
+
+    var table = el("table", { class: "data-table" });
+    var thead = el("thead", {}, [el("tr", {}, [
+      el("th", {}, ["Registration"]), el("th", {}, ["ICAO"]), el("th", {}, ["Type"]),
+      el("th", {}, ["Callsign"]), el("th", {}, ["Category"]), el("th", {}, ["Confidence"]),
+      el("th", {}, ["Days"]), el("th", {}, ["Points"]), el("th", {}, ["Min dist"])
+    ])]);
+    var tbody = el("tbody", {});
+    table.appendChild(thead); table.appendChild(tbody);
+    wrap.appendChild(table);
+
+    function rowMatches(r, q) {
+      if (!q) return true;
+      q = q.toLowerCase();
+      return [r.registration, r.icao, r.callsigns, r.actype]
+        .some(function (v) { return v && String(v).toLowerCase().indexOf(q) !== -1; });
+    }
+
+    function render(q) {
+      clear(tbody);
+      var shown = 0;
+      records.forEach(function (r) {
+        if (!rowMatches(r, q)) return;
+        if (opts.limit && shown >= opts.limit) return;
+        shown++;
+        var tr = el("tr", {}, [
+          el("td", { class: "mono" }, [r.icao
+            ? el("a", { href: siteUrl("/aircraft/" + r.icao + "/") }, [r.registration || r.icao])
+            : (r.registration || "—")]),
+          el("td", { class: "mono" }, [r.icao || "—"]),
+          el("td", {}, [r.actype || "—"]),
+          el("td", { class: "mono" }, [r.callsigns || "—"]),
+          el("td", {}, [r.category || "—"]),
+          el("td", {}, [el("span", { class: "conf conf-" + (r.confidence || "UNKNOWN") }, [r.confidence || "UNKNOWN"])]),
+          el("td", {}, [fmt(r.days_observed)]),
+          el("td", {}, [fmt(r.points)]),
+          el("td", {}, [r.min_dist_km !== null && r.min_dist_km !== undefined ? r.min_dist_km.toFixed(2) + " km" : "—"])
+        ]);
+        tbody.appendChild(tr);
+      });
+      if (!shown) tbody.appendChild(el("tr", {}, [el("td", { colspan: "9" }, ["No matching aircraft."])]));
+    }
+
+    search.addEventListener("input", function () { render(search.value); });
+    render("");
+    return wrap;
+  }
+
+  // ---------- dashboards per page ----------
+  function dashboardActivity() {
+    var host = document.getElementById("dashboard");
+    Promise.all([fetchJSON("daily.json"), fetchJSON("monthly.json")]).then(function (res) {
+      clear(host);
+      var daily = res[0], monthly = res[1];
+      // reuse the chart wiring by rendering into a fresh canvas
+      var box = el("div", { class: "chart-box" });
+      var canvas = el("canvas", { id: "activity-chart", role: "img", "aria-label": "Activity chart" });
+      box.appendChild(canvas);
+      host.appendChild(box);
+      var controls = el("div", { class: "chart-controls", id: "chart-controls" });
+      ["airbus_candidates", "test_flight_candidates", "beluga_movements", "new_aircraft"].forEach(function (s, i) {
+        var b = el("button", { class: "chip" + (i === 0 ? " is-active" : ""), "data-series": s }, [seriesLabel(s)]);
+        controls.appendChild(b);
+      });
+      host.insertBefore(controls, box);
+      renderChart(daily, monthly);
+      wireChartControls(daily, monthly);
+    }).catch(function (err) {
+      clear(host); host.appendChild(el("p", { class: "loading" }, ["Could not load activity data: " + err.message]));
+    });
+  }
+
+  function dashboardTestFlights() {
+    var host = document.getElementById("dashboard");
+    Promise.all([fetchJSON("aircraft.json"), fetchJSON("daily.json")]).then(function (res) {
+      clear(host);
+      var records = (res[0].aircraft || []).filter(function (r) {
+        return r.category === "test_candidate";
+      });
+      host.appendChild(el("p", { class: "section-note" }, [
+        records.length + " candidate test-flight aircraft in the processed window. " +
+        "These are ADS-B-derived candidates, not official Airbus flight-test statistics."
+      ]));
+      host.appendChild(aircraftTable(records, {}));
+    }).catch(function (err) {
+      clear(host); host.appendChild(el("p", { class: "loading" }, ["Could not load: " + err.message]));
+    });
+  }
+
+  function dashboardAircraft() {
+    var host = document.getElementById("dashboard");
+    fetchJSON("aircraft.json").then(function (res) {
+      clear(host);
+      var records = res.aircraft || [];
+      host.appendChild(el("p", { class: "section-note" }, [
+        fmt(records.length) + " aircraft observed. Filter by registration, ICAO hex, type or callsign."
+      ]));
+      host.appendChild(aircraftTable(records, {}));
+
+      // Comparison lives on the same page, below the directory.
+      if (document.getElementById("compare-section") &&
+          !document.getElementById("compare-tool")) {
+        var section = document.getElementById("compare-section");
+        var tool = el("div", { id: "compare-tool" });
+        section.appendChild(tool);
+        dashboardAircraftCompare();
+      }
+    }).catch(function (err) {
+      clear(host); host.appendChild(el("p", { class: "loading" }, ["Could not load: " + err.message]));
+    });
+  }
+
+  // ---------- dashboard: compare two aircraft ----------
+  // Values come straight from itineraries.json (computed from full-trace O/D).
+  // Rendered only on demand: the file is ~2 MB, so it is never fetched unless
+  // the visitor actually opens the comparison.
+  var COMPARE_FIELDS = [
+    ["registration", "Registration"],
+    ["actype", "Type"],
+    ["category", "Category"],
+    ["first_seen", "First local observation"],
+    ["last_seen", "Last local observation"],
+    ["active_days", "Active days"],
+    ["local_days", "Days with Toulouse presence"],
+    ["n_periods", "Lifecycle periods"],
+    ["n_departures", "Departures"],
+    ["n_arrivals", "Arrivals"],
+    ["n_elsewhere", "Airports observed elsewhere"]
+  ];
+
+  function runCompare(a, b) {
+    var host = document.getElementById("compare-out");
+    clear(host);
+    if (!a || !b) {
+      host.appendChild(el("p", { class: "loading" },
+        ["Pick two aircraft to compare."]));
+      return;
+    }
+    var table = el("table", { class: "data-table compare-table" });
+    table.appendChild(el("thead", {}, [el("tr", {}, [
+      el("th", {}, ["Indicator"]),
+      el("th", {}, [a.registration || a.icao]),
+      el("th", {}, [b.registration || b.icao])
+    ])]));
+    var tbody = el("tbody", {});
+    COMPARE_FIELDS.forEach(function (f) {
+      var va = a[f[0]], vb = b[f[0]];
+      function show(v) {
+        if (v === null || v === undefined || v === "") return "—";
+        return typeof v === "number" ? fmt(v) : String(v);
+      }
+      var row = el("tr", {}, [
+        el("th", { scope: "row" }, [f[1]]),
+        el("td", { class: va !== vb ? "cmp-diff" : "" }, [show(va)]),
+        el("td", { class: va !== vb ? "cmp-diff" : "" }, [show(vb)])
+      ]);
+      tbody.appendChild(row);
+    });
+    table.appendChild(tbody);
+    host.appendChild(table);
+
+    // Shared and distinct airports, the most useful qualitative difference.
+    function setOf(r) { return (r.observed_elsewhere || []).slice(); }
+    var sa = setOf(a), sb = setOf(b);
+    var shared = sa.filter(function (x) { return sb.indexOf(x) !== -1; });
+    var onlyA = sa.filter(function (x) { return sb.indexOf(x) === -1; });
+    var onlyB = sb.filter(function (x) { return sa.indexOf(x) === -1; });
+    function chips(label, list) {
+      if (!list.length) return null;
+      return el("div", { class: "itinerary-block" }, [
+        el("h3", { class: "section-sub" }, [label]),
+        el("div", { class: "chip-row" }, list.map(function (c) {
+          return el("span", { class: "ap-chip" }, [c]);
+        }))
+      ]);
+    }
+    [chips("Shared airports", shared),
+     chips("Only " + (a.registration || a.icao), onlyA),
+     chips("Only " + (b.registration || b.icao), onlyB)
+    ].forEach(function (n) { if (n) host.appendChild(n); });
+  }
+
+  function dashboardAircraftCompare() {
+    var host = document.getElementById("compare-tool");
+    if (!host) return;
+    function picker(id, label) {
+      return el("div", { class: "cmp-pick" }, [
+        el("label", { "for": id }, [label]),
+        el("input", { id: id, type: "search", placeholder: "Registration or ICAO hex",
+                      "aria-label": label, autocomplete: "off" }),
+        el("ul", { class: "cmp-results", id: id + "-results" })
+      ]);
+    }
+    host.appendChild(el("p", { class: "section-note" }, [
+      "Compare two aircraft on their observed lifecycle. Values are generated from the dataset; " +
+      "an airport absent from a list means it was not observed there, not that it never went."
+    ]));
+    var picks = el("div", { class: "cmp-picks" }, [
+      picker("cmp-a", "Aircraft A"),
+      picker("cmp-b", "Aircraft B")
+    ]);
+    host.appendChild(picks);
+    var out = el("div", { id: "compare-out" }, [
+      el("p", { class: "loading" }, ["Pick two aircraft to compare."])
+    ]);
+    host.appendChild(out);
+
+    var itineraries = null, chosen = { a: null, b: null };
+
+    function wire(side) {
+      var input = document.getElementById("cmp-" + side);
+      var results = document.getElementById("cmp-" + side + "-results");
+      if (!input) return;
+      input.addEventListener("input", function () {
+        var q = input.value.trim().toLowerCase();
+        clear(results);
+        if (!itineraries || q.length < 2) return;
+        itineraries.filter(function (r) {
+          return (r.registration || "").toLowerCase().indexOf(q) !== -1 ||
+                 (r.icao || "").toLowerCase().indexOf(q) !== -1;
+        }).slice(0, 8).forEach(function (r) {
+          var li = el("li", {}, [
+            el("button", { type: "button", class: "cmp-option" }, [
+              (r.registration || r.icao) + " · " + (r.actype || "?")
+            ])
+          ]);
+          li.firstChild.addEventListener("click", function () {
+            chosen[side] = r;
+            input.value = (r.registration || r.icao);
+            clear(results);
+            runCompare(chosen.a, chosen.b);
+          });
+          results.appendChild(li);
+        });
+      });
+    }
+
+    fetchJSON("itineraries.json").then(function (res) {
+      itineraries = (res && res.aircraft) || [];
+      wire("a"); wire("b");
+    }).catch(function (err) {
+      clear(out);
+      out.appendChild(el("p", { class: "loading" },
+        ["Could not load itineraries: " + err.message]));
+    });
+  }
+
+  function dashboardBeluga() {
+    var host = document.getElementById("dashboard");
+    fetchJSON("aircraft.json").then(function (res) {
+      clear(host);
+      var records = (res.aircraft || []).filter(function (r) { return r.category === "beluga"; });
+      host.appendChild(el("p", { class: "section-note" }, [
+        records.length + " Beluga freighter(s) identified. Beluga operations are an industrial " +
+        "logistics indicator, not direct evidence of production output."
+      ]));
+      host.appendChild(aircraftTable(records, {}));
+    }).catch(function (err) {
+      clear(host); host.appendChild(el("p", { class: "loading" }, ["Could not load: " + err.message]));
+    });
+  }
+
+  var MAP_COLORS = { test_candidate: "#4da3ff", beluga: "#f0b429", airbus_type: "#64748b", other: "#3b4a63" };
+
+  function dashboardMap() {
+    var host = document.getElementById("dashboard");
+    fetchJSON("maps/index.json").then(function (index) {
+      clear(host);
+      var days = index.days || [];
+      if (!days.length || typeof L === "undefined") {
+        host.appendChild(el("p", { class: "loading" }, [days.length ? "Map library not loaded." : "No trajectory data yet."]));
+        return;
+      }
+      var controls = el("div", { class: "filter-bar" });
+      var dateSel = el("select", { "aria-label": "Archive day" });
+      days.forEach(function (d) { dateSel.appendChild(el("option", { value: d.date }, [d.date + " · " + d.tracks + " tracks"])); });
+      dateSel.value = days[days.length - 1].date;
+      controls.appendChild(dateSel);
+      var catWrap = el("span", { class: "map-cats" });
+      ["test_candidate", "beluga", "airbus_type", "other"].forEach(function (c) {
+        var id = "mapcat-" + c;
+        var lbl = el("label", { class: "map-cat", for: id }, [el("input", { type: "checkbox", id: id, value: c }), " " + c.replace("_", " ")]);
+        if (c === "test_candidate" || c === "beluga") lbl.querySelector("input").checked = true;
+        catWrap.appendChild(lbl);
+      });
+      controls.appendChild(catWrap);
+      host.appendChild(controls);
+      var box = el("div", { class: "map-box" });
+      var mapDiv = el("div", { id: "dashboard-map" });
+      box.appendChild(mapDiv);
+      host.appendChild(box);
+      var status = el("p", { class: "section-note" }, ["Loading…"]);
+      host.appendChild(status);
+      var map = L.map(mapDiv).setView([43.6291, 1.3638], 11);
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors', maxZoom: 19 }).addTo(map);
+      L.circle([43.6291, 1.3638], { radius: 5000, color: "#4da3ff", fillOpacity: 0.06, weight: 1 }).addTo(map);
+      L.circle([43.6291, 1.3638], { radius: 30000, color: "#f0b429", fillOpacity: 0.03, weight: 1, dashArray: "6 6" }).addTo(map);
+      L.circleMarker([43.6291, 1.3638], { radius: 6, color: "#4da3ff", fillColor: "#4da3ff", fillOpacity: 0.9 }).addTo(map).bindPopup("Toulouse-Blagnac (LFBO)");
+      var layer = L.layerGroup().addTo(map);
+      function render(date) {
+        layer.clearLayers();
+        status.textContent = "Loading " + date + "…";
+        fetchJSON("maps/" + date + ".geojson").then(function (geo) {
+          var cats = [];
+          host.querySelectorAll(".map-cat input:checked").forEach(function (cb) { cats.push(cb.value); });
+          var bounds = [], shown = 0;
+          (geo.features || []).forEach(function (f) {
+            var p = f.properties || {};
+            if (cats.indexOf(p.category) === -1) return;
+            var coords = (f.geometry.coordinates || []).map(function (c) { return [c[1], c[0]]; });
+            if (coords.length < 2) return;
+            shown++;
+            bounds.push(coords[0], coords[coords.length - 1]);
+            var strong = p.category === "test_candidate" || p.category === "beluga";
+            var line = L.polyline(coords, { color: MAP_COLORS[p.category] || "#64748b", weight: strong ? 2.5 : 1.2, opacity: 0.85 });
+            line.bindPopup("<strong>" + (p.registration || p.icao || "?") + "</strong> " + (p.actype || "") + "<br>" + (p.callsign || "") + "<br>" + p.category + " · " + p.confidence + "<br>" + p.points + " pts · " + p.distance_km + " km");
+            layer.addLayer(line);
+          });
+          if (bounds.length) map.fitBounds(bounds, { padding: [30, 30] });
+          status.textContent = shown + " track(s) for " + date + " · " + (cats.join(", ") || "none");
+        }).catch(function (err) { status.textContent = "Could not load " + date + ": " + err.message; });
+      }
+      dateSel.addEventListener("change", function () { render(dateSel.value); });
+      host.querySelectorAll(".map-cat input").forEach(function (cb) { cb.addEventListener("change", function () { render(dateSel.value); }); });
+      render(dateSel.value);
+    }).catch(function (err) {
+      clear(host);
+      host.appendChild(el("p", { class: "loading" }, ["Could not load map index: " + err.message]));
+    });
+  }
+
+  function dashboardAnalysis() {
+    var host = document.getElementById("dashboard");
+    Promise.all([fetchJSON("indicators.json"), fetchJSON("monthly.json")]).then(function (res) {
+      clear(host);
+      var ind = res[0], monthly = res[1];
+      var d = ind.detail || {};
+      var months = (monthly.months || []);
+      var list = el("div", {});
+      var insights = [
+        "The processed window covers " + fmt((ind.reporting_period || {}).days_processed) +
+          " archive day(s), with " + fmt(d.coverage_pct) + "% coverage of the available releases.",
+        fmt(d.test_candidate_aircraft) + " Airbus test candidates and " + fmt(d.beluga_aircraft) +
+          " Beluga freighters have been classified.",
+        "Cumulative candidate test-flight movements: " + fmt(d.test_movements || d.candidate_movements) + "."
+      ];
+      if (months.length) {
+        var last = months[months.length - 1];
+        insights.push("Most recent month (" + last.month + "): " + fmt(last.unique_aircraft) +
+          " unique aircraft, " + fmt(last.airbus_candidates) + " Airbus-related.");
+      }
+      insights.forEach(function (text) {
+        list.appendChild(el("p", { class: "section-note" }, [text]));
+      });
+      host.appendChild(el("p", { class: "section-note" }, [
+        "Insights below are generated from the calculated datasets. Where the data does not " +
+        "support a claim, none is made."
+      ]));
+      host.appendChild(list);
+    }).catch(function (err) {
+      clear(host); host.appendChild(el("p", { class: "loading" }, ["Could not load: " + err.message]));
+    });
+  }
+
+  // ---------- homepage: activity heatmap (cal-heatmap) ----------
+  // ---------- homepage: activity heatmap (custom SVG, replaces cal-heatmap) ----------
+  // Full control over the colour scale: quantile buckets so every variable
+  // shows visible variation, and a continuous week grid so months join with no
+  // gaps. Toggle buttons switch the plotted variable.
+  var HEATMAP_RAMP = ["#1c4d80", "#2f7cb8", "#4da3ff", "#7dbdf5", "#a6d0ff", "#d8ecff"];
+  var HEATMAP_EMPTY = "#131c2e";
+  var HEATMAP_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  var HEATMAP_METRICS = [
+    { key: "unique_aircraft", label: "Unique aircraft" },
+    { key: "airbus_candidates", label: "Airbus candidates" },
+    { key: "test_flight_candidates", label: "Test flights" },
+    { key: "beluga_movements", label: "Beluga" },
+    { key: "new_aircraft", label: "First observed" }
+  ];
+  var heatmapMetric = "unique_aircraft";
+
+  // Quantile bucket: rank of v among sortedVals mapped to a ramp index. Equal
+  // values share a bucket so ties render identically; sparse variables still
+  // spread across the ramp instead of collapsing to one flat colour.
+  function heatmapBucket(sortedVals, v, rampLen) {
+    var n = sortedVals.length;
+    if (!n) return 0;
+    var lo = 0, hi = n;
+    while (lo < hi) {
+      var mid = (lo + hi) >> 1;
+      if (sortedVals[mid] < v) lo = mid + 1; else hi = mid;
+    }
+    var b = Math.floor((lo / n) * rampLen);
+    return b >= rampLen ? rampLen - 1 : b;
+  }
+
+  function renderHeatmap(daily) {
+    var host = document.getElementById("activity-heatmap");
+    if (!host) return;
+    clear(host);
+    var dates = daily.dates || [];
+    if (!dates.length) {
+      host.appendChild(el("p", { class: "loading" }, ["No daily data yet."]));
+      return;
+    }
+    var byDate = {}, values = daily[heatmapMetric] || [], i;
+    for (i = 0; i < dates.length; i++) byDate[dates[i]] = values[i];
+    var sorted = [];
+    for (i = 0; i < values.length; i++) {
+      if (values[i] !== null && values[i] !== undefined) sorted.push(values[i]);
+    }
+    sorted.sort(function (a, b) { return a - b; });
+    if (!sorted.length) {
+      host.appendChild(el("p", { class: "loading" }, ["No data for this variable yet."]));
+      return;
+    }
+    var minV = sorted[0], maxV = sorted[sorted.length - 1];
+
+    // Week-aligned grid (Monday-first); months flow continuously with no gaps.
+    var year = parseInt(String(dates[0]).slice(0, 4), 10) || new Date().getUTCFullYear();
+    var jan1 = Date.UTC(year, 0, 1), dec31 = Date.UTC(year, 11, 31);
+    var gridStart = jan1 - ((new Date(jan1).getUTCDay() + 6) % 7) * 86400000;
+    var weeks = Math.ceil((Math.round((dec31 - gridStart) / 86400000) + 1) / 7);
+
+    var cell = 13, gap = 3, step = cell + gap, labelW = 34, monthH = 20;
+    var width = labelW + weeks * step, height = monthH + 7 * step;
+    var svgEl = svg("svg", {
+      "class": "hm-svg", width: width, height: height,
+      viewBox: "0 0 " + width + " " + height,
+      xmlns: SVG_NS, role: "img",
+      "aria-label": "Daily " + heatmapMetric + " heatmap, " + year
+    });
+
+    var dowLabels = { 1: "Mon", 3: "Wed", 5: "Fri" };
+    for (var r = 0; r < 7; r++) {
+      if (dowLabels[r]) {
+        svgEl.appendChild(svg("text", {
+          "class": "hm-dow", x: 0, y: monthH + r * step + cell - 3
+        }, dowLabels[r]));
+      }
+    }
+    var lastCol = -1;
+    for (var m = 0; m < 12; m++) {
+      var col = Math.floor((Date.UTC(year, m, 1) - gridStart) / 86400000 / 7);
+      if (col >= 0 && col < weeks && col !== lastCol) {
+        svgEl.appendChild(svg("text", {
+          "class": "hm-month", x: labelW + col * step, y: monthH - 8
+        }, HEATMAP_MONTHS[m]));
+        lastCol = col;
+      }
+    }
+    for (var d = 0; d < weeks * 7; d++) {
+      var iso = new Date(gridStart + d * 86400000).toISOString().slice(0, 10);
+      var v = byDate[iso];
+      var x = labelW + Math.floor(d / 7) * step, y = monthH + (d % 7) * step;
+      var fill = HEATMAP_EMPTY, tip = iso + " · no data";
+      if (v !== null && v !== undefined) {
+        fill = HEATMAP_RAMP[heatmapBucket(sorted, v, HEATMAP_RAMP.length)];
+        tip = iso + " · " + v;
+      }
+      var rect = svg("rect", {
+        x: x, y: y, width: cell, height: cell, rx: 2.5, fill: fill
+      });
+      rect.appendChild(svg("title", null, tip));
+      svgEl.appendChild(rect);
+    }
+    host.innerHTML = "";
+    host.appendChild(svgEl);
+    renderHeatmapLegend(minV, maxV);
+  }
+
+  function renderHeatmapLegend(minV, maxV) {
+    var host = document.getElementById("heatmap-legend");
+    if (!host) return;
+    clear(host);
+    host.appendChild(el("span", { class: "heatmap-leg-label" }, ["less · " + minV]));
+    var sw = el("span", { class: "heatmap-swatches" });
+    HEATMAP_RAMP.forEach(function (c) {
+      sw.appendChild(el("span", { class: "heatmap-swatch", style: "background:" + c }));
+    });
+    host.appendChild(sw);
+    host.appendChild(el("span", { class: "heatmap-leg-label" }, [maxV + " · more"]));
+  }
+
+  // Toggle buttons that switch which activity variable the heatmap plots.
+  function wireHeatmapControls(daily) {
+    var host = document.getElementById("heatmap-controls");
+    if (!host) return;
+    clear(host);
+    HEATMAP_METRICS.forEach(function (metric) {
+      var btn = el("button", {
+        class: "chip" + (metric.key === heatmapMetric ? " is-active" : ""),
+        type: "button",
+        "data-metric": metric.key
+      }, [metric.label]);
+      btn.addEventListener("click", function () {
+        if (heatmapMetric === metric.key) return;
+        heatmapMetric = metric.key;
+        var chips = host.querySelectorAll(".chip");
+        for (var i = 0; i < chips.length; i++) chips[i].classList.remove("is-active");
+        btn.classList.add("is-active");
+        renderHeatmap(daily);
+      });
+      host.appendChild(btn);
+    });
+  }
+
+  // ---------- homepage: analytics charts ----------
+  var ANALYTIC_PALETTE = ["#4da3ff", "#f0b429", "#34d399", "#a78bfa", "#f472b6", "#fb923c", "#22d3ee", "#94a3b8"];
+  var ANALYTIC_GRID = "rgba(36,48,68,0.5)";
+  var ANALYTIC_TICK = "#64748b";
+
+  function stdScales() {
+    return {
+      x: { ticks: { color: ANALYTIC_TICK, maxRotation: 0, autoSkip: true }, grid: { color: ANALYTIC_GRID } },
+      y: { beginAtZero: true, ticks: { color: ANALYTIC_TICK }, grid: { color: ANALYTIC_GRID } }
+    };
+  }
+
+  function renderTestDurationsChart(data) {
+    var canvas = document.getElementById("chart-test-durations");
+    if (!canvas || typeof Chart === "undefined") return;
+    var ac = (data.aircraft || []).slice(0, 15);
+    new Chart(canvas.getContext("2d"), {
+      type: "bar",
+      data: {
+        labels: ac.map(function (a) { return a.registration || a.icao; }),
+        datasets: [{ label: "Active test days", data: ac.map(function (a) { return a.active_days; }), backgroundColor: "#4da3ff" }]
+      },
+      options: {
+        indexAxis: "y", responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { beginAtZero: true, ticks: { color: ANALYTIC_TICK }, grid: { color: ANALYTIC_GRID } },
+          y: { ticks: { color: "#94a3b8", font: { size: 11 } }, grid: { display: false } }
+        }
+      }
+    });
+  }
+
+  function renderTypeMixChart(data) {
+    var canvas = document.getElementById("chart-type-mix");
+    if (!canvas || typeof Chart === "undefined") return;
+    var series = (data.series || []).slice().sort(function (a, b) { return (b.total || 0) - (a.total || 0); }).slice(0, 8);
+    var datasets = series.map(function (s, i) {
+      var c = ANALYTIC_PALETTE[i % ANALYTIC_PALETTE.length];
+      return { label: s.actype, data: s.counts, borderColor: c, backgroundColor: c, fill: false, tension: 0.3, pointRadius: 2 };
+    });
+    new Chart(canvas.getContext("2d"), {
+      type: "line",
+      data: { labels: data.months || [], datasets: datasets },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        interaction: { mode: "index", intersect: false },
+        plugins: { legend: { labels: { color: "#94a3b8", font: { size: 11 }, boxWidth: 12 } } },
+        scales: stdScales()
+      }
+    });
+  }
+
+  function renderCadenceChart(data) {
+    var canvas = document.getElementById("chart-cadence");
+    if (!canvas || typeof Chart === "undefined") return;
+    var months = data.months || [];
+    var surge = {};
+    (data.surges || []).forEach(function (s) { surge[s.month] = true; });
+    var pointColors = months.map(function (m) { return surge[m] ? "#f0b429" : "#4da3ff"; });
+    new Chart(canvas.getContext("2d"), {
+      type: "line",
+      data: { labels: months, datasets: [{ label: "Fleet test-activity days", data: data.fleet_monthly_active_days || [], borderColor: "#4da3ff", backgroundColor: "rgba(77,163,255,0.15)", fill: true, tension: 0.3, pointBackgroundColor: pointColors, pointRadius: 4 }] },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        interaction: { mode: "index", intersect: false },
+        plugins: { legend: { display: false } },
+        scales: stdScales()
+      }
+    });
+  }
+
+  function renderMonthDictChart(canvasId, label, dict, color) {
+    var canvas = document.getElementById(canvasId);
+    if (!canvas || typeof Chart === "undefined" || !dict) return;
+    var months = Object.keys(dict).sort();
+    new Chart(canvas.getContext("2d"), {
+      type: "line",
+      data: { labels: months, datasets: [{ label: label, data: months.map(function (m) { return dict[m]; }), borderColor: color, backgroundColor: color, fill: false, tension: 0.3, pointRadius: 3 }] },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        interaction: { mode: "index", intersect: false },
+        plugins: { legend: { display: false } },
+        scales: stdScales()
+      }
+    });
+  }
+
+  function renderNewAirframesChart(data) {
+    renderMonthDictChart("chart-new-airframes", "First observed in Toulouse", data.monthly_new_arrivals, "#34d399");
+  }
+
+  function renderBelugaChart(data) {
+    renderMonthDictChart("chart-beluga", "Beluga observations", data.monthly_activity, "#f0b429");
+  }
+
+  function renderSortieChart(data) {
+    var canvas = document.getElementById("chart-sorties");
+    if (!canvas || typeof Chart === "undefined") return;
+    var byType = (data.by_actype || []).slice().sort(function (a, b) { return b.n_local_sorties - a.n_local_sorties; }).slice(0, 10);
+    new Chart(canvas.getContext("2d"), {
+      type: "bar",
+      data: {
+        labels: byType.map(function (t) { return t.actype; }),
+        datasets: [{ label: "Local test sorties", data: byType.map(function (t) { return t.n_local_sorties; }), backgroundColor: "#a78bfa" }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: stdScales()
+      }
+    });
+  }
+
+  function renderAnalytics() {
+    Promise.all([
+      fetchJSON("test_durations.json"),
+      fetchJSON("type_mix.json"),
+      fetchJSON("test_cadence.json"),
+      fetchJSON("new_airframes.json"),
+      fetchJSON("beluga_tracking.json"),
+      fetchJSON("sortie_durations.json")
+    ]).then(function (res) {
+      renderTestDurationsChart(res[0]);
+      renderTypeMixChart(res[1]);
+      renderCadenceChart(res[2]);
+      renderNewAirframesChart(res[3]);
+      renderBelugaChart(res[4]);
+      renderSortieChart(res[5]);
+    }).catch(function (err) {
+      console.error("analytics load failed:", err);
+    });
+  }
+
+  // Lazy-load the analytics: the six JSONs (~2.4 MB) only fetch when the
+  // section scrolls into view, keeping the initial homepage load light.
+  function initAnalyticsLazy() {
+    var section = document.getElementById("analytics-section");
+    if (!section) return;
+    var loaded = false;
+    function load() { if (!loaded) { loaded = true; renderAnalytics(); } }
+    if ("IntersectionObserver" in window) {
+      var obs = new IntersectionObserver(function (entries) {
+        if (entries[0].isIntersecting) { load(); obs.disconnect(); }
+      }, { rootMargin: "300px" });
+      obs.observe(section);
+    } else {
+      load();
+    }
+  }
+
+  var DASHBOARDS = {
+    activity: dashboardActivity,
+    "test-flights": dashboardTestFlights,
+    aircraft: dashboardAircraft,
+    beluga: dashboardBeluga,
+    map: dashboardMap,
+    analysis: dashboardAnalysis
+  };
+
+  // ---------- nav toggle ----------
+  function wireNav() {
+    var toggle = document.querySelector(".nav-toggle");
+    var nav = document.getElementById("site-nav");
+    if (toggle && nav) {
+      toggle.addEventListener("click", function () {
+        var open = nav.classList.toggle("is-open");
+        toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+    }
+  }
+
+  // ---------- boot ----------
+  function boot() {
+    wireNav();
+    var dash = document.getElementById("dashboard");
+    if (dash) {
+      var type = dash.getAttribute("data-dashboard");
+      var fn = DASHBOARDS[type];
+      if (fn) fn();
+      return;
+    }
+    // homepage
+    initAnalyticsLazy();
+    Promise.all([
+      fetchJSON("indicators.json"),
+      fetchJSON("daily.json"),
+      fetchJSON("monthly.json"),
+      fetchJSON("events.json")
+    ]).then(function (res) {
+      var indicators = res[0], daily = res[1], monthly = res[2], events = res[3];
+      renderHeroMeta(indicators);
+      renderCoverageWarning();
+      renderCards(indicators);
+      renderChart(daily, monthly);
+      wireChartControls(daily, monthly);
+      renderEvents(events);
+      renderHeatmap(daily);
+      wireHeatmapControls(daily);
+    }).catch(function (err) {
+      console.error("data load failed:", err);
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})();

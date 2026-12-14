@@ -1,0 +1,125 @@
+/* Aircraft detail pages — self-contained static stylesheet (static/css/detail.css).
+   Mirrors the site theme so /aircraft/<hex>/ pages look native. */
+
+:root {
+  --bg: #0b1220; --bg-alt: #0f172a; --surface: #131c2e; --surface-2: #1a2438;
+  --border: #243044; --text: #e2e8f0; --text-dim: #94a3b8; --text-faint: #64748b;
+  --accent: #4da3ff; --accent-2: #f0b429; --good: #34d399; --warn: #fbbf24;
+  --radius: 10px; --maxw: 1180px;
+  --font: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+html { color-scheme: dark; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font-family: var(--font); font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 880px; margin: 0 auto; padding: 0 20px; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.mono { font-family: var(--mono); }
+
+/* ---------- header / footer ---------- */
+.site-header {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(11, 18, 32, 0.92); backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+}
+.header-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; }
+.brand { display: flex; align-items: baseline; gap: 8px; color: var(--text); }
+.brand strong { font-weight: 600; }
+.brand em { color: var(--text-dim); font-style: normal; font-size: 13px; }
+.back-link { font-size: 14px; white-space: nowrap; }
+.site-main { padding: 30px 0 44px; }
+.site-footer { border-top: 1px solid var(--border); padding: 18px 0; color: var(--text-faint); font-size: 12.5px; }
+
+/* ---------- aircraft header ---------- */
+.ad-header { margin-bottom: 8px; }
+.ad-title { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 0 0 8px; }
+.ad-reg { font-size: 30px; font-weight: 600; font-family: var(--mono); letter-spacing: 0.5px; }
+.ad-type { color: var(--text-dim); font-size: 16px; font-family: var(--mono); }
+.ad-badges { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 8px; }
+.badge {
+  display: inline-block; padding: 3px 11px; border-radius: 999px;
+  font-size: 12px; font-weight: 500; border: 1px solid var(--border);
+  background: var(--surface); text-transform: capitalize;
+}
+.badge-cat { border-color: var(--accent); color: var(--accent); }
+.badge-conf-CONFIRMED, .badge-conf-HIGH { border-color: var(--good); color: var(--good); }
+.badge-conf-PROBABLE { border-color: var(--warn); color: var(--warn); }
+.badge-conf-POSSIBLE { border-color: var(--text-dim); color: var(--text-dim); }
+.badge-conf-UNKNOWN { border-color: var(--border); color: var(--text-faint); }
+.ad-hex { color: var(--text-faint); font-size: 13px; font-family: var(--mono); }
+
+/* ---------- evidence + stats ---------- */
+.evidence {
+  background: var(--surface); border: 1px solid var(--border);
+  border-left: 3px solid var(--accent); border-radius: var(--radius);
+  padding: 14px 16px; margin: 18px 0; color: var(--text-dim); font-size: 14px;
+}
+.evidence strong { color: var(--text); font-weight: 500; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); gap: 12px; margin: 20px 0; }
+.stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; }
+.stat .k { color: var(--text-faint); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.4px; }
+.stat .v { font-size: 17px; font-weight: 500; font-family: var(--mono); margin-top: 3px; }
+
+/* ---------- timeline ---------- */
+.section-title { font-size: 15px; font-weight: 600; margin: 28px 0 12px; }
+.timeline { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--border); }
+.timeline li { position: relative; padding: 9px 0 9px 20px; margin-left: 6px; }
+.timeline li::before {
+  content: ""; position: absolute; left: -7px; top: 15px;
+  width: 10px; height: 10px; border-radius: 50%; background: var(--accent);
+}
+.timeline .t-date { font-family: var(--mono); font-size: 12.5px; color: var(--text-faint); }
+.timeline .t-type { font-size: 14px; color: var(--text); }
+.timeline .t-meta { font-size: 12.5px; color: var(--text-dim); font-family: var(--mono); }
+.t-type-test_flight_candidate { color: var(--accent); }
+.t-type-beluga_movement { color: var(--accent-2); }
+.empty { color: var(--text-faint); font-size: 13.5px; }
+
+/* ---------- newsletter CTA ---------- */
+.detail-cta { border-top: 1px solid var(--border); background: var(--bg-alt); padding: 32px 0; margin-top: 32px; }
+.cta { border: 1px solid var(--border); border-radius: var(--radius); padding: 26px 28px; max-width: 640px; background: linear-gradient(135deg, rgba(77,163,255,0.10), rgba(11,18,32,0)); }
+.cta-h { font-size: 19px; margin: 0 0 8px; }
+.cta-lead { color: var(--text-dim); font-size: 13.5px; margin: 0 0 18px; line-height: 1.6; }
+.cta-form { margin: 0; }
+.cta-label { display: block; font-size: 11.5px; font-family: var(--mono); color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 7px; }
+.cta-field { display: flex; gap: 10px; flex-wrap: wrap; }
+.cta-input { flex: 1 1 220px; min-width: 0; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 10px 13px; font-size: 15px; font-family: var(--font); }
+.cta-input::placeholder { color: var(--text-faint); }
+.cta-input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+.cta-submit { background: var(--accent); color: #04101f; border: 0; border-radius: 8px; padding: 10px 22px; font-size: 15px; font-weight: 600; cursor: pointer; font-family: var(--font); }
+.cta-submit:hover { background: #6bb4ff; }
+.cta-hp { position: absolute; left: -9999px; opacity: 0; height: 0; width: 0; }
+.cta-note { color: var(--text-faint); font-size: 11.5px; margin: 12px 0 0; line-height: 1.5; }
+
+@media (max-width: 640px) {
+  .ad-reg { font-size: 24px; }
+  .header-inner { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .cta { padding: 22px 18px; }
+  .cta-submit { width: 100%; }
+}
+
+/* --- lifecycle / itinerary (org-fbw3.9) --- */
+.section-sub { font-size: 13.5px; font-weight: 600; margin: 18px 0 8px; color: var(--text); }
+.itinerary-block { margin: 16px 0; }
+.routes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; margin: 8px 0; }
+.airport-list { list-style: none; margin: 0; padding: 0; }
+.airport-list li {
+  display: flex; justify-content: space-between; gap: 10px;
+  padding: 5px 0; border-bottom: 1px solid var(--border);
+  font-family: var(--mono); font-size: 13px;
+}
+.airport-list li:last-child { border-bottom: 0; }
+.ap-code { color: var(--text); }
+.ap-n { color: var(--text-faint); }
+.chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.ap-chip {
+  font-family: var(--mono); font-size: 12px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 999px; padding: 3px 9px; color: var(--text-dim);
+}
+.itin-note { color: var(--text-faint); font-size: 12.5px; margin: 4px 0 0; line-height: 1.5; }

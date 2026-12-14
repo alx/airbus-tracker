@@ -1,0 +1,320 @@
+# Airbus industrial sites (org-fbw3.22)
+#
+# Every Airbus commercial-aircraft industrial site this project can reason about,
+# with the airport that serves it. Each entry carries how the site is used during
+# assembly, because the analytical question is not "which airports exist" but
+# "which workshop did this airframe move between, and why".
+#
+# WHY THIS MATTERS FOR THE TRACKER
+# An airframe is not assembled at one place. Sections are built at one site,
+# flown as a Beluga or surface-freighted to a final-assembly line, then flown to a
+# paint shop, a delivery centre, and finally to the customer. Several of those
+# hops are short flights between nearby industrial airports. Observing them is how
+# this project can describe assembly progress without ever claiming a build rate.
+#
+# `role` values
+#   final_assembly    A320/A350/A220 final assembly line (FAL)
+#   section_build     Major component or sub-assembly manufacture
+#   cabin_paint       Cabin furnishing / painting / delivery preparation
+#   delivery_centre   Customer acceptance and handover
+#   freighter_convert A330 cargo conversion
+#   component         Structures, wings, engines, nacelles
+#   logistics         Beluga / transport hub feeding the FALs
+#
+# `observable` is the honest part: this dataset only sees movements inside a 30 km
+# circle around Toulouse-Blagnac. Sites elsewhere are listed because a trace
+# sometimes catches a departure or arrival there, NOT because the site is
+# monitored. A site marked observable: false must never be read as inactive.
+#
+# Coordinates are not duplicated here: data/reference/airports.json holds the
+# canonical record for every ICAO code and is the single source for position.
+
+schema_version: 1
+
+sites:
+  # ---- France: the Toulouse assembly ecosystem -----------------------------
+  - id: toulouse
+    name: "Toulouse-Blagnac"
+    icao: LFBO
+    country: FR
+    programmes: [A320, A330, A350]
+    role: final_assembly
+    observable: true
+    note: >
+      Headline plant. A320 and A350 final assembly, and the A330 line, plus the
+      Beluga hub. This is the only site inside this dataset's observation area.
+
+  - id: toulouse-le-blagnac-paint
+    name: "Toulouse – paint and delivery village"
+    icao: LFBO
+    country: FR
+    programmes: [A320, A330, A350, A220]
+    role: cabin_paint
+    observable: true
+    note: >
+      At the same airfield as the FAL. A freshly finished airframe often makes
+      short local flights here for paint, cabin fit and acceptance before leaving
+      for good. Those local circuits are the strongest evidence this dataset can
+      see of an airframe nearing delivery.
+
+  - id: blagnac-jean-luc-lagardere
+    name: "Toulouse – Lagardère / A380 site"
+    icao: LFBO
+    country: FR
+    programmes: []
+    role: section_build
+    observable: true
+    note: >
+      Former A380 assembly hall on the same airfield, now used for other
+      programmes and structures work. Movements here are on-airport, so they
+      appear as local activity rather than as a link to another airport.
+
+  - id: saint-nazaire
+    name: "Saint-Nazaire"
+    icao: LFRZ
+    country: FR
+    programmes: [A320, A350]
+    role: section_build
+    observable: false
+    note: >
+      Forward fuselage and nose sections for the A320 family, plus A350 centre
+      fuselage work. Delivered to Toulouse by Beluga.
+
+  - id: nantes
+    name: "Nantes"
+    icao: LFRS
+    country: FR
+    programmes: [A320, A330, A350]
+    role: section_build
+    observable: false
+    note: "Centre wing boxes and keel beams."
+
+  - id: meaulte
+    name: "Méaulte"
+    icao: LFAQ
+    country: FR
+    programmes: [A320, A350]
+    role: component
+    observable: false
+    note: "Nose sections and cockpit structures."
+
+  - id: bouguenais
+    name: "Bouguenais"
+    icao: LFRS
+    country: FR
+    programmes: [A320, A330]
+    role: component
+    observable: false
+    note: "Nacelles and engine pylons."
+
+  # ---- Germany -------------------------------------------------------------
+  - id: hamburg-finkenwerder
+    name: "Hamburg-Finkenwerder"
+    icao: EDHI
+    country: DE
+    programmes: [A320, A321]
+    role: final_assembly
+    observable: false
+    note: >
+      A320 family final assembly, and the second-largest Airbus plant. The
+      Toulouse-Hamburg link is one of the busiest industrial connections in this
+      dataset: it appears as LFBO <-> EDHI movements.
+
+  - id: hamburg-finkenwerder-cabin
+    name: "Hamburg – cabin and paint"
+    icao: EDHI
+    country: DE
+    programmes: [A320, A350]
+    role: cabin_paint
+    observable: false
+    note: "Cabin furnishing and painting for the A320 family and A350."
+
+  - id: bremen
+    name: "Bremen"
+    icao: EDDW
+    country: DE
+    programmes: [A320, A350]
+    role: component
+    observable: false
+    note: "Wing manufacture and high-lift devices."
+
+  - id: stade
+    name: "Stade"
+    icao: EDHS
+    country: DE
+    programmes: [A320, A350]
+    role: component
+    observable: false
+    note: "Carbon-fibre wing components."
+
+  # ---- United Kingdom ------------------------------------------------------
+  - id: broughton
+    name: "Broughton"
+    icao: EGNR
+    country: GB
+    programmes: [A320, A350]
+    role: component
+    observable: false
+    note: >
+      Wing assembly for the whole Airbus range. Served by Hawarden (EGNR), which
+      shares the site with the factory. An earlier draft used EGGW, which is
+      Luton - a different airport 250 km away - so every observation would have
+      been attributed to the wrong place.
+
+  - id: filton
+    name: "Filton"
+    # No ICAO: Filton's aerodrome (EGTG) is not in the airports reference used
+    # here, so this site cannot be matched to a movement. Recording it as null is
+    # honest; inventing or guessing a code would attribute traffic to the wrong
+    # airport.
+    icao: null
+    country: GB
+    programmes: [A320, A330, A350]
+    role: component
+    observable: false
+    note: >
+      Wing design and landing-gear work. Filton's airfield closed to most traffic
+      and its code is absent from this project's airport reference, so the site is
+      listed for completeness but cannot be observed.
+
+  # ---- Spain ---------------------------------------------------------------
+  - id: getafe
+    name: "Getafe"
+    icao: LEGT
+    country: ES
+    programmes: [A330, A350]
+    role: section_build
+    observable: false
+    note: >
+      A330/A350 rear fuselage and horizontal tailplane. Getafe is also an Airbus
+      Defence site, so movements there are not exclusively commercial.
+
+  - id: seville
+    name: "Seville – San Pablo"
+    icao: LEZL
+    country: ES
+    programmes: [A400M, C295]
+    role: final_assembly
+    observable: false
+    note: >
+      Military final assembly (A400M, C295). Listed because airframes move between
+      Toulouse and Seville and a naive reading would mistake those for commercial
+      activity. The A400M is not a commercial-aircraft delivery.
+
+  - id: illescas
+    name: "Illescas"
+    icao: LEAB
+    country: ES
+    programmes: [A320, A330, A350]
+    role: component
+    observable: false
+    note: "Composite components and tail sections."
+
+  - id: puerto-real
+    name: "Puerto Real"
+    icao: LEJR
+    country: ES
+    programmes: [A320, A350]
+    role: component
+    observable: false
+    note: "Horizontal tailplanes and composite work."
+
+  # ---- Other final-assembly and conversion sites ---------------------------
+  - id: tianjin
+    name: "Tianjin"
+    icao: ZBTJ
+    country: CN
+    programmes: [A320, A321]
+    role: final_assembly
+    observable: false
+    note: >
+      A320 family final assembly for the Chinese market (FALC). Completely
+      outside this dataset's coverage; zero observations here mean nothing.
+
+  - id: mobile
+    name: "Mobile, Alabama"
+    icao: KMOB
+    country: US
+    programmes: [A220, A320]
+    role: final_assembly
+    observable: false
+    note: >
+      A220 final assembly (FAL USA) and formerly A320 family. Outside coverage.
+
+  - id: mirabel
+    name: "Mirabel, Quebec"
+    icao: CYMX
+    country: CA
+    programmes: [A220]
+    role: final_assembly
+    observable: false
+    note: "A220 final assembly (ex-Bombardier). Outside coverage."
+
+  - id: dresden
+    name: "Dresden"
+    icao: EDDC
+    country: DE
+    programmes: [A220]
+    role: section_build
+    observable: false
+    note: "A220 centre fuselage and structural sections."
+
+  - id: casablanca
+    name: "Casablanca"
+    icao: GMMN
+    country: MA
+    programmes: [A320]
+    role: component
+    observable: false
+    note: "A320 family structural components and sub-assemblies."
+
+  - id: cyrus-kansas
+    name: "Cyrus, Kansas"
+    icao: KICT
+    country: US
+    programmes: [A330]
+    role: freighter_convert
+    observable: false
+    note: >
+      A330-743L freighter conversion. Wichita is the nearest ICAO in the
+      reference set; the conversion site itself has no dedicated airfield code
+      here, so any link is approximate.
+
+  # ---- Logistics -----------------------------------------------------------
+  - id: beluga-hubs
+    name: "Beluga ST / XL network"
+    icao: null
+    country: null
+    programmes: []
+    role: logistics
+    observable: false
+    note: >
+      Beluga flights link the section factories to the final assembly lines. They
+      are the clearest observable industrial-logistics signal at Toulouse and the
+      subject of the Beluga page. The Beluga fleet is not an Airbus "site", so no
+      single ICAO is recorded.
+
+# Movements between these sites are what the tracker is looking for. The pairs
+# below are the ones that plausibly show an airframe progressing through assembly
+# rather than simply flying a route.
+assembly_links:
+  - from: toulouse
+    to: hamburg-finkenwerder
+    meaning: >
+      A320/A321 airframe moving between final-assembly lines, or an A350 heading
+      for cabin completion. A repeated LFBO-EDHI pattern is the strongest
+      inter-site signal this dataset can see.
+  - from: saint-nazaire
+    to: toulouse
+    meaning: "Forward and centre fuselage sections arriving by Beluga."
+  - from: getafe
+    to: toulouse
+    meaning: "Rear fuselage and tailplane sections arriving."
+  - from: toulouse
+    to: seville
+    meaning: >
+      Mixed industrial traffic including A400M military work. Must never be
+      counted as a commercial delivery.
+  - from: toulouse
+    to: mobile
+    meaning: "A220-related movement. Outside observation coverage."

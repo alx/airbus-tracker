@@ -1,0 +1,198 @@
+{
+  "source": {
+    "page": "https://www.airbus.com/en/products-services/commercial-aircraft/orders-and-deliveries",
+    "workbook_url": "https://mediaassets.airbus.com/pm_38_947_947739-h1goby9oq3.xlsx?fileName=orders-and-deliveries-november-2026.xlsx",
+    "workbook_label": "orders-and-deliveries-november-2026.xlsx",
+    "sha256": "0f0d27b2264972efcf32761e504e750fa1a6bbf1f2090dda50c736a7d860f6c1",
+    "retrieved_at": "2026-12-14T08:30:48Z",
+    "publisher": "Airbus SE",
+    "note": "Airbus's own published orders and deliveries workbook. External reference data, kept separate from this site's ADS-B observations."
+  },
+  "years": {
+    "2025": {
+      "by_programme": {
+        "A220": 93,
+        "A320Family": 607,
+        "A330": 36,
+        "A350": 57
+      },
+      "total": 793
+    },
+    "2024": {
+      "by_programme": {
+        "A220": 75,
+        "A320Family": 602,
+        "A330": 32,
+        "A350": 57
+      },
+      "total": 766
+    },
+    "2023": {
+      "by_programme": {
+        "A220": 68,
+        "A320Family": 571,
+        "A330": 32,
+        "A350": 64
+      },
+      "total": 735
+    },
+    "2022": {
+      "by_programme": {
+        "A220": 53,
+        "A320Family": 516,
+        "A330": 32,
+        "A350": 60
+      },
+      "total": 661
+    },
+    "2021": {
+      "by_programme": {
+        "A220": 50,
+        "A320Family": 483,
+        "A330": 18,
+        "A350": 55,
+        "A380": 5
+      },
+      "total": 611
+    },
+    "2020": {
+      "by_programme": {
+        "A220": 38,
+        "A320Family": 446,
+        "A330": 19,
+        "A350": 59,
+        "A380": 4
+      },
+      "total": 566
+    },
+    "2019": {
+      "by_programme": {
+        "A220": 48,
+        "A320Family": 642,
+        "A330": 53,
+        "A350": 112,
+        "A380": 8
+      },
+      "total": 863
+    },
+    "2018": {
+      "by_programme": {
+        "A220": 20,
+        "A320Family": 626,
+        "A330": 49,
+        "A350": 93,
+        "A380": 12
+      },
+      "total": 800
+    },
+    "2017": {
+      "by_programme": {
+        "A320Family": 558,
+        "A330": 67,
+        "A350": 78,
+        "A380": 15
+      },
+      "total": 718
+    },
+    "2016": {
+      "by_programme": {
+        "A320Family": 545,
+        "A330": 66,
+        "A350": 49,
+        "A380": 28
+      },
+      "total": 688
+    },
+    "2015": {
+      "by_programme": {
+        "A320Family": 491,
+        "A330": 103,
+        "A350": 14,
+        "A380": 27
+      },
+      "total": 635
+    },
+    "2014": {
+      "by_programme": {
+        "A320Family": 490,
+        "A330": 108,
+        "A350": 1,
+        "A380": 30
+      },
+      "total": 629
+    },
+    "2013": {
+      "by_programme": {
+        "A320Family": 493,
+        "A330": 108,
+        "A380": 25
+      },
+      "total": 626
+    },
+    "2012": {
+      "by_programme": {
+        "A320Family": 455,
+        "A330": 101,
+        "A340": 2,
+        "A380": 30
+      },
+      "total": 588
+    },
+    "2011": {
+      "by_programme": {
+        "A320Family": 421,
+        "A330": 85,
+        "A340": 2,
+        "A380": 26
+      },
+      "total": 534
+    },
+    "2010": {
+      "by_programme": {
+        "A320Family": 401,
+        "A330": 87,
+        "A340": 4,
+        "A380": 18
+      },
+      "total": 510
+    },
+    "2009": {
+      "by_programme": {
+        "A320Family": 402,
+        "A330": 78,
+        "A340": 8,
+        "A380": 10
+      },
+      "total": 498
+    },
+    "2008": {
+      "by_programme": {
+        "A320Family": 386,
+        "A330": 72,
+        "A340": 13,
+        "A380": 12
+      },
+      "total": 483
+    },
+    "2007": {
+      "by_programme": {
+        "A310/A300-600": 6,
+        "A320Family": 367,
+        "A330": 68,
+        "A340": 11,
+        "A380": 1
+      },
+      "total": 453
+    },
+    "2006": {
+      "by_programme": {
+        "A310/A300-600": 9,
+        "A320Family": 339,
+        "A330": 62,
+        "A340": 24
+      },
+      "total": 434
+    }
+  },
+  "per_airframe_count": 709
+}

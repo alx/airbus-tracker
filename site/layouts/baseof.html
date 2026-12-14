@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="{{ .Site.LanguageCode | default "en" }}">
+<head>
+  {{ partial "head.html" . }}
+</head>
+<body class="{{ if .IsHome }}is-home{{ end }}">
+  <a class="skip-link" href="#main">Skip to content</a>
+  {{ partial "nav.html" . }}
+  <main id="main" class="site-main">
+    <noscript>
+      <div class="noscript-notice" role="note">
+        This dashboard renders its indicators and charts with JavaScript. The
+        underlying figures are published as static files under
+        <a href="{{ "data/" | relURL }}">/data/</a> and remain available without it.
+      </div>
+    </noscript>
+    {{ block "main" . }}{{ end }}
+  </main>
+  {{ partial "footer.html" . }}
+  {{ partial "scripts.html" . }}
+</body>
+</html>

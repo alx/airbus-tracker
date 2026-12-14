@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+# Hugo enumerates only its own content, so the generated aircraft detail pages
+# (one per airframe) live in their own sitemap produced by
+# scripts/processing/generate_aircraft_pages.py.
+Sitemap: {{ "sitemap.xml" | absURL }}
+Sitemap: {{ "aircraft-sitemap.xml" | absURL }}

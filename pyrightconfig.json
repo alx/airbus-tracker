@@ -1,0 +1,15 @@
+{
+  "extraPaths": [
+    ".venv/lib/python3.13/site-packages"
+  ],
+  "include": [
+    "scripts"
+  ],
+  "exclude": [
+    "data",
+    "public",
+    "rust",
+    ".venv"
+  ],
+  "pythonVersion": "3.13"
+}

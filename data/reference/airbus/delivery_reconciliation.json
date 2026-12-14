@@ -1,0 +1,146 @@
+{
+  "description": "Comparison of Airbus published deliveries with observed ferry-outs from Toulouse. Aggregate consistency only.",
+  "generated_at": "2026-12-14T13:17:22Z",
+  "tier": "public",
+  "observed_window": {
+    "from": "2026-01-01",
+    "to": "2026-05-08",
+    "days_with_od": 126,
+    "contiguous": false
+  },
+  "published_source_range": {
+    "from": "2026-01-07",
+    "to": "2026-11-30"
+  },
+  "slip_days": 7,
+  "industrial_identities": [
+    "airbus_test_experimental",
+    "beluga_transport"
+  ],
+  "totals_in_window": {
+    "published_deliveries": 181,
+    "observed_ferry_outs": 69,
+    "ratio": 0.381
+  },
+  "by_month": [
+    {
+      "month": "2026-01",
+      "in_observed_window": true,
+      "published_deliveries": 19,
+      "observed_ferry_outs": 11,
+      "observed_days": 31,
+      "coverage_complete": true,
+      "ratio": 0.579,
+      "ratio_note": null
+    },
+    {
+      "month": "2026-02",
+      "in_observed_window": true,
+      "published_deliveries": 35,
+      "observed_ferry_outs": 17,
+      "observed_days": 28,
+      "coverage_complete": true,
+      "ratio": 0.486,
+      "ratio_note": null
+    },
+    {
+      "month": "2026-03",
+      "in_observed_window": true,
+      "published_deliveries": 60,
+      "observed_ferry_outs": 27,
+      "observed_days": 31,
+      "coverage_complete": true,
+      "ratio": 0.45,
+      "ratio_note": null
+    },
+    {
+      "month": "2026-04",
+      "in_observed_window": true,
+      "published_deliveries": 67,
+      "observed_ferry_outs": 14,
+      "observed_days": 30,
+      "coverage_complete": true,
+      "ratio": 0.209,
+      "ratio_note": null
+    },
+    {
+      "month": "2026-05",
+      "in_observed_window": true,
+      "published_deliveries": 81,
+      "observed_ferry_outs": 0,
+      "observed_days": 6,
+      "coverage_complete": false,
+      "ratio": null,
+      "ratio_note": "only 6 of 31 days reparsed"
+    },
+    {
+      "month": "2026-06",
+      "in_observed_window": false,
+      "published_deliveries": 89,
+      "observed_ferry_outs": null,
+      "observed_days": null,
+      "coverage_complete": false,
+      "ratio": null,
+      "ratio_note": "outside the observed window"
+    },
+    {
+      "month": "2026-07",
+      "in_observed_window": false,
+      "published_deliveries": 67,
+      "observed_ferry_outs": null,
+      "observed_days": null,
+      "coverage_complete": false,
+      "ratio": null,
+      "ratio_note": "outside the observed window"
+    },
+    {
+      "month": "2026-08",
+      "in_observed_window": false,
+      "published_deliveries": 57,
+      "observed_ferry_outs": null,
+      "observed_days": null,
+      "coverage_complete": false,
+      "ratio": null,
+      "ratio_note": "outside the observed window"
+    },
+    {
+      "month": "2026-09",
+      "in_observed_window": false,
+      "published_deliveries": 72,
+      "observed_ferry_outs": null,
+      "observed_days": null,
+      "coverage_complete": false,
+      "ratio": null,
+      "ratio_note": "outside the observed window"
+    },
+    {
+      "month": "2026-10",
+      "in_observed_window": false,
+      "published_deliveries": 74,
+      "observed_ferry_outs": null,
+      "observed_days": null,
+      "coverage_complete": false,
+      "ratio": null,
+      "ratio_note": "outside the observed window"
+    },
+    {
+      "month": "2026-11",
+      "in_observed_window": false,
+      "published_deliveries": 88,
+      "observed_ferry_outs": null,
+      "observed_days": null,
+      "coverage_complete": false,
+      "ratio": null,
+      "ratio_note": "outside the observed window"
+    }
+  ],
+  "caveats": [
+    "This CANNOT identify a specific delivered aircraft. The dataset carries no MSN, and a ferry-out may be a positioning flight, a repaint, a customer demo or a test sortie.",
+    "Unmatched published deliveries mean 'not observed', never 'not delivered'. ADS-B coverage is incomplete.",
+    "Only movements inside the 30 km circle are visible, so long-haul departures lose their destination and some ferry-outs are missed entirely.",
+    "Airbus's delivery paperwork date is not necessarily the flight date; a +/-7 day tolerance is expected.",
+    "Months outside the observed window are reported as null, not zero: an absence there is a data gap, not a finding.",
+    "Months are only compared when BOTH sides are complete: inside the observed window AND covered by the Airbus workbook. A partially reparsed month understates the observed count and its ratio is suppressed rather than published.",
+    "The observed window is not contiguous: the reparse runs oldest-first, so it covers the early months plus the most recent days, with a gap between."
+  ]
+}

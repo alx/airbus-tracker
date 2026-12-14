@@ -1,0 +1,5 @@
+{{ $js := resources.Get "js/site.js" | minify | fingerprint }}
+<script src="{{ "vendor/chart.umd.min.js" | relURL }}" defer></script>
+<script src="{{ "vendor/leaflet.js" | relURL }}" defer></script>
+<link rel="stylesheet" href="{{ "vendor/leaflet.css" | relURL }}">
+<script src="{{ $js.RelPermalink }}" defer></script>
