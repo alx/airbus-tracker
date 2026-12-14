@@ -134,6 +134,20 @@ counts). Run with `mise exec -- cargo …`.
 
 ## License & attribution
 
-Source data © the adsb.lol historical archive (`globe_history_2026`), licensed
-**ODbL 1.0**. Attribution is required and surfaced on the site. Code in this
-repository is provided as-is for research/observational use.
+Two licences apply, because this repository holds two different kinds of thing:
+
+- **Code** (pipeline, parser, site, tests) — **MIT**. See [`LICENSE`](LICENSE).
+- **Derived data** (aggregates, registry, events, O/D, exported JSON/CSV) —
+  **ODbL 1.0**, inherited from the source archive.
+
+> Contains information from the **adsb.lol historical archive**
+> (`globe_history_2026`), made available under the **Open Database License
+> (ODbL) v1.0** — https://www.adsb.lol/docs/open-data/historical
+
+Figures reproduced from Airbus publications and Toulouse-Blagnac traffic
+releases are third-party published figures, reproduced for reference only and
+relicensed by neither licence. Full details, including what ODbL share-alike
+requires of you, are in [`LICENSE-DATA.md`](LICENSE-DATA.md).
+
+This is an independent research project, not affiliated with or endorsed by
+Airbus or Toulouse-Blagnac Airport.

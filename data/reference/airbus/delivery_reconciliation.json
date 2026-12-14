@@ -1,11 +1,11 @@
 {
   "description": "Comparison of Airbus published deliveries with observed ferry-outs from Toulouse. Aggregate consistency only.",
-  "generated_at": "2026-12-14T16:26:20Z",
-  "tier": "public",
+  "generated_at": "2026-12-14T16:37:18Z",
+  "tier": "subscriber",
   "observed_window": {
     "from": "2026-01-01",
-    "to": "2026-05-26",
-    "days_with_od": 144,
+    "to": "2026-12-09",
+    "days_with_od": 147,
     "contiguous": false
   },
   "published_source_range": {
@@ -67,11 +67,11 @@
       "month": "2026-05",
       "in_observed_window": true,
       "published_deliveries": 81,
-      "observed_ferry_outs": 7,
-      "observed_days": 24,
+      "observed_ferry_outs": 8,
+      "observed_days": 25,
       "coverage_complete": false,
       "ratio": null,
-      "ratio_note": "only 24 of 31 days reparsed"
+      "ratio_note": "only 25 of 31 days reparsed"
     },
     {
       "month": "2026-06",
@@ -132,6 +132,16 @@
       "coverage_complete": false,
       "ratio": null,
       "ratio_note": "outside the observed window"
+    },
+    {
+      "month": "2026-12",
+      "in_observed_window": true,
+      "published_deliveries": null,
+      "observed_ferry_outs": 1,
+      "observed_days": 2,
+      "coverage_complete": false,
+      "ratio": null,
+      "ratio_note": "outside the Airbus workbook range"
     }
   ],
   "caveats": [

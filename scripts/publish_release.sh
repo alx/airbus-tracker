@@ -29,7 +29,7 @@ tar -czf "$STAGE/$ASSET" -C "$SRC" .
 if ! gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
     gh release create "$TAG" --repo "$REPO" --target main \
         --title "Toulouse tracker build (rolling)" \
-        --notes "Rolling asset consumed by deploy.yml; updated by the lamai270 daily pipeline. Do not delete."
+        --notes "Rolling asset consumed by deploy.yml; updated by the scheduled daily pipeline. Do not delete."
 fi
 gh release upload "$TAG" "$STAGE/$ASSET" --repo "$REPO" --clobber
 
