@@ -896,7 +896,7 @@
     });
   }
 
-  function renderMonthDictChart(canvasId, label, dict, color) {
+  function renderMonthDictChart(canvasId, label, dict, color, unit) {
     var canvas = document.getElementById(canvasId);
     if (!canvas || typeof Chart === "undefined" || !dict) return;
     var months = Object.keys(dict).sort();
@@ -906,14 +906,45 @@
       options: {
         responsive: true, maintainAspectRatio: false,
         interaction: { mode: "index", intersect: false },
-        plugins: { legend: { display: false } },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: function (ctx) {
+                var v = ctx.parsed.y;
+                return label + ": " + fmt(v) + (unit || "");
+              }
+            }
+          }
+        },
         scales: stdScales()
       }
     });
   }
 
   function renderNewAirframesChart(data) {
-    renderMonthDictChart("chart-new-airframes", "First observed in Toulouse", data.monthly_new_arrivals, "#34d399");
+    // "First appearances" fall every month by construction: the population of
+    // aircraft flying into Toulouse is finite, so each month has fewer unseen
+    // airframes left to discover. Plotting the raw count alone reads as
+    // "Toulouse activity collapsed", which is false - the active fleet grows.
+    //
+    // So the series is the SHARE of that month's active fleet being seen for
+    // the first time. A share makes the interpretation explicit: it is a
+    // discovery rate over a closed population, not an arrival count.
+    var newByMonth = data.monthly_new_arrivals || {};
+    var activeByMonth = data.monthly_active_aircraft || {};
+    var months = Object.keys(newByMonth).sort();
+    var share = {};
+    months.forEach(function (m) {
+      var a = activeByMonth[m];
+      if (a && newByMonth[m] !== undefined) {
+        share[m] = Math.round((1000 * newByMonth[m]) / a) / 10;
+      }
+    });
+    renderMonthDictChart(
+      "chart-new-airframes",
+      "First appearances as % of active fleet",
+      share, "#34d399", "%");
   }
 
   function renderBelugaChart(data) {

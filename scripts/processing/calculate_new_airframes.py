@@ -97,6 +97,28 @@ def main() -> int:
     new_arrivals.sort(key=lambda r: (r["first_seen"], r["registration"] or ""))
     monthly = Counter(r["first_seen"][:7] for r in new_arrivals)
 
+    # Monthly ACTIVE fleet, i.e. distinct aircraft seen at all that month.
+    #
+    # This denominator is what stops the chart being misread. A first-appearance
+    # count falls every month by construction: the population of aircraft flying
+    # into Toulouse is finite, so each month has fewer unseen airframes left to
+    # discover than the month before. Measured on the current archive the active
+    # fleet GROWS (3,443 in January to 4,799 in October) while new appearances
+    # shrink, which is discovery running out of candidates - not fewer arrivals.
+    #
+    # Without the denominator a reader sees a curve decaying to nothing and
+    # concludes Toulouse activity collapsed through 2026. It did not.
+    active_rows = con.execute(
+        "SELECT date, icao FROM read_parquet(?)",
+        [files],
+    ).fetchall()
+    active_by_month: dict[str, set[str]] = {}
+    for d, icao in active_rows:
+        if not d or not icao:
+            continue
+        active_by_month.setdefault(str(d)[:7], set()).add(str(icao))
+    monthly_active = {m: len(v) for m, v in sorted(active_by_month.items())}
+
     out = {
         "description": (
             "True new-airframe detection: first-appearance date per aircraft. "
@@ -113,6 +135,14 @@ def main() -> int:
         "n_present_at_start": n_baseline,
         "n_new_arrivals": len(new_arrivals),
         "monthly_new_arrivals": dict(sorted(monthly.items())),
+        "monthly_active_aircraft": monthly_active,
+        "chart_note": (
+            "First appearances fall every month by construction: the pool of "
+            "aircraft flying into Toulouse is finite, so each month has fewer "
+            "unseen airframes left to discover. Compare against "
+            "monthly_active_aircraft, which GROWS - the falling curve is "
+            "discovery running out of candidates, not a decline in activity."
+        ),
         "new_arrivals": new_arrivals,
     }
 
