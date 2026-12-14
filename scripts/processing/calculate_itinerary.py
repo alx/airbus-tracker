@@ -292,13 +292,15 @@ def main() -> int:
     con = duckdb.connect()
     by_icao = load_days(con, cutoff)
     if not by_icao:
-        print("no days carry O/D data yet; run the reparse first")
-        return 0
+        print("No movement evidence in this tier. Publishing an empty itinerary.")
     registry = load_registry(con)
     first_observed = load_first_observed(con, cutoff)
     rows = build(by_icao, registry, first_observed)
 
-    write_parquet(con, rows)
+    if rows:
+        write_parquet(con, rows)
+    else:
+        OUT_PARQUET.unlink(missing_ok=True)
 
     elsewhere = sum(1 for r in rows if r["n_elsewhere"] > 0)
     payload = {

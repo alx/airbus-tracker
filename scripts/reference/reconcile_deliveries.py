@@ -160,6 +160,7 @@ def main() -> int:
 
     files = od_files(cutoff)
     if not files:
+        OUT.unlink(missing_ok=True)
         print("no days carry O/D data yet; run the reparse first",
               file=__import__("sys").stderr)
         return 1

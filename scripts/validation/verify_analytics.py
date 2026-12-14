@@ -36,6 +36,7 @@ META_KEYS = frozenset(("meta", "generated_at", "generated_by"))
 
 # Analytics file -> required top-level keys (structural sanity).
 ANALYTICS = {
+    "industrial.json": ("daily", "coverage", "aircraft", "nowcast", "tier"),
     "test_durations.json": ("aircraft", "campaign_duration_stats"),
     "type_mix.json": ("months",),
     "test_cadence.json": ("months",),

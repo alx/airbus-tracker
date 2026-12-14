@@ -100,8 +100,7 @@ def build_day(path: Path, names: dict[str, str]) -> dict:
     df = df.select(cols)
     legs = df.filter(
         pl.col("dep_airport").is_not_null()
-        & pl.col("arr_airport").is_not_null()
-        & (pl.col("dep_airport") != pl.col("arr_airport")))
+        & pl.col("arr_airport").is_not_null())
 
     rows = []
     for r in legs.iter_rows(named=True):
@@ -171,11 +170,8 @@ def main() -> int:
         "caveats": [
             "A day absent from 'replayable' has not been processed yet. That is "
             "a data gap, NOT an absence of aircraft activity.",
-            "Legs are reconstructed from ADS-B traces inside the observation "
-            "area; a leg whose departure or arrival fell outside it may be "
-            "missing or truncated.",
-            "Only movements inside a 30 km circle around Toulouse-Blagnac are "
-            "visible in full.",
+            "Full-trace boundaries are retained for aircraft observed in the LFBO area. "
+            "Summary days can omit movements. Unknown endpoints are excluded.",
         ],
     }
 

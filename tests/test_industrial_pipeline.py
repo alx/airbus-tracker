@@ -185,3 +185,67 @@ class TestIndustrial(unittest.TestCase):
             self.assertNotIn(
                 "test_flight_candidate", str(build_events(data, {"abc123": registry}))
             )
+
+    def test_reference_identity_link_requires_known_date(self):
+        coverage = {shift(DAY, n): "full" for n in range(-31, 3)}
+        other = shift(DAY, 1)
+        records = [row(), row(other, EXIT, "def456")]
+        moves = {r["date"]: list(reconstruct([r])) for r in records}
+        refs = [
+            {
+                "icao": x,
+                "airframe_id": "case1",
+                "msn": "fixture",
+                "source": "fixture",
+                "known_on": DAY,
+            }
+            for x in ("abc123", "def456")
+        ]
+        result = analyze(coverage, moves, records, refs)
+        self.assertEqual(result["aircraft"][0]["exit"], other)
+        refs[1]["known_on"] = shift(DAY, 5)
+        self.assertIsNone(
+            analyze(coverage, moves, records, refs)["aircraft"][0]["exit"]
+        )
+        refs[0]["role"] = "development"
+        self.assertFalse(analyze(coverage, moves, records, refs)["aircraft"])
+
+    def test_calendar_and_independent_inventory(self):
+        from publish_industrial import research
+
+        context = {
+            DAY: {"event": "fixture", "satellite_count": 15, "source": "fixture"}
+        }
+        rows = [
+            {
+                "date": shift(DAY, i),
+                "coverage": "full",
+                "active": 8,
+                "tests": 2,
+                "disrupted": False,
+                "entrants": 1,
+                "exits": 1,
+            }
+            for i in range(-15, 31)
+        ]
+        months, events, imagery = research(rows, context)
+        self.assertEqual(events[0]["recovery_days"], 1)
+        self.assertEqual(imagery[0]["parked"], 15)
+        self.assertEqual(months[-1]["final_five_share"], round(5 / 31, 3))
+
+    def test_inventory_spans_archive_years(self):
+        from export_site_data import build_coverage
+
+        data = {
+            k: {"pods": {"prod": {}}}
+            for k in ["2025-12-30", "2026-01-01", "2026-01-02"]
+        }
+        coverage = build_coverage({"days": data}, "2026-01-02")
+        self.assertEqual(coverage["prod_count"], 2)
+        self.assertEqual(coverage["prod_2026_dates"], 1)
+        self.assertEqual(coverage["date_range"], ["2025-12-30", "2026-01-01"])
+
+    def test_unavailable_day_is_not_zero(self):
+        report = analyze({DAY: "unavailable"}, {}, [])
+        self.assertIsNone(report["daily"][0]["tests"])
+        self.assertIsNone(report["daily"][0]["active"])

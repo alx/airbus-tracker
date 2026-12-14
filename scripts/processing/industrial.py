@@ -178,6 +178,8 @@ def analyze(coverage, by_day, history, refs=(), context=None):
     seen_ground, prior, fleet, inbound = {}, set(), {}, {}
     visits, series, forecasts, identity_changes = [], [], [], []
     registrations = {}
+    aliases = {}
+    family_days = defaultdict(Counter)
     first, end = min(coverage), max(coverage)
     for r in history:
         if (
@@ -252,6 +254,11 @@ def analyze(coverage, by_day, history, refs=(), context=None):
                 and (not m.get("valid_until") or day <= m["valid_until"])
             ]
             info = max(evidence, key=lambda x: x["known_on"], default={})
+            # A documented physical ID can link a new hex to an existing case.
+            # Do not backdate the link or infer one from similar registrations.
+            observed_hex = key
+            if info.get("airframe_id"):
+                key = aliases.setdefault(info["airframe_id"], key)
             if info.get("role") == "development":
                 prior.add(key)
                 continue
@@ -262,9 +269,11 @@ def analyze(coverage, by_day, history, refs=(), context=None):
             )
             if local:
                 r["tests"] += 1
+                family_days[leg["family"]][day] += 1
             if local and baseline and key not in prior and key not in fleet:
                 fleet[key] = {
                     "icao": key,
+                    "airframe_id": info.get("airframe_id") or "icao:" + key,
                     "registration": leg["registration"],
                     "family": leg["family"],
                     "actype": leg["actype"],
@@ -301,6 +310,7 @@ def analyze(coverage, by_day, history, refs=(), context=None):
             a["events"].append(
                 {
                     "date": day,
+                    "icao": observed_hex,
                     "leg_id": leg["leg_id"],
                     "origin": dep,
                     "destination": arr,
@@ -378,12 +388,75 @@ def analyze(coverage, by_day, history, refs=(), context=None):
                     a["stage"] = "Confirmed by reference"
     aircraft = list(fleet.values())
     alerts, lags = signals(series)
+    divergence = []
+    for family, counts in sorted(family_days.items()):
+
+        def window(offset):
+            interval = [shift(end, -n) for n in range(offset, offset + 28)]
+            return (
+                sum(counts[d] for d in interval)
+                if all(coverage.get(d) == "full" for d in interval)
+                else None
+            )
+
+        current, previous = window(0), window(28)
+        divergence.append(
+            {
+                "family": family,
+                "current": current,
+                "prior": previous,
+                "change": current - previous
+                if current is not None and previous is not None
+                else None,
+            }
+        )
+    routes = defaultdict(list)
+    for visit in visits:
+        routes[visit["origin"]].append(visit)
+    supply = []
+    for origin, records in sorted(routes.items()):
+        times = [
+            v["turnaround_min"] for v in records if v["turnaround_min"] is not None
+        ]
+        dates = sorted({v["date"] for v in records})
+        gaps = [days(a, b) for a, b in zip(dates, dates[1:])]
+        gap = days(dates[-1], end)
+        uninterrupted = all(
+            coverage.get(shift(end, -n)) == "full" for n in range(gap + 1)
+        )
+        supply.append(
+            {
+                "origin": origin,
+                "visits": len(records),
+                "last": dates[-1],
+                "gap": gap,
+                "turnaround_min": median(times) if times else None,
+                "interruption": bool(len(gaps) >= 5 and gap > max(3, 2 * median(gaps)))
+                if uninterrupted
+                else None,
+            }
+        )
+    active = [a for a in aircraft if not a["exit"]]
+    ageing = [
+        {"range": label, "count": sum(lo <= a["age"] <= hi for a in active)}
+        for label, lo, hi in [
+            ("0–7", 0, 7),
+            ("8–14", 8, 14),
+            ("15–30", 15, 30),
+            ("31–60", 31, 60),
+            ("61+", 61, 10**6),
+        ]
+    ]
+
     return {
         "as_of": end,
         "coverage": Counter(coverage.values()),
         "daily": series,
         "aircraft": aircraft,
         "family": summarize(aircraft, "family"),
+        "divergence": divergence,
+        "supply": supply,
+        "ageing": ageing,
         "engine": summarize(aircraft, "engine"),
         "customer": summarize(aircraft, "customer"),
         "alerts": alerts,

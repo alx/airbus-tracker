@@ -236,10 +236,13 @@ def classify(reg: dict, rules: dict) -> dict:
     # --- activity: what it was SEEN DOING -----------------------------
     # Derived from behaviour, not identity: a test airframe parked for a month
     # is "local_presence", not a test flight.
-    if is_beluga and local:
+    from calculate_metrics import looks_like_flight
+    if is_beluga and local and looks_like_flight(reg):
         activity = "logistics_movement"
-    elif strong >= 1 and local:
+    elif category == "test_candidate" and local and looks_like_flight(reg):
         activity = "candidate_test_flight"
+    elif category in ("test_candidate", "beluga"):
+        activity = "local_presence"
     elif local:
         # Ordinary traffic that happens to come close: clearly NOT industrial.
         activity = "ordinary_commercial_operation" if not is_airbus_type \

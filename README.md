@@ -16,6 +16,7 @@ and Beluga (A300-600ST) freighter logistics.
 
 | Page | Content |
 |---|---|
+| **Industrial pipeline** (`/pipeline/`) | Test cohorts, ageing, candidate exits, supply routes, watchlists and forecasts. [Methodology and replay](docs/industrial.md) |
 | **Overview** (`/`) | Indicator cards, activity chart, event feed |
 | **Activity** (`/activity/`) | Daily/monthly counts: Airbus candidates, test candidates, Beluga, new aircraft |
 | **Test flights** (`/test-flights/`) | Aircraft classified as test candidates (F-WW\*/F-WZ\* regs, AIB\* callsigns, circling near LFBO) |
@@ -73,7 +74,7 @@ make all                           # aggregate + export + site
 
 ## Data model
 
-Each ingested day produces two tiers under `data/derived/daily/`:
+Each ingested day produces two source tiers under `data/derived/daily/`:
 
 - **Point tier** (`<date>.points.parquet`, ~2 MB/day) — individual positions
   inside the LFBO geofence (bbox + haversine), for trajectory export and
@@ -129,8 +130,7 @@ counts). Run with `mise exec -- cargo …`.
   receiver geometry affect what is observed.
 - Classification is heuristic (registration prefix, callsign pattern, proximity,
   altitude); confidence reflects that.
-- The published window is whatever has been ingested — currently a sample, not
-  the full year.
+- The published window depends on ingested days and the selected tier. Full flight-leg reconstruction requires reprocessing older summaries.
 
 ## License & attribution
 

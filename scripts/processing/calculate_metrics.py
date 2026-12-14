@@ -175,7 +175,7 @@ def compute(daily_dir: Path, registry_path: Path,
             # looks_like_flight() predicate rather than a copy per indicator.
             # Copying it is what let the Beluga rule drift to flag-only and
             # under-count by ~7x.
-            if looks_like_flight(rec):
+            if looks_like_flight(rec) and (identity == "beluga_transport" or (rec["min_dist_km"] is not None and rec["min_dist_km"] <= 3.0)):
                 if identity == "airbus_test_experimental":
                     bucket["test_flight_candidates"].add(rec["icao"])
                 if identity == "beluga_transport":

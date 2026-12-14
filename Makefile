@@ -17,7 +17,7 @@ DATA    := data
 help:
 	@echo "Toulouse Airbus Industrial Flow Tracker"
 	@echo ""
-	@echo "  make discover                 enumerate available 2026 releases"
+	@echo "  make discover YEAR=2026       enumerate releases for an archive year"
 	@echo "  make download DATE=YYYY-MM-DD download one archive day"
 	@echo "  make ingest   DATE=YYYY-MM-DD download + parse one day, free the raw archive"
 	@echo "  make backfill FROM=YYYY-MM-DD TO=YYYY-MM-DD  process a date range (serial)"
@@ -92,6 +92,7 @@ export: venv trajectories
 	-$(PY) scripts/processing/calculate_replay.py --tier $(TIER)
 	@# Publish the reference-layer JSON so the /reference/ page links resolve.
 	@mkdir -p site/static/data/reference
+	@rm -f site/static/data/reference/delivery_reconciliation.json
 	-cp -f data/reference/airbus/delivery_reconciliation.json site/static/data/reference/
 	-cp -f data/reference/airbus/fy-*.json site/static/data/reference/
 	-cp -f data/reference/airbus/sources.yaml site/static/data/reference/

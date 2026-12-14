@@ -75,6 +75,17 @@ def research(rows, context):
                     "before": mean(before) if len(before) == 14 else None,
                     "after": mean(after) if len(after) == 14 else None,
                     "source": c.get("source"),
+                    "recovery_days": next(
+                        (
+                            n
+                            for n in range(1, 15)
+                            if shift(day, n) in indexed
+                            and indexed[shift(day, n)]["tests"] >= mean(before)
+                        ),
+                        None,
+                    )
+                    if len(before) == 14 and sum(before)
+                    else None,
                 }
             )
         if c.get("satellite_count") is not None and c.get("source"):
@@ -102,6 +113,14 @@ def publish(tier, cutoff, root=ROOT):
     result["monthly"], result["studies"], result["imagery"] = research(
         result["daily"], context
     )
+    prior = {m["month"]: m for m in result["monthly"] if m["complete"]}
+    for m in result["monthly"]:
+        key = str(int(m["month"][:4]) - 1) + m["month"][4:]
+        m["year_change"] = (
+            m["entrants"] - prior[key]["entrants"]
+            if key in prior and m["complete"]
+            else None
+        )
     result["tier"] = tier
     result["methodology"] = "lfbo-1"
     result["attribution"] = "Derived from adsb.lol historical archives, ODbL 1.0"
@@ -144,6 +163,27 @@ def publish(tier, cutoff, root=ROOT):
         )
         frame.write_csv(api / "indicators" / (key + ".csv"))
     dump(api / "coverage.json", coverage)
+    dump(
+        api / "methodology.json",
+        {
+            "version": result["methodology"],
+            "timezone": "UTC",
+            "lookback_days": 30,
+            "minimum_circuit_seconds": 300,
+            "aged_after_days": 30,
+            "flight_leg_date": "departure archive day, or observation day for unpaired arrivals",
+            "scope": "LFBO candidates. No confirmation of production or delivery from ADS-B alone.",
+        },
+    )
+    pl.DataFrame(result["daily"], infer_schema_length=None).write_parquet(
+        api / "indicators/daily.parquet"
+    )
+    if result["aircraft"]:
+        pl.DataFrame(result["aircraft"], infer_schema_length=None).write_parquet(
+            api / "aircraft/lifecycle.parquet"
+        )
+    else:
+        (api / "aircraft/lifecycle.parquet").unlink(missing_ok=True)
     dump(api / "aircraft/lifecycle.json", result["aircraft"])
     dump(api / "alerts.json", result["alerts"])
     dump(api / "briefing.json", result["briefing"])
@@ -159,6 +199,15 @@ def publish(tier, cutoff, root=ROOT):
     files["../../data/industrial.json"] = digest(static / "data/industrial.json")
     revision = hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
     snapshot = archive / (end + "-" + revision + ".json")
+    # Store immutable content-addressed artifacts once, including revised legs.
+    objects = archive / "objects"
+    objects.mkdir(exist_ok=True)
+    for name, checksum in files.items():
+        dest = objects / checksum
+        if not dest.exists():
+            tmp = dest.with_suffix(".tmp")
+            shutil.copyfile(api / name, tmp)
+            tmp.replace(dest)
     if not snapshot.exists():
         dump(
             snapshot,

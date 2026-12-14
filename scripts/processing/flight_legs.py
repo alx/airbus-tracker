@@ -194,6 +194,10 @@ def build(cutoff, root=ROOT):
     for path in files:
         df = pl.read_parquet(path)
         level = "summary" if "dep_airport" in df.columns else "unavailable"
+        if level == "summary" and not any(
+            df[c].count() for c in ("dep_airport", "arr_airport") if c in df.columns
+        ):
+            level = "unavailable"
         if "boundaries" in df.columns:
             level = (
                 "full"

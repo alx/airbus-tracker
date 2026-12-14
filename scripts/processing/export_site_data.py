@@ -67,7 +67,7 @@ def build_indicators(daily: list[dict], monthly: list[dict],
     # of the processed window would be circular and would report ~100% however
     # many archive days were missed.
     cov = coverage or {}
-    available_days = cov.get("prod_2026_dates")
+    available_days = cov.get("prod_count", cov.get("prod_2026_dates"))
     available_dates = set(cov.get("prod_dates") or [])
     processed = {d["date"] for d in daily if d.get("date")}
     if available_days and available_dates:
@@ -220,7 +220,7 @@ def build_events(events: list[dict], limit: int = 500) -> dict:
 
 
 def build_coverage(inventory: dict | None, cutoff: str | None = None) -> dict:
-    """Archive coverage: which 2026 days exist upstream and are processed.
+    """Archive coverage: which days exist upstream and are processed.
 
     Public tier: inventory dates inside the recent window are withheld too,
     so coverage metadata cannot reveal which recent days exist upstream.
@@ -228,26 +228,20 @@ def build_coverage(inventory: dict | None, cutoff: str | None = None) -> dict:
     if not inventory:
         return {"available": False}
     days = inventory.get("days", {})
-    y2026 = {d: v for d, v in days.items()
-             if d.startswith("2026") and is_public_date(d, cutoff)}
-    prod = [d for d, v in y2026.items() if "prod" in v.get("pods", {})]
-    # Clamp the inventory range to public dates so the public tier cannot
-    # reveal how recent the upstream archive actually is.
-    raw_range = inventory.get("date_range")
-    if isinstance(raw_range, list) and raw_range:
-        date_range = [raw_range[0], max(y2026) if y2026 else raw_range[0]]
-    else:
-        date_range = raw_range
+    visible = {d:v for d,v in days.items() if is_public_date(d,cutoff)}
+    prod = [d for d,v in visible.items() if "prod" in v.get("pods",{})]
+    date_range = [min(visible),max(visible)] if visible else None
     return {
         "available": True,
         "generated_at": inventory.get("generated_at"),
         "date_range": date_range,
-        "total_2026_dates": len(y2026),
-        "prod_2026_dates": len(prod),
+        "total_2026_dates": sum(d.startswith("2026") for d in visible),
+        "prod_2026_dates": sum(d.startswith("2026") for d in prod),
+        "prod_count": len(prod),
         # The actual available days, so callers can compute coverage against
         # availability instead of against a hard-coded year length.
         "prod_dates": sorted(prod),
-        "dates": sorted(y2026.keys()),
+        "dates": sorted(visible),
     }
 
 

@@ -247,8 +247,53 @@
           f.observed +
           " already observed.",
     );
+    const filter = add(detail, "div", null, "pipe-tools");
+    const label = add(
+      filter,
+      "label",
+      "Alert when open cases exceed this age in days ",
+    );
+    const threshold = add(label, "input");
+    threshold.type = "number";
+    threshold.min = 1;
+    threshold.max = 3650;
+    threshold.value = "30";
+    try {
+      threshold.value = localStorage.getItem("lfbo-age") || "30";
+    } catch {}
+    const warning = add(detail, "p");
+    threshold.oninput = () => {
+      if (!threshold.value || !threshold.checkValidity()) {
+        warning.textContent = "Choose a threshold from 1 to 3650.";
+        return;
+      }
+      try {
+        localStorage.setItem("lfbo-age", threshold.value);
+      } catch {}
+      const matches = data.aircraft.filter(
+        (a) => !a.exit && a.age > Number(threshold.value),
+      );
+      warning.textContent =
+        matches.length +
+        " open cases over " +
+        threshold.value +
+        " days. " +
+        matches.map((a) => a.registration || a.icao).join(", ");
+    };
+    threshold.oninput();
     directory(data);
     for (const [label, key, cols] of [
+      ["Open cases by age in days", "ageing", ["range", "count"]],
+      [
+        "Flight tests by family · consecutive 28-day periods",
+        "divergence",
+        ["family", "current", "prior", "change"],
+      ],
+      [
+        "Beluga routes · median turnaround and days since arrival",
+        "supply",
+        ["origin", "visits", "last", "gap", "turnaround_min", "interruption"],
+      ],
       [
         "Aircraft families",
         "family",
@@ -296,7 +341,15 @@
       [
         "Month-end concentration",
         "monthly",
-        ["month", "days", "complete", "entrants", "exits", "final_five_share"],
+        [
+          "month",
+          "days",
+          "complete",
+          "entrants",
+          "exits",
+          "final_five_share",
+          "year_change",
+        ],
       ],
       [
         "Historical simulations · 14th of each month",
@@ -307,7 +360,7 @@
       [
         "Local tests per day · 14 days around an event",
         "studies",
-        ["date", "event", "before", "after", "source"],
+        ["date", "event", "before", "after", "recovery_days", "source"],
       ],
       [
         "Independent imagery observations",
