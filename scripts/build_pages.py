@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+from economic_brief import publish
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -51,6 +52,7 @@ def main(archive):
         shutil.copytree(ROOT / "site", work / "site", ignore=ignore)
         static = work / "site/static"
         extract(archive, static)
+        publish(work / "site")
         events = work / "data/derived/events"
         events.mkdir(parents=True)
         shutil.copyfile(static / "data/downloads/events.csv", events / "events.csv")

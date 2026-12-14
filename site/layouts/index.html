@@ -3,9 +3,10 @@
   <div class="wrap">
     <p class="hero-kicker">Toulouse–Blagnac <span>LFBO</span></p>
     <h1>Airbus activity in Toulouse</h1>
-    <p class="hero-sub">Track flight testing, new aircraft sightings and Beluga logistics at Toulouse–Blagnac Airport.</p>
+    <p class="hero-sub">Compare test activity and Beluga logistics with the wider traffic around Toulouse–Blagnac.</p>
   </div>
 </section>
+{{ with hugo.Data.economy }}{{ partial "economic-brief.html" . }}{{ end }}
 <section class="wrap lead-chart" aria-labelledby="activity-h">
   <div class="chart-heading">
     <h2 id="activity-h">Industrial activity</h2>
