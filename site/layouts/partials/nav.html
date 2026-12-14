@@ -1,27 +1,28 @@
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="{{ "" | relURL }}">
-      <span class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 32 32" width="28" height="28"><rect width="32" height="32" rx="6" fill="#0b1220"/><path d="M5 21 L16 7 L27 21 L16 16.5 Z" fill="#4da3ff"/><circle cx="16" cy="24" r="2" fill="#f0b429"/></svg>
-      </span>
-      <span class="brand-text">
-        <strong>Toulouse Airbus</strong>
-        <em>Industrial Flow Tracker</em>
-      </span>
+      <svg width="35" height="32" viewBox="0 0 35 32" aria-hidden="true">
+        <path d="M1 24 33 4 22 28l-6-8Z" fill="#2044ad"/>
+        <path d="M8 29 16 20 33 4 12 19Z" fill="#789eef"/>
+      </svg>
+      <strong>Toulouse <span>Airbus Tracker</span></strong>
     </a>
-    <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Toggle navigation">☰</button>
+    <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
     <nav class="site-nav" id="site-nav" aria-label="Primary">
       <a href="{{ "" | relURL }}"{{ if .IsHome }} aria-current="page"{{ end }}>Overview</a>
-      <a href="{{ "pipeline/" | relURL }}">Pipeline</a>
-      <a href="{{ "activity/" | relURL }}"{{ if eq .RelPermalink ("activity/" | relURL) }} aria-current="page"{{ end }}>Activity</a>
-      <a href="{{ "test-flights/" | relURL }}"{{ if eq .RelPermalink ("test-flights/" | relURL) }} aria-current="page"{{ end }}>Test flights</a>
-      <a href="{{ "aircraft/" | relURL }}"{{ if eq .RelPermalink ("aircraft/" | relURL) }} aria-current="page"{{ end }}>Aircraft</a>
-      <a href="{{ "beluga/" | relURL }}"{{ if eq .RelPermalink ("beluga/" | relURL) }} aria-current="page"{{ end }}>Beluga</a>
-      <a href="{{ "map/" | relURL }}"{{ if eq .RelPermalink ("map/" | relURL) }} aria-current="page"{{ end }}>Map</a>
-      <a href="{{ "analysis/" | relURL }}"{{ if eq .RelPermalink ("analysis/" | relURL) }} aria-current="page"{{ end }}>Analysis</a>
-      <a href="{{ "reference/" | relURL }}"{{ if eq .RelPermalink ("reference/" | relURL) }} aria-current="page"{{ end }}>Reference</a>
-      <a href="{{ "methodology/" | relURL }}"{{ if eq .RelPermalink ("methodology/" | relURL) }} aria-current="page"{{ end }}>Methodology</a>
-      <a href="{{ "data/" | relURL }}"{{ if eq .RelPermalink ("data/" | relURL) }} aria-current="page"{{ end }}>Data</a>
+      {{ range slice "activity" "aircraft" "map" "analysis" }}
+      <a href="{{ printf "%s/" . | relURL }}"{{ if eq $.RelPermalink (printf "%s/" . | relURL) }} aria-current="page"{{ end }}>{{ title . }}</a>
+      {{ end }}
+      <details class="nav-more"><summary>Explore</summary>
+        <div>
+        <a href="{{ "test-flights/" | relURL }}">Test flights</a>
+        <a href="{{ "beluga/" | relURL }}">Beluga logistics</a>
+        <a href="{{ "pipeline/" | relURL }}">Industrial pipeline</a>
+        <a href="{{ "reference/" | relURL }}">Published figures</a>
+        <a href="{{ "methodology/" | relURL }}">Methodology</a>
+        </div>
+      </details>
+      <a class="nav-data" href="{{ "data/" | relURL }}">Data ↓</a>
     </nav>
   </div>
 </header>

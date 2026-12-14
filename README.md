@@ -151,3 +151,28 @@ requires of you, are in [`LICENSE-DATA.md`](LICENSE-DATA.md).
 
 This is an independent research project, not affiliated with or endorsed by
 Airbus or Toulouse-Blagnac Airport.
+
+## GitHub Pages
+
+[The project site](https://alx.github.io/toulouse-airbus-tracker/) deploys from
+`.github/workflows/pages.yml` on pushes to main, daily at 05:37 UTC, and on
+manual dispatch. Keep the Pages source set to **GitHub Actions**.
+
+The workflow builds Hugo from this repository. It uses the rolling
+`toulouse-build` release in `alx/girard-davila.net` for generated datasets,
+including the aircraft registry and event history. Only data files are
+imported. The build regenerates aircraft pages, canonical URLs and sitemaps
+for the project address. It leaves the original publisher in place.
+A deploy refreshes the UI immediately. New observations depend on the upstream
+ingest and release job. The pipeline view needs a release containing
+`data/industrial.json`.
+
+Reproduce the Pages build with Python 3.12 and Hugo 0.172.1 on PATH.
+
+```sh
+gh release download toulouse-build --repo alx/girard-davila.net --pattern toulouse-airbus-monitoring.tar.gz
+python scripts/build_pages.py toulouse-airbus-monitoring.tar.gz
+```
+
+The generated site is in `dist/pages/`. Check that directory under the
+`/toulouse-airbus-tracker/` prefix when previewing locally.

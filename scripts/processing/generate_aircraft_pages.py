@@ -48,8 +48,8 @@ SHELL = """<!doctype html>
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="__OGIMAGE__">
 <meta name="robots" content="index,follow">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#0b1220">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b1220'/%3E%3Cpath d='M5 21 L16 7 L27 21 L16 16.5 Z' fill='%234da3ff'/%3E%3Ccircle cx='16' cy='24' r='2' fill='%23f0b429'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../../css/detail.css">
 <!-- Google tag (gtag.js) — same property as girard-davila.net -->

@@ -1,3 +1,4 @@
+{{ if fileExists "static/data/industrial.json" }}
 <link rel="stylesheet" href="{{ "css/pipeline.css" | relURL }}">
 <section class="wrap pipeline" id="pipeline" data-feed="{{ "data/industrial.json" | relURL }}" data-home="{{ "" | relURL }}" data-compact="{{ .IsHome }}">
 <div class="pipe-heading"><h2>{{ if .IsHome }}Industrial pipeline{{ else }}Observed inventory{{ end }}</h2>
@@ -15,3 +16,10 @@
 {{ end }}
 </section>
 <script defer src="{{ "js/pipeline.js" | relURL }}"></script>
+{{ else if not .IsHome }}
+<section class="wrap section">
+<h2 class="section-h">Awaiting flight records</h2>
+<p>This release contains daily summaries. Inventory and ageing estimates will appear once the data publisher exports reconstructed flight legs.</p>
+<a href="{{ "test-flights/" | relURL }}">Browse candidate test flights →</a>
+</section>
+{{ end }}

@@ -44,9 +44,9 @@
       ...rows.flatMap((r) => [r.active, r.entrants, r.exits]),
     );
     for (const [k, label, color] of [
-      ["active", "Open", "#4da3ff"],
-      ["entrants", "Entries", "#34d399"],
-      ["exits", "Outbound", "#f0b429"],
+      ["active", "Open", "#2049ac"],
+      ["entrants", "Entries", "#087263"],
+      ["exits", "Outbound", "#ac5010"],
     ]) {
       add(box, "span", "● " + label).style.color = color;
       const path = document.createElementNS(ns, "path");

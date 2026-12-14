@@ -9,10 +9,10 @@
   "use strict";
 
   // Subpath-aware data root: SITE_BASE is injected by head.html from the
-  // Hugo baseURL path ("/" in dev, "/toulouse-airbus-monitoring/" in prod).
+  // Hugo baseURL path ("/" in dev, "/toulouse-airbus-tracker/" in prod).
   var DATA = (window.SITE_BASE || "/") + "data/";
   // Subpath-aware in-site URL resolver. SITE_BASE is "/" in dev and
-  // "/toulouse-airbus-monitoring/" in prod; strip any leading slash on the
+  // "/toulouse-airbus-tracker/" in prod; strip any leading slash on the
   // input so both "/aircraft/" and "aircraft/" resolve under BASE.
   var BASE = window.SITE_BASE || "/";
   function siteUrl(path) {
@@ -89,6 +89,10 @@
   }
 
   // ---------- homepage: hero meta ----------
+  function displayDate(iso) {
+    return new Date(iso + "T00:00:00Z").toLocaleDateString("en-GB", {day:"numeric", month:"short", year:"numeric", timeZone:"UTC"});
+  }
+
   function renderHeroMeta(indicators) {
     var period = document.getElementById("meta-period");
     var fresh = document.getElementById("meta-fresh");
@@ -96,9 +100,9 @@
     if (!period) return;
     var rp = (indicators && indicators.reporting_period) || {};
     period.textContent = rp.first_date && rp.last_date
-      ? rp.first_date + " → " + rp.last_date
+      ? displayDate(rp.first_date) + " – " + displayDate(rp.last_date)
       : "—";
-    fresh.textContent = rp.last_date || "—";
+    fresh.textContent = rp.last_date ? displayDate(rp.last_date) : "—";
     if (cov) {
       var d = (indicators && indicators.detail) || {};
       var pct = rp.coverage_pct !== undefined ? rp.coverage_pct : d.coverage_pct;
@@ -134,10 +138,12 @@
       grid.appendChild(el("p", { class: "loading" }, ["No indicator data yet."]));
       return;
     }
+    var labels = { unique_aircraft:"All aircraft", airbus_candidates:"Industrial aircraft",
+      new_aircraft:"New sightings", test_movements:"Test aircraft-days", beluga_movements:"Beluga aircraft-days" };
     cards.forEach(function (c) {
       var href = siteUrl(CARD_LINKS[c.key] || "/");
-      var card = el("a", { class: "card", href: href, role: "listitem" }, [
-        el("span", { class: "card-label" }, [c.label]),
+      var card = el("a", { class: "card", title: c.note || "", href: href, role: "listitem" }, [
+        el("span", { class: "card-label" }, [labels[c.key] || c.label]),
         el("span", { class: "card-value" }, [fmt(c.value)]),
         el("span", { class: "card-note" }, [c.note || ""])
       ]);
@@ -152,10 +158,10 @@
 
   function seriesLabel(key) {
     return {
-      airbus_candidates: "Airbus candidates",
+      airbus_candidates: "Industrial aircraft",
       test_flight_candidates: "Test-flight candidates",
-      beluga_movements: "Beluga movements",
-      new_aircraft: "First observed"
+      beluga_movements: "Beluga aircraft",
+      new_aircraft: "New sightings"
     }[key] || key;
   }
 
@@ -177,8 +183,8 @@
         datasets: [{
           label: seriesLabel(series) + " (monthly)",
           data: monthly.months.map(function (m) { return m[series] || 0; }),
-          borderColor: "#4da3ff",
-          backgroundColor: "rgba(77,163,255,0.55)",
+          borderColor: "#2957bb",
+          backgroundColor: "#5482d3",
           borderWidth: 1
         }]
       };
@@ -199,8 +205,8 @@
         datasets: [{
           label: seriesLabel(series) + " (weekly)",
           data: worder.map(function (w) { return wagg[w].n > 0 ? wagg[w].sum : null; }),
-          borderColor: "#4da3ff",
-          backgroundColor: "rgba(77,163,255,0.55)",
+          borderColor: "#2957bb",
+          backgroundColor: "#5482d3",
           borderWidth: 1
         }]
       };
@@ -211,18 +217,19 @@
     var datasets = [{
       label: seriesLabel(series),
       data: values,
-      borderColor: "#4da3ff",
-      backgroundColor: "rgba(77,163,255,0.12)",
+      borderColor: "#6893d3",
+      backgroundColor: "rgba(85,139,220,0.07)",
+      borderWidth: 1.15,
       fill: true,
       tension: 0.3,
-      pointRadius: 2
+      pointRadius: 0
     }];
     if (rolling.length) {
       datasets.push({
-        label: "7-day mean",
+        label: "7-day average",
         data: rolling,
-        borderColor: "#f0b429",
-        borderDash: [5, 4],
+        borderColor: "#163c8e",
+        borderWidth: 2.6,
         fill: false,
         tension: 0.3,
         pointRadius: 0
@@ -235,6 +242,16 @@
     var canvas = document.getElementById("activity-chart");
     if (!canvas || typeof Chart === "undefined") return;
     var data = buildChartData(daily, monthly, activeSeries, granularity);
+    var units = document.getElementById("units");
+    if (units) {
+      var sighting = activeSeries === "new_aircraft";
+      units.textContent = (sighting ? "Aircraft newly seen in the past 30 days" :
+        activeSeries === "test_flight_candidates" ? "Aircraft showing signs of test activity" :
+        activeSeries === "beluga_movements" ? "Beluga freighters observed near Toulouse" :
+        "Test and logistics aircraft observed")
+        + (granularity === "daily" ? " per day, with a seven-day average." : ". " + (sighting ? "Sightings" : "Aircraft-days") + " summed by " + (granularity === "weekly" ? "week." : "month."));
+    }
+    canvas.setAttribute("aria-label", seriesLabel(activeSeries) + " · " + granularity);
     if (chartInstance) { chartInstance.destroy(); chartInstance = null; }
     // Bars for weekly/monthly, line only for daily.
     //
@@ -256,12 +273,17 @@
         maintainAspectRatio: false,
         interaction: { mode: "index", intersect: false },
         plugins: {
-          legend: { labels: { color: "#94a3b8", font: { size: 12 } } },
+          legend: { align: "start", labels: { boxWidth: 18, boxHeight: 2, color: "#465570", font: { size: 12 } } },
           tooltip: { mode: "index", intersect: false }
         },
         scales: {
-          x: { ticks: { color: "#64748b", maxRotation: 0, autoSkip: true }, grid: { color: "rgba(36,48,68,0.5)" } },
-          y: { beginAtZero: true, ticks: { color: "#64748b" }, grid: { color: "rgba(36,48,68,0.5)" } }
+          x: { ticks: { color: "#52617a", maxRotation: 0, autoSkip: true, maxTicksLimit: window.innerWidth < 620 ? 4 : 10,
+            callback: function (v) {
+              var key = this.getLabelForValue(v);
+              if (!denseDaily) return key;
+              return new Date(key + "T00:00:00Z").toLocaleDateString("en-GB", {day:"numeric", month:"short",timeZone:"UTC"});
+            } }, grid: { display: false } },
+          y: { beginAtZero: true, ticks: { color: "#64748b" }, grid: { color: "#e7ebf1" } }
         }
       }
     });
@@ -272,8 +294,8 @@
     if (!controls) return;
     controls.querySelectorAll(".chip[data-series]").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        controls.querySelectorAll(".chip[data-series]").forEach(function (b) { b.classList.remove("is-active"); });
-        btn.classList.add("is-active");
+        controls.querySelectorAll(".chip[data-series]").forEach(function (b) { b.classList.remove("is-active"); b.setAttribute("aria-pressed","false"); });
+        btn.classList.add("is-active"); btn.setAttribute("aria-pressed","true");
         activeSeries = btn.getAttribute("data-series");
         renderChart(daily, monthly);
       });
@@ -588,7 +610,7 @@
     });
   }
 
-  var MAP_COLORS = { test_candidate: "#4da3ff", beluga: "#f0b429", airbus_type: "#64748b", other: "#3b4a63" };
+  var MAP_COLORS = { test_candidate: "#2957bb", beluga: "#b45412", airbus_type: "#64748b", other: "#3b4a63" };
 
   function dashboardMap() {
     var host = document.getElementById("dashboard");
@@ -621,9 +643,9 @@
       host.appendChild(status);
       var map = L.map(mapDiv).setView([43.6291, 1.3638], 11);
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors', maxZoom: 19 }).addTo(map);
-      L.circle([43.6291, 1.3638], { radius: 5000, color: "#4da3ff", fillOpacity: 0.06, weight: 1 }).addTo(map);
-      L.circle([43.6291, 1.3638], { radius: 30000, color: "#f0b429", fillOpacity: 0.03, weight: 1, dashArray: "6 6" }).addTo(map);
-      L.circleMarker([43.6291, 1.3638], { radius: 6, color: "#4da3ff", fillColor: "#4da3ff", fillOpacity: 0.9 }).addTo(map).bindPopup("Toulouse-Blagnac (LFBO)");
+      L.circle([43.6291, 1.3638], { radius: 5000, color: "#2957bb", fillOpacity: 0.06, weight: 1 }).addTo(map);
+      L.circle([43.6291, 1.3638], { radius: 30000, color: "#b45412", fillOpacity: 0.03, weight: 1, dashArray: "6 6" }).addTo(map);
+      L.circleMarker([43.6291, 1.3638], { radius: 6, color: "#2957bb", fillColor: "#2957bb", fillOpacity: 0.9 }).addTo(map).bindPopup("Toulouse-Blagnac (LFBO)");
       var layer = L.layerGroup().addTo(map);
       function render(date) {
         layer.clearLayers();
@@ -695,8 +717,8 @@
   // Full control over the colour scale: quantile buckets so every variable
   // shows visible variation, and a continuous week grid so months join with no
   // gaps. Toggle buttons switch the plotted variable.
-  var HEATMAP_RAMP = ["#1c4d80", "#2f7cb8", "#4da3ff", "#7dbdf5", "#a6d0ff", "#d8ecff"];
-  var HEATMAP_EMPTY = "#131c2e";
+  var HEATMAP_RAMP = ["#e1edff", "#bfd7fe", "#91b6f2", "#5686d5", "#2c59b3", "#163577"];
+  var HEATMAP_EMPTY = "#e7e8eb";
   var HEATMAP_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   var HEATMAP_METRICS = [
     { key: "unique_aircraft", label: "Unique aircraft" },
@@ -826,7 +848,7 @@
         heatmapMetric = metric.key;
         var chips = host.querySelectorAll(".chip");
         for (var i = 0; i < chips.length; i++) chips[i].classList.remove("is-active");
-        btn.classList.add("is-active");
+        btn.classList.add("is-active"); btn.setAttribute("aria-pressed","true");
         renderHeatmap(daily);
       });
       host.appendChild(btn);
@@ -834,8 +856,8 @@
   }
 
   // ---------- homepage: analytics charts ----------
-  var ANALYTIC_PALETTE = ["#4da3ff", "#f0b429", "#34d399", "#a78bfa", "#f472b6", "#fb923c", "#22d3ee", "#94a3b8"];
-  var ANALYTIC_GRID = "rgba(36,48,68,0.5)";
+  var ANALYTIC_PALETTE = ["#2957bb", "#b45412", "#0e8179", "#a78bfa", "#f472b6", "#fb923c", "#22d3ee", "#465570"];
+  var ANALYTIC_GRID = "#e7ebf1";
   var ANALYTIC_TICK = "#64748b";
 
   function stdScales() {
@@ -853,14 +875,14 @@
       type: "bar",
       data: {
         labels: ac.map(function (a) { return a.registration || a.icao; }),
-        datasets: [{ label: "Active test days", data: ac.map(function (a) { return a.active_days; }), backgroundColor: "#4da3ff" }]
+        datasets: [{ label: "Active test days", data: ac.map(function (a) { return a.active_days; }), backgroundColor: "#2957bb" }]
       },
       options: {
         indexAxis: "y", responsive: true, maintainAspectRatio: false,
         plugins: { legend: { display: false } },
         scales: {
           x: { beginAtZero: true, ticks: { color: ANALYTIC_TICK }, grid: { color: ANALYTIC_GRID } },
-          y: { ticks: { color: "#94a3b8", font: { size: 11 } }, grid: { display: false } }
+          y: { ticks: { color: "#465570", font: { size: 11 } }, grid: { display: false } }
         }
       }
     });
@@ -880,7 +902,7 @@
       options: {
         responsive: true, maintainAspectRatio: false,
         interaction: { mode: "index", intersect: false },
-        plugins: { legend: { labels: { color: "#94a3b8", font: { size: 11 }, boxWidth: 12 } } },
+        plugins: { legend: { labels: { color: "#465570", font: { size: 11 }, boxWidth: 12 } } },
         scales: stdScales()
       }
     });
@@ -892,10 +914,10 @@
     var months = data.months || [];
     var surge = {};
     (data.surges || []).forEach(function (s) { surge[s.month] = true; });
-    var pointColors = months.map(function (m) { return surge[m] ? "#f0b429" : "#4da3ff"; });
+    var pointColors = months.map(function (m) { return surge[m] ? "#b45412" : "#2957bb"; });
     new Chart(canvas.getContext("2d"), {
       type: "bar",
-      data: { labels: months, datasets: [{ label: "Fleet test-activity days", data: data.fleet_monthly_active_days || [], borderColor: "#4da3ff", backgroundColor: pointColors, borderWidth: 1 }] },
+      data: { labels: months, datasets: [{ label: "Fleet test-activity days", data: data.fleet_monthly_active_days || [], borderColor: "#2957bb", backgroundColor: pointColors, borderWidth: 1 }] },
       options: {
         responsive: true, maintainAspectRatio: false,
         interaction: { mode: "index", intersect: false },
@@ -956,11 +978,11 @@
     renderMonthDictChart(
       "chart-new-airframes",
       "First appearances as % of active fleet",
-      share, "#34d399", "%");
+      share, "#0e8179", "%");
   }
 
   function renderBelugaChart(data) {
-    renderMonthDictChart("chart-beluga", "Beluga observations", data.monthly_activity, "#f0b429");
+    renderMonthDictChart("chart-beluga", "Beluga observations", data.monthly_activity, "#b45412");
   }
 
   function renderSortieChart(data) {
@@ -1029,6 +1051,13 @@
 
   // ---------- nav toggle ----------
   function wireNav() {
+    var more = document.querySelector(".nav-more");
+    if (more) {
+      document.addEventListener("click", function(e) { if (!more.contains(e.target)) more.open = false; });
+      document.addEventListener("keydown", function(e) {
+        if (e.key === "Escape" && more.open) { more.open = false; more.querySelector("summary").focus(); }
+      });
+    }
     var toggle = document.querySelector(".nav-toggle");
     var nav = document.getElementById("site-nav");
     if (toggle && nav) {

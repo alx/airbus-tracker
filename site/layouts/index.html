@@ -1,80 +1,53 @@
 {{ define "main" }}
 <section class="hero">
   <div class="wrap">
-    <p class="hero-kicker">Industrial aviation intelligence · Toulouse-Blagnac (LFBO)</p>
-    <h1>Airbus Industrial Activity — Toulouse</h1>
-    <p class="hero-sub">Observing aircraft emergence, testing, flight activity and logistics around Airbus's Toulouse ecosystem.</p>
-    <dl class="hero-meta" id="hero-meta" aria-label="Data freshness">
-      <div><dt>Reporting period</dt><dd id="meta-period">—</dd></div>
-      <div><dt>Last archive processed</dt><dd id="meta-fresh">—</dd></div>
-      <div><dt>Archive coverage</dt><dd id="meta-coverage">—</dd></div>
-    </dl>
+    <p class="hero-kicker">Toulouse–Blagnac <span>LFBO</span></p>
+    <h1>Airbus activity in Toulouse</h1>
+    <p class="hero-sub">Track flight testing, new aircraft sightings and Beluga logistics at Toulouse–Blagnac Airport.</p>
   </div>
+</section>
+<section class="wrap lead-chart" aria-labelledby="activity-h">
+  <div class="chart-heading">
+    <h2 id="activity-h">Industrial activity</h2>
+    <span>Through <time id="meta-fresh">—</time></span>
+  </div>
+  <p class="section-note" id="units">Distinct aircraft observed each day, with a seven-day average.</p>
+  <div class="chart-controls" id="chart-controls" role="group" aria-label="Chart series">
+    <button class="chip is-active" data-series="airbus_candidates" aria-pressed="true">All industrial</button>
+    <button class="chip" data-series="test_flight_candidates" aria-pressed="false">Test flights</button>
+    <button class="chip" data-series="beluga_movements" aria-pressed="false">Beluga</button>
+    <button class="chip" data-series="new_aircraft" aria-pressed="false">New sightings</button>
+    <span class="chart-gran" role="group" aria-label="Time interval">
+      <label><input type="radio" name="gran" value="daily" checked>Daily</label>
+      <label><input type="radio" name="gran" value="weekly">Weekly</label>
+      <label><input type="radio" name="gran" value="monthly">Monthly</label>
+    </span>
+  </div>
+  <div class="chart-box"><canvas id="activity-chart" role="img" aria-label="Observed activity by day"></canvas></div>
+  <div class="chart-source"><span>Source: adsb.lol · <span id="meta-coverage">—</span></span>
+    <a href="{{ "methodology/" | relURL }}">How we count aircraft →</a>
+  </div>
+</section>
+<section class="wrap totals" aria-labelledby="indicators-h">
+  <div class="chart-heading"><h2 id="indicators-h">Archive totals</h2><span id="meta-period">—</span></div>
+  <div class="card-grid" id="indicator-cards" role="list"><p class="loading">Loading indicators…</p></div>
+  <p class="section-note">Test flights are inferred from ADS-B observations. A first sighting does not establish a production or delivery date.</p>
+  <aside class="coverage-warning" id="coverage-warning">
+    Route reconstruction covers <strong id="cw-days">part of the archive</strong>.
+    <span id="cw-missing">Other days</span> lack route data. <a href="{{ "data/" | relURL }}">View coverage →</a>
+  </aside>
 </section>
 {{ partial "pipeline.html" . }}
-
-<section class="coverage-warning" id="coverage-warning" aria-labelledby="coverage-warning-h">
-  <div class="wrap">
-    <h2 id="coverage-warning-h">Partial data: origin/destination analysis is incomplete</h2>
-    <p>
-      Departure and arrival evidence varies by archive day. On the
-      <strong id="cw-days">a subset</strong> of days processed so far, this site
-      can show where each aircraft came from and went to. On the other
-      <strong id="cw-missing">remaining</strong> days it cannot yet.
-    </p>
-    <p>
-      This affects the <a href="{{ "analysis/" | relURL }}">analysis</a>, <a href="{{ "map/" | relURL }}">map</a>,
-      and <a href="{{ "aircraft/" | relURL }}">aircraft</a> pages. Daily aircraft counts use separate evidence and can remain available when routes are missing.
-    </p>
-    <p class="coverage-warning-note">
-      A missing route can reflect incomplete observations. The <a href="{{ "pipeline/" | relURL }}">pipeline</a> distinguishes summary days from days with individual flight records.
-    </p>
-  </div>
-</section>
-  <div class="wrap">
-    <h2 id="indicators-h" class="section-h">Key indicators</h2>
-    <p class="section-note">Cumulative figures across the processed 2026 archive. Each card links to its analysis.</p>
-    <div class="card-grid" id="indicator-cards" role="list">
-      <p class="loading">Loading indicators…</p>
-    </div>
-  </div>
-</section>
-
-<section class="section section-alt" aria-labelledby="activity-h">
-  <div class="wrap">
-    <h2 id="activity-h" class="section-h">Daily observed Airbus-related activity</h2>
-    <p class="section-note">
-      Daily counts with a 7-day rolling mean. Candidate test flights are ADS-B-derived
-      candidates, not official Airbus flight-test statistics.
-    </p>
-    <div class="chart-controls" id="chart-controls" role="group" aria-label="Chart series">
-      <button class="chip is-active" data-series="airbus_candidates">Airbus candidates</button>
-      <button class="chip" data-series="test_flight_candidates">Test flights</button>
-      <button class="chip" data-series="beluga_movements">Beluga</button>
-      <button class="chip" data-series="new_aircraft">First observed</button>
-      <span class="chart-gran">
-        <label><input type="radio" name="gran" value="daily" checked> Daily</label>
-        <label><input type="radio" name="gran" value="weekly"> Weekly</label>
-        <label><input type="radio" name="gran" value="monthly"> Monthly</label>
-      </span>
-    </div>
-    <div class="chart-box">
-      <canvas id="activity-chart" role="img" aria-label="Daily Airbus-related activity chart"></canvas>
-    </div>
-  </div>
-</section>
-
 <section class="section" aria-labelledby="heatmap-h">
   <div class="wrap">
-    <h2 id="heatmap-h" class="section-h">Industrial activity across 2026</h2>
+    <h2 id="heatmap-h" class="section-h">Activity calendar</h2>
     <p class="section-note">
-      Daily unique aircraft observed in the LFBO area — one cell per day, brighter means busier.
-      The year fills in as the archive backfill progresses; dark cells are days not yet processed.
+      Each square represents one day. Darker blue means more activity. Grey indicates missing data.
     </p>
     <div class="heatmap-panel">
       <div class="heatmap-controls" id="heatmap-controls" role="group" aria-label="Heatmap variable"></div>
       <div id="activity-heatmap" class="heatmap-scroll" role="img"
-        aria-label="Daily activity heatmap for 2026"></div>
+        aria-label="Daily activity heatmap"></div>
       <div class="heatmap-legend" id="heatmap-legend"></div>
     </div>
   </div>
@@ -84,10 +57,7 @@
   <div class="wrap">
     <h2 id="analytics-h" class="section-h">Test &amp; fleet analytics</h2>
     <p class="section-note">
-      Derived from the processed 2026 archive: test-campaign durations, fleet type mix,
-      test-flight cadence, aircraft first observed in Toulouse, Beluga logistics and
-      point-level test-sortie durations. ADS-B-derived candidates, not official Airbus
-      flight-test statistics.
+      Compare test campaigns, aircraft types and logistics across the archive.
     </p>
     <div class="analytics-grid">
       <div class="analytics-card">
@@ -138,12 +108,7 @@
   <div class="wrap">
     <h2 id="reference-h" class="section-h">Published figures</h2>
     <p class="section-note">
-      Airbus publishes its own production targets, delivery counts and backlog.
-      Those figures are kept on a separate
-      <a href="{{ "reference/" | relURL }}">reference page</a> and are not mixed
-      with anything measured here. This site observes aircraft; it does not know
-      how many aircraft Airbus built, so no observed figure on this site confirms,
-      contradicts, or implies a production rate.
+      Compare the observed activity with <a href="{{ "reference/" | relURL }}">published Airbus figures</a>. Flight activity alone cannot establish production volume.
     </p>
   </div>
 </section>
