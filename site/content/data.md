@@ -7,6 +7,28 @@ description: "Downloadable datasets: daily and monthly aggregates, aircraft regi
 All figures on this site are generated from the files below. They are the same
 static files the charts read; no runtime backend is involved.
 
+## Industrial briefing
+
+The GitHub Pages build publishes two files derived from the adsb.lol summaries.
+
+- [Rolling history (CSV)]({{< relurl "data/economic-history.csv" >}}) gives the latest and previous totals and their difference for each UTC cutoff, measure and 7-, 28- or 91-day window. Blank values indicate incomplete periods.
+- [Current briefing (JSON)]({{< relurl "data/economic-brief.json" >}}) includes the weekly series, comparison periods, aircraft types and changing ICAO addresses. The latest week is compared with the median of the previous 12 weeks when at least eight are complete.
+
+An aircraft-day is one address observed on one UTC date for a given measure.
+The area count includes aircraft on the ground. A percentage change uses the
+earlier total as its denominator and is withheld when that total is zero.
+The default comparison is 28 days when possible, otherwise seven.
+
+For each date, the number of distinct test addresses in the event file must
+match the daily candidate count before the site shows contributors. We split
+the change into days contributed by addresses seen only in the later period,
+days lost from earlier-only addresses, and the change for addresses observed
+in both. We also remove the largest contributor in the direction of the
+change from both periods and recalculate the difference. This checks how
+dependent the headline is on one address. It cannot resolve reused addresses
+or establish production rates. Historical values reflect the latest archive
+revision, including backfills.
+
 ## Datasets
 
 | File | Contents |
