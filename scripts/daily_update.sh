@@ -152,7 +152,7 @@ if [[ "${PUBLISH_RELEASE:-1}" == "1" ]]; then
         log "publish release FAILED"
         exit 1
     fi
-    log "published FULL-data release asset (deploy.yml deploys it at next run / 05:30 UTC schedule)"
+    log "published FULL-data release asset AND dispatched the Pages deploy"
 else
     log "PUBLISH_RELEASE=0; builds remain in dist/"
 fi

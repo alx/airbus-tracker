@@ -100,7 +100,12 @@ def build_day(path: Path, names: dict[str, str]) -> dict:
     df = df.select(cols)
     legs = df.filter(
         pl.col("dep_airport").is_not_null()
-        & pl.col("arr_airport").is_not_null())
+        & pl.col("arr_airport").is_not_null()
+        # dep == arr is NOT a flight: the airframe stayed put at one airport and
+        # this row is a position observation. Counting those as legs inflates the
+        # replay with self-loops (86% of one sample day) and makes every flow
+        # pair meaningless.
+        & (pl.col("dep_airport") != pl.col("arr_airport")))
 
     rows = []
     for r in legs.iter_rows(named=True):
