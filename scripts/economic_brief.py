@@ -1,9 +1,11 @@
 """Reproducible LFBO activity comparisons using only published daily summaries."""
+import argparse
 import csv
 import json
 import re
 from collections import Counter, defaultdict
 from datetime import date, timedelta
+from pathlib import Path
 from statistics import median
 
 if __package__:
@@ -178,3 +180,9 @@ def publish(site):
                     b = counts(rows, dates(end-DAY*n, n), key)
                     writer.writerow([end, n, key, sum(a) if a else None, sum(b) if b else None,
                                      sum(a)-sum(b) if a and b else None])
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("site", type=Path, help="Hugo site directory after data export")
+    publish(parser.parse_args().site)
