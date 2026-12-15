@@ -12,7 +12,7 @@ HUGO    := hugo
 SITE    := site
 DATA    := data
 
-.PHONY: help venv all discover download ingest backfill aggregate export trajectories aircraft-pages site serve validate test clean tier-public tier-subscriber tiers daily-update daily-update-dry
+.PHONY: help venv all discover download ingest backfill aggregate export economic-brief trajectories aircraft-pages site serve validate test clean tier-public tier-subscriber tiers daily-update daily-update-dry
 
 help:
 	@echo "Toulouse Airbus Industrial Flow Tracker"
@@ -100,8 +100,13 @@ export: venv trajectories
 	-cp -f data/reference/airbus/deliveries-annual.json site/static/data/reference/
 	-cp -f data/reference/claims.yaml site/static/data/reference/
 	$(PY) scripts/processing/generate_aircraft_pages.py
-
+	$(MAKE) economic-brief
 	$(PY) scripts/processing/build_release_manifest.py --tier $(TIER)
+
+# The hosted Pages builder calls the same generator on its imported snapshot.
+# Each tier must run it after its own export so the public build stays lagged.
+economic-brief:
+	$(PY) scripts/economic_brief.py "$(SITE)"
 
 trajectories: venv
 	$(PY) scripts/processing/export_trajectories.py --tier $(TIER)
