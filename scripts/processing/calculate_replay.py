@@ -80,7 +80,8 @@ def replayable_days(
             ready.append(DAILY.parent / "legs" / path.name)
         else:
             blocked.append({"date": day,
-                            "reason": "no reconstructed O/D yet (reparse pending)"})
+                            "reason": "no usable origin/destination evidence for "
+                                      "this day (upstream release incomplete)"})
     return ready, blocked, withheld_count
 
 
