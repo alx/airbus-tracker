@@ -30,7 +30,7 @@ enableGitInfo = false
   # `hugo` build (dev, tests) still renders: the `param` shortcode errors on a
   # missing key, so the keys must always be present.
   siteId = "toulouse"
-  portalPath = "/airbus-monitoring/"
+  portalPath = "/airbus-tracker/"
   siteName = "Toulouse"
   airportName = "Toulouse-Blagnac"
   icao = "LFBO"

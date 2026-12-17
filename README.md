@@ -173,21 +173,22 @@ Pages deploy by itself does not prove that new data arrived.
 `.github/workflows/pages.yml` on pushes to main, daily at 05:37 UTC, and on
 manual dispatch. Keep the Pages source set to **GitHub Actions**.
 
-The workflow builds Hugo from this repository. It uses the rolling
-`toulouse-build` release in `alx/girard-davila.net` for generated datasets,
-including the aircraft registry and event history. Only data files are
-imported. The build regenerates aircraft pages, canonical URLs and sitemaps
-for the project address. It leaves the original publisher in place.
+The workflow publishes the rolling multi-site bundle — the portal at the root
+plus one subfolder per site (toulouse/, mirabel/, mobile/) — from the
+`toulouse-build` release in `alx/girard-davila.net`. The bundle is pre-built by
+the pipeline (`make tier-public`); the Pages build only unpacks it, so its
+root-relative `/airbus-tracker/...` links resolve under the project path.
 A deploy refreshes the UI immediately. New observations depend on the upstream
 ingest and release job. The pipeline view needs a release containing
 `data/industrial.json`.
 
-Reproduce the Pages build with Python 3.12 and Hugo 0.172.1 on PATH.
+Reproduce the Pages build with Python 3.12 on PATH (the builder is stdlib-only;
+Hugo is not needed).
 
 ```sh
 gh release download toulouse-build --repo alx/girard-davila.net --pattern toulouse-airbus-monitoring.tar.gz
 python scripts/build_pages.py toulouse-airbus-monitoring.tar.gz
 ```
 
-The generated site is in `dist/pages/`. Check that directory under the
+The published site is in `dist/pages/`. Check that directory under the
 `/airbus-tracker/` prefix when previewing locally.

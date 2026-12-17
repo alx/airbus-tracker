@@ -28,7 +28,7 @@ _SITE = active_site()
 # correct absolute canonical even in a plain local build.
 SITE_URL = os.environ.get(
     "TOULOUSE_SITE_URL",
-    "https://girard-davila.net/toulouse-airbus-monitoring",
+    "https://girard-davila.net" + _SITE.base_path.rstrip("/"),
 ).rstrip("/")
 
 SHELL = """<!doctype html>

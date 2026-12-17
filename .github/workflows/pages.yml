@@ -24,15 +24,13 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - name: Install Hugo and build dependencies
-        run: python -m pip install hugo==0.172.1 pyyaml==6.0.3
       - name: Fetch the rolling data release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release download toulouse-build --repo alx/girard-davila.net \
             --pattern toulouse-airbus-monitoring.tar.gz --output "$RUNNER_TEMP/tracker.tar.gz"
-      - name: Generate the project site
+      - name: Publish the multi-site bundle
         run: python scripts/build_pages.py "$RUNNER_TEMP/tracker.tar.gz"
       - uses: actions/upload-pages-artifact@v4
         with:
