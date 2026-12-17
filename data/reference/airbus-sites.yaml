@@ -233,13 +233,17 @@ sites:
 
   - id: mobile
     name: "Mobile, Alabama"
-    icao: KMOB
+    # Brookley Aeroplex = Mobile Downtown (KBFM), NOT Mobile Regional (KMOB).
+    # The two are ~20 km apart; the wrong code would silently attribute traffic
+    # to a regional airport while the FAL itself showed nothing.
+    icao: KBFM
     country: US
     programmes: [A220, A320]
     role: final_assembly
     observable: false
     note: >
-      A220 final assembly (FAL USA) and formerly A320 family. Outside coverage.
+      A220 final assembly (FAL USA) and formerly A320 family, at Brookley
+      Aeroplex (Mobile Downtown, KBFM). Outside coverage.
 
   - id: mirabel
     name: "Mirabel, Quebec"

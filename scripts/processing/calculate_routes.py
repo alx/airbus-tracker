@@ -44,7 +44,7 @@ AIRBUS_SITES = {
     "LEGT": ("Getafe", "ES", "Final assembly (A400M) / Airbus DS"),
     "EDDW": ("Bremen", "DE", "Wing assembly"),
     "LEZL": ("Seville", "ES", "Final assembly (A400M) / DS"),
-    "KMOB": ("Mobile", "US", "Final assembly (A220/A320)"),
+    "KBFM": ("Mobile", "US", "Final assembly (A220/A320)"),
     "ZBTJ": ("Tianjin", "CN", "Final assembly (A320 Asia)"),
     "CYMX": ("Mirabel", "CA", "A220 site"),
     "LFBF": ("Toulouse-Francazal", "FR", "Toulouse test/transport airfield"),
