@@ -37,7 +37,7 @@ sites:
     utc_offset_dst: "+02:00"
     programmes: [A320, A330, A350]
     data_dir: data
-    base_path: /toulouse-airbus-monitoring/
+    base_path: /airbus-monitoring/toulouse/
     active: true
     # The Beluga fleet is based at Toulouse; it does not serve the A220 sites.
     beluga: true
