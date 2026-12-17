@@ -1,0 +1,45 @@
+{{ define "main" }}
+{{/* The multi-site landing. Same chrome as the sites it lists (head, nav,
+     footer, site.css); each location gets its own #landing section. */}}
+<section class="hero">
+  <div class="wrap">
+    <p class="hero-kicker">Airbus industrial monitoring</p>
+    <h1>Airbus Monitoring</h1>
+    <p class="hero-sub">ADS-B derived observation of Airbus industrial activity, by
+      site. Independent research: not affiliated with, endorsed by, or operated
+      by Airbus or any airport.</p>
+  </div>
+</section>
+
+{{ range hugo.Data.portal.sites }}
+<section class="section" id="landing-{{ .id }}" aria-labelledby="h-{{ .id }}">
+  <div class="wrap">
+    <h2 id="h-{{ .id }}" class="section-h">{{ .name }} <span>{{ .icao }}</span></h2>
+    <p class="section-note">{{ delimit .programmes ", " }}</p>
+    {{ if .has_data }}
+      <div class="card-grid">
+        {{ range .stats.cards }}
+        <div class="card" role="listitem">
+          <span class="card-label">{{ .label }}</span>
+          <span class="card-value">{{ .value }}</span>
+        </div>
+        {{ end }}
+      </div>
+      <p class="section-note">
+        Observed {{ .stats.first }} – {{ .stats.last }}{{ with .stats.coverage }} · {{ . }}% coverage{{ end }}
+      </p>
+    {{ else }}
+      <p class="section-note">No data ingested yet.</p>
+    {{ end }}
+    <nav aria-label="Explore {{ .name }}" class="paths">
+      <a href="{{ .base_path }}">Open the {{ .short_name }} tracker →</a>
+      <a href="{{ .base_path }}briefing/">Full briefing</a>
+      <a href="{{ .base_path }}data/">Data</a>
+      <a href="{{ .base_path }}methodology/">Methodology</a>
+    </nav>
+  </div>
+</section>
+{{ end }}
+
+{{ partial "cta-newsletter.html" . }}
+{{ end }}

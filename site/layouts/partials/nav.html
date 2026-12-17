@@ -8,6 +8,15 @@
       <strong>{{ .Site.Params.siteName }} <span>Airbus Tracker</span></strong>
     </a>
     <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    {{ if .Site.Params.portal }}
+    {{/* The portal lists sites; the site-only links (activity, aircraft, map...)
+         do not exist at this level. */}}
+    <nav class="site-nav" id="site-nav" aria-label="Primary">
+      {{ range hugo.Data.portal.sites }}
+      <a href="{{ .base_path }}">{{ .short_name }}</a>
+      {{ end }}
+    </nav>
+    {{ else }}
     <nav class="site-nav" id="site-nav" aria-label="Primary">
       <a href="{{ "" | relURL }}"{{ if .IsHome }} aria-current="page"{{ end }}>Overview</a>
       {{ range slice "activity" "aircraft" "map" "analysis" }}
@@ -28,5 +37,6 @@
       </details>
       <a class="nav-data" href="{{ "data/" | relURL }}">Data ↓</a>
     </nav>
+    {{ end }}
   </div>
 </header>

@@ -68,6 +68,7 @@ SITE_BASE_PATH := $(shell $(PY) -c "import sys; sys.path.insert(0, 'scripts/proc
 SITE_ID := $(shell $(PY) -c "import sys; sys.path.insert(0, 'scripts/processing'); from siteconfig import active_site; print(active_site().id)")
 SITE_STATIC_DATA := $(shell $(PY) -c "import sys; sys.path.insert(0, 'scripts/processing'); from siteconfig import active_site; print(active_site().static_data)")
 PROD_BASE_URL ?= https://girard-davila.net$(SITE_BASE_PATH)
+PORTAL_BASE_URL ?= https://girard-davila.net/airbus-monitoring/
 
 aggregate: venv
 	$(PY) scripts/processing/classify_aircraft.py --tier $(TIER)
@@ -138,14 +139,16 @@ tier-public: site-params
 	$(MAKE) export TIER=public
 	@rm -rf dist/public
 	@cd $(SITE_DIR) && $(HUGO) --gc --minify --config hugo.toml,site-params.toml --baseURL "$(PROD_BASE_URL)" --destination ../dist/public/$(SITE_ID)
-	@$(PY) scripts/processing/build_portal.py --out dist/public
+	@$(PY) scripts/processing/build_portal.py
+	@cd $(SITE_DIR) && $(HUGO) --gc --minify --config hugo.toml,portal-params.toml --contentDir portal-content --baseURL "$(PORTAL_BASE_URL)" --destination ../dist/public
 
 tier-subscriber: site-params
 	$(MAKE) aggregate TIER=subscriber
 	$(MAKE) export TIER=subscriber
 	@rm -rf dist/subscriber
 	@cd $(SITE_DIR) && $(HUGO) --gc --minify --config hugo.toml,site-params.toml --baseURL "$(PROD_BASE_URL)" --destination ../dist/subscriber/$(SITE_ID)
-	@$(PY) scripts/processing/build_portal.py --out dist/subscriber
+	@$(PY) scripts/processing/build_portal.py
+	@cd $(SITE_DIR) && $(HUGO) --gc --minify --config hugo.toml,portal-params.toml --contentDir portal-content --baseURL "$(PORTAL_BASE_URL)" --destination ../dist/subscriber
 
 tiers: tier-public tier-subscriber
 

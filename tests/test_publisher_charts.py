@@ -20,15 +20,23 @@ def run(*args, cwd=ROOT):
 @unittest.skipUnless(shutil.which("make"), "make required")
 class PublisherChartTests(unittest.TestCase):
     def test_tier_exports_generate_brief_before_hugo(self):
+        """Per tier: export, then the brief, then the site build, then the portal.
+
+        The plan now has TWO hugo builds per tier (the site, then the portal),
+        so split by tier rather than by --destination.
+        """
         plan = run("make", "-n", "tiers", f"PY={sys.executable}")
-        chunks = plan.split("--destination ../dist/")
-        self.assertEqual(len(chunks), 3)
-        for tier, chunk in zip(("public", "subscriber"), chunks):
-            export = chunk.index(f"scripts/processing/export_site_data.py --tier {tier}")
+        for tier in ("public", "subscriber"):
+            start = plan.index(f"scripts/processing/export_site_data.py --tier {tier}")
+            nxt = plan.find("scripts/processing/export_site_data.py --tier", start + 1)
+            chunk = plan[start:nxt if nxt > 0 else len(plan)]
+            export = chunk.index(f"export_site_data.py --tier {tier}")
             brief = chunk.index('scripts/economic_brief.py "site"')
-            hugo = chunk.index("hugo --gc --minify")
+            site_hugo = chunk.index("--destination ../dist/%s/" % tier)
+            portal_hugo = chunk.index("--destination ../dist/%s\n" % tier)
             self.assertLess(export, brief)
-            self.assertLess(brief, hugo)
+            self.assertLess(brief, site_hugo)
+            self.assertLess(site_hugo, portal_hugo)
 
     @unittest.skipUnless(shutil.which("hugo"), "Hugo required")
     def test_custom_domain_homepage_and_reports_from_each_tiers_snapshot(self):
