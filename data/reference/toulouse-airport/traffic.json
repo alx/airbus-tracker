@@ -1,6 +1,6 @@
 {
   "description": "Toulouse-Blagnac airport traffic as published by the airport. Reference context only - NOT a measurement by this project.",
-  "generated_at": "2026-12-17T12:23:40Z",
+  "generated_at": "2026-12-17T12:28:09Z",
   "airport": {
     "icao": "LFBO",
     "iata": "TLS",
@@ -9,7 +9,7 @@
   "source": {
     "publisher": "Aeroport Toulouse-Blagnac (press releases)",
     "language": "fr",
-    "retrieved": "2026-12-17T12:23:40Z"
+    "retrieved": "2026-12-17T12:28:09Z"
   },
   "periods": [
     {
