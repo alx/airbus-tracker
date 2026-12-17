@@ -24,22 +24,41 @@ if [[ -z "$FROM" || -z "$TO" ]]; then
     exit 2
 fi
 
+PY="${PYTHON:-python3}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(dirname "$HERE")"
 cd "$ROOT" || exit 2
 
-LOG="${BACKFILL_LOG:-$ROOT/data/manifests/backfill.log}"
-mkdir -p "$ROOT/data/manifests" "$ROOT/data/derived/daily"
+# Site scope: SITE env var, else config/sites.yaml's default. The site's
+# data_dir holds its manifests and derived data, and its lat/lon/radius are the
+# observation circle ingest_day.py reads, so a second airport is configuration.
+_site="$("$PY" - <<'PYEOF'
+import sys
+sys.path.insert(0, "scripts/processing")
+from siteconfig import active_site
+s = active_site()
+print(s.data_dir)
+print(s.icao)
+PYEOF
+)"
+SITE_DATA_DIR="$(printf '%s\n' "$_site" | sed -n 1p)"
+SITE_ICAO="$(printf '%s\n' "$_site" | sed -n 2p)"
+if [[ -z "$SITE_DATA_DIR" ]]; then
+    echo "backfill: could not resolve the active site from config/sites.yaml" >&2
+    exit 2
+fi
+
+LOG="${BACKFILL_LOG:-$SITE_DATA_DIR/manifests/backfill.log}"
+mkdir -p "$SITE_DATA_DIR/manifests" "$SITE_DATA_DIR/derived/daily"
 
 # Minimum free space before attempting a day. A day peaks near 6 GB.
 MIN_FREE_GB="${MIN_FREE_GB:-10}"
 
-PY="${PYTHON:-python3}"
 log() { printf '%s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$*" | tee -a "$LOG"; }
 
 free_gb() { df -BG --output=avail "$ROOT" | tail -1 | tr -dc '0-9'; }
 
-log "backfill start: $FROM -> $TO (min free ${MIN_FREE_GB}G, log $LOG)"
+log "backfill start: site $SITE_ICAO $FROM -> $TO (min free ${MIN_FREE_GB}G, log $LOG)"
 
 # Build the date list without depending on GNU date arithmetic alone.
 DATES=$("$PY" - "$FROM" "$TO" <<'PYEOF'
@@ -61,7 +80,7 @@ ok=0; skipped=0; failed=0
 
 for ds in $DATES; do
     i=$((i + 1))
-    daily="$ROOT/data/derived/daily/$ds.parquet"
+    daily="$SITE_DATA_DIR/derived/daily/$ds.parquet"
 
     if [[ -f "$daily" ]]; then
         skipped=$((skipped + 1))

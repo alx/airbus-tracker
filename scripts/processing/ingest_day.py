@@ -101,7 +101,9 @@ def ingest_one(ds: str, root: Path, args, log) -> dict:
         "started_at": now_iso(),
         "status": "pending",
     }
-    derived = root / "data/derived/daily" / f"{ds}.parquet"
+    # Site-scoped output: a second site must not overwrite Toulouse's daily
+    # parquet. Raw stays global - the adsb.lol release is the same archive.
+    derived = _siteconfig.active_site().derived / "daily" / f"{ds}.parquet"
     if derived.exists() and not args.force:
         record["status"] = "skipped"
         record["reason"] = "daily parquet already present"

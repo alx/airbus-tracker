@@ -42,10 +42,46 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(dirname "$HERE")"
 cd "$ROOT" || exit 2
 
-LOG="${REPARSE_LOG:-$ROOT/data/manifests/reparse.log}"
-DONE="${REPARSE_DONE:-$ROOT/data/manifests/reparse.done}"
-FAILED="${REPARSE_FAILED:-$ROOT/data/manifests/reparse.failed}"
-mkdir -p "$ROOT/data/manifests" "$ROOT/data/derived/daily"
+# Use the project venv: the validation step needs duckdb, which the system
+# python3 does not have. `backfill.sh` never imports duckdb, which is why it can
+# get away with plain python3; this script must not.
+if [[ -z "${PYTHON:-}" && -x "$ROOT/.venv/bin/python3" ]]; then
+    PY="$ROOT/.venv/bin/python3"
+else
+    PY="${PYTHON:-python3}"
+fi
+
+# --- site scope --------------------------------------------------------------
+# The site is the SITE env var, else config/sites.yaml's default. Its data_dir
+# holds this site's manifests and derived data, and its lat/lon/radius are the
+# observation circle handed to the parser - so a second airport is configuration
+# rather than a fork of this script.
+_site="$("$PY" - <<'PYEOF'
+import sys
+sys.path.insert(0, "scripts/processing")
+from siteconfig import active_site
+s = active_site()
+print(s.data_dir)
+print(s.lat)
+print(s.lon)
+print(s.radius_km)
+print(s.icao)
+PYEOF
+)"
+SITE_DATA_DIR="$(printf '%s\n' "$_site" | sed -n 1p)"
+SITE_LAT="$(printf '%s\n' "$_site" | sed -n 2p)"
+SITE_LON="$(printf '%s\n' "$_site" | sed -n 3p)"
+SITE_RADIUS_KM="$(printf '%s\n' "$_site" | sed -n 4p)"
+SITE_ICAO="$(printf '%s\n' "$_site" | sed -n 5p)"
+if [[ -z "$SITE_DATA_DIR" ]]; then
+    echo "reparse: could not resolve the active site from config/sites.yaml" >&2
+    exit 2
+fi
+
+LOG="${REPARSE_LOG:-$SITE_DATA_DIR/manifests/reparse.log}"
+DONE="${REPARSE_DONE:-$SITE_DATA_DIR/manifests/reparse.done}"
+FAILED="${REPARSE_FAILED:-$SITE_DATA_DIR/manifests/reparse.failed}"
+mkdir -p "$SITE_DATA_DIR/manifests" "$SITE_DATA_DIR/derived/daily"
 
 MIN_FREE_GB="${MIN_FREE_GB:-10}"
 
@@ -55,7 +91,7 @@ MIN_FREE_GB="${MIN_FREE_GB:-10}"
 # or left over in its own session (setsid) that systemd cannot see, so a
 # `systemctl start` would not know one was already running. An exclusive lock
 # keyed on the manifests directory makes the second instance exit cleanly.
-LOCK="$ROOT/data/manifests/reparse.lock"
+LOCK="$SITE_DATA_DIR/manifests/reparse.lock"
 exec 9>"$LOCK"
 if ! flock -n 9; then
     echo "reparse: another reparse is already running (lock $LOCK); exiting" >&2
@@ -75,14 +111,6 @@ fi
 # Anchoring the regex only moved the problem: a `bash -c` wrapper still starts
 # with an interpreter name. flock is the correct mechanism - it is held by the
 # process, not inferred from a command line - so the pgrep check is gone.
-# Use the project venv: the validation step needs duckdb, which the system
-# python3 does not have. `backfill.sh` never imports duckdb, which is why it can
-# get away with plain python3; this script must not.
-if [[ -z "${PYTHON:-}" && -x "$ROOT/.venv/bin/python3" ]]; then
-    PY="$ROOT/.venv/bin/python3"
-else
-    PY="${PYTHON:-python3}"
-fi
 
 log() { printf '%s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$*" | tee -a "$LOG"; }
 free_gb() { df -BG --output=avail "$ROOT" | tail -1 | tr -dc '0-9'; }
@@ -123,12 +151,12 @@ fi
 total=$(printf '%s\n' "$DATES" | grep -c . || true)
 i=0; ok=0; skipped=0; failed=0; missing=0
 
-log "reparse start: $FROM -> $TO ($total day(s), min free ${MIN_FREE_GB}G)"
+log "reparse start: site $SITE_ICAO ($SITE_LAT,$SITE_LON r=${SITE_RADIUS_KM}km) $FROM -> $TO ($total day(s), min free ${MIN_FREE_GB}G)"
 
 for ds in $DATES; do
     i=$((i + 1))
-    daily="$ROOT/data/derived/daily/$ds.parquet"
-    points="$ROOT/data/derived/daily/$ds.points.parquet"
+    daily="$SITE_DATA_DIR/derived/daily/$ds.parquet"
+    points="$SITE_DATA_DIR/derived/daily/$ds.points.parquet"
 
     if grep -qx "$ds" "$DONE" 2>/dev/null; then
         skipped=$((skipped + 1))
@@ -171,6 +199,7 @@ for ds in $DATES; do
             --out "$points.new" \
             --daily-out "$daily.new" \
             --date "$ds" \
+            --lat "$SITE_LAT" --lon "$SITE_LON" --radius-km "$SITE_RADIUS_KM" \
             --airports "$ROOT/data/reference/airports.json" \
             --airport-match-km 8 >>"$LOG" 2>&1; then
         failed=$((failed + 1)); echo "$ds" >> "$FAILED"
