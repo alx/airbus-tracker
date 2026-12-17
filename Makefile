@@ -66,6 +66,9 @@ TIER ?= subscriber
 # Per-site base URL, from config/sites.yaml (SITE env selects the site).
 SITE_BASE_PATH := $(shell $(PY) -c "import sys; sys.path.insert(0, 'scripts/processing'); from siteconfig import active_site; print(active_site().base_path)")
 SITE_ID := $(shell $(PY) -c "import sys; sys.path.insert(0, 'scripts/processing'); from siteconfig import active_site; print(active_site().id)")
+# Every configured site, so a tier build covers all of them and not just the
+# active one.
+SITE_IDS := $(shell $(PY) -c "import sys; sys.path.insert(0, 'scripts/processing'); from siteconfig import site_ids; print(' '.join(site_ids()))")
 SITE_STATIC_DATA := $(shell $(PY) -c "import sys; sys.path.insert(0, 'scripts/processing'); from siteconfig import active_site; print(active_site().static_data)")
 PROD_BASE_URL ?= https://girard-davila.net$(SITE_BASE_PATH)
 PORTAL_BASE_URL ?= https://girard-davila.net/airbus-monitoring/
@@ -134,19 +137,27 @@ site-params: venv
 # Gating builds (epic org-n8x6): each tier runs the full aggregate+export
 # chain with its own cutoff, then builds to dist/<tier>. Sequential only -
 # the derived dir and static tree are shared between the two passes.
-tier-public: site-params
-	$(MAKE) aggregate TIER=public
-	$(MAKE) export TIER=public
+# Build ONE site (the active SITE) into dist/<tier>/<site>/.
+build-site: site-params
+	@cd $(SITE_DIR) && $(HUGO) --gc --minify --config hugo.toml,site-params.toml --baseURL "$(PROD_BASE_URL)" --destination ../dist/$(TIER)/$(SITE_ID)
+
+tier-public:
+	@for s in $(SITE_IDS); do \
+	  $(MAKE) aggregate TIER=public SITE=$$s || exit 1; \
+	  $(MAKE) export TIER=public SITE=$$s || exit 1; \
+	done
 	@rm -rf dist/public
-	@cd $(SITE_DIR) && $(HUGO) --gc --minify --config hugo.toml,site-params.toml --baseURL "$(PROD_BASE_URL)" --destination ../dist/public/$(SITE_ID)
+	@for s in $(SITE_IDS); do $(MAKE) build-site TIER=public SITE=$$s || exit 1; done
 	@$(PY) scripts/processing/build_portal.py
 	@cd $(SITE_DIR) && $(HUGO) --gc --minify --config hugo.toml,portal-params.toml --contentDir portal-content --baseURL "$(PORTAL_BASE_URL)" --destination ../dist/public
 
-tier-subscriber: site-params
-	$(MAKE) aggregate TIER=subscriber
-	$(MAKE) export TIER=subscriber
+tier-subscriber:
+	@for s in $(SITE_IDS); do \
+	  $(MAKE) aggregate TIER=subscriber SITE=$$s || exit 1; \
+	  $(MAKE) export TIER=subscriber SITE=$$s || exit 1; \
+	done
 	@rm -rf dist/subscriber
-	@cd $(SITE_DIR) && $(HUGO) --gc --minify --config hugo.toml,site-params.toml --baseURL "$(PROD_BASE_URL)" --destination ../dist/subscriber/$(SITE_ID)
+	@for s in $(SITE_IDS); do $(MAKE) build-site TIER=subscriber SITE=$$s || exit 1; done
 	@$(PY) scripts/processing/build_portal.py
 	@cd $(SITE_DIR) && $(HUGO) --gc --minify --config hugo.toml,portal-params.toml --contentDir portal-content --baseURL "$(PORTAL_BASE_URL)" --destination ../dist/subscriber
 

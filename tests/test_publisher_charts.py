@@ -26,17 +26,18 @@ class PublisherChartTests(unittest.TestCase):
         so split by tier rather than by --destination.
         """
         plan = run("make", "-n", "tiers", f"PY={sys.executable}")
-        for tier in ("public", "subscriber"):
-            start = plan.index(f"scripts/processing/export_site_data.py --tier {tier}")
-            nxt = plan.find("scripts/processing/export_site_data.py --tier", start + 1)
-            chunk = plan[start:nxt if nxt > 0 else len(plan)]
+        # Each tier now loops over every configured site, so split the plan at
+        # the first export of each tier rather than by --destination.
+        pub = plan.index("scripts/processing/export_site_data.py --tier public")
+        sub = plan.index("scripts/processing/export_site_data.py --tier subscriber")
+        for tier, chunk in (("public", plan[pub:sub]), ("subscriber", plan[sub:])):
             export = chunk.index(f"export_site_data.py --tier {tier}")
             brief = chunk.index('scripts/economic_brief.py "site"')
-            site_hugo = chunk.index("--destination ../dist/%s/" % tier)
-            portal_hugo = chunk.index("--destination ../dist/%s\n" % tier)
+            hugo = chunk.index("hugo --gc --minify")
+            portal = chunk.index("portal-params.toml")
             self.assertLess(export, brief)
-            self.assertLess(brief, site_hugo)
-            self.assertLess(site_hugo, portal_hugo)
+            self.assertLess(brief, hugo)
+            self.assertLess(hugo, portal)
 
     @unittest.skipUnless(shutil.which("hugo"), "Hugo required")
     def test_custom_domain_homepage_and_reports_from_each_tiers_snapshot(self):
