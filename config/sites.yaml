@@ -1,0 +1,55 @@
+# Sites tracked by the Airbus Monitoring portal.
+#
+# One entry per airport whose industrial activity is observed. The processing
+# pipeline and the site build read this file, so adding a location is a data
+# edit rather than a fork of the code.
+#
+# TIMEZONE RULE
+#   Every stored timestamp is UTC (epoch seconds). `timezone` is the IANA name
+#   for the site, used ONLY to present local time to a reader. Daily buckets
+#   stay UTC-based so a "day" means the same thing at every site and stays
+#   comparable with the adsb.lol archive (which is keyed on UTC dates).
+#
+#   `utc_offset_standard` / `utc_offset_dst` are the fixed offsets for that
+#   zone, recorded so a display layer can label a local time without guessing.
+#   DST is handled by the IANA name; the offsets here are for labelling.
+#
+# DATA LAYOUT
+#   `data_dir` is relative to the repository root. Each site owns its own tree
+#   so two sites can never overwrite each other's derived data.
+#   Shared, site-independent reference data (airports.json, Airbus financials)
+#   stays in data/reference/.
+
+schema_version: 1
+
+default_site: toulouse
+
+sites:
+  toulouse:
+    name: "Toulouse-Blagnac"
+    icao: LFBO
+    lat: 43.6291
+    lon: 1.3638
+    radius_km: 30
+    timezone: Europe/Paris
+    utc_offset_standard: "+01:00"
+    utc_offset_dst: "+02:00"
+    programmes: [A320, A330, A350]
+    data_dir: data
+    base_path: /toulouse-airbus-monitoring/
+    active: true
+
+  mirabel:
+    name: "Montréal-Mirabel"
+    icao: CYMX
+    lat: 45.6795
+    lon: -74.0387
+    radius_km: 30
+    timezone: America/Toronto
+    utc_offset_standard: "-05:00"
+    utc_offset_dst: "-04:00"
+    programmes: [A220]
+    data_dir: data/sites/mirabel
+    base_path: /airbus-monitoring/mirabel/
+    # Not yet onboarded: the archive has not been backfilled for this site.
+    active: false

@@ -29,7 +29,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from tiering import add_tier_args, is_public_date, resolve_cutoff  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-METRICS = ROOT / "data" / "derived" / "daily_metrics.parquet"
+from siteconfig import active_site  # site-scoped data paths
+_SITE = active_site()
+METRICS = _SITE.derived / "daily_metrics.parquet"
 OUT = ROOT / "site" / "static" / "data" / "background.json"
 
 # Minimum observed aircraft for a ratio to be reported. A day with 2 aircraft

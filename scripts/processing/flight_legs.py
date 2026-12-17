@@ -9,7 +9,10 @@ import polars as pl
 from classify_aircraft import classify, daily_files, load_rules
 
 ROOT = Path(__file__).resolve().parents[2]
-HOME = "LFBO"
+# The home site comes from config/sites.yaml (SITE env var, else the
+# configured default), so this script is not tied to Toulouse.
+from siteconfig import active_site  # noqa: E402
+HOME = active_site().icao
 FIELDS = {
     k: pl.String
     for k in [

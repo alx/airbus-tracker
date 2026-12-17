@@ -33,7 +33,9 @@ import polars as pl  # pyright: ignore[reportMissingImports]
 from tiering import add_tier_args, is_public_date, resolve_cutoff
 
 ROOT = Path(__file__).resolve().parents[2]
-ITINERARY = ROOT / "data" / "derived" / "aircraft" / "itinerary.parquet"
+from siteconfig import active_site  # site-scoped data paths
+_SITE = active_site()
+ITINERARY = _SITE.derived / "aircraft" / "itinerary.parquet"
 OUT = ROOT / "site" / "static" / "data" / "cohorts.json"
 
 # Observation horizons, in days after first observation.

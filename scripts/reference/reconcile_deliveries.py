@@ -47,6 +47,10 @@ def _load_sibling(name: str, subdir: str):
     if spec is None or spec.loader is None:
         raise ImportError(f"cannot load {name}")
     module = importlib.util.module_from_spec(spec)
+    # Register before exec_module: dataclasses looks the module up in
+    # sys.modules, so a module using @dataclass (and
+    # "from __future__ import annotations") fails to load without this.
+    sys.modules[name] = module
     spec.loader.exec_module(module)
     return module
 
@@ -56,12 +60,14 @@ add_tier_args = _tiering.add_tier_args
 is_public_date = _tiering.is_public_date
 resolve_cutoff = _tiering.resolve_cutoff
 
-DAILY = ROOT / "data" / "derived" / "legs"
-AIRBUS = ROOT / "data" / "reference" / "airbus"
-REGISTRY = ROOT / "data" / "derived" / "aircraft" / "registry.parquet"
-OUT = AIRBUS / "delivery_reconciliation.json"
+_siteconfig = _load_sibling("siteconfig", "processing")
+_site = _siteconfig.active_site()
+HOME = _site.icao
 
-HOME = "LFBO"
+DAILY = _site.derived / "legs"
+AIRBUS = ROOT / "data" / "reference" / "airbus"
+REGISTRY = _site.derived / "aircraft" / "registry.parquet"
+OUT = AIRBUS / "delivery_reconciliation.json"
 # Airbus papers a delivery on a date that need not be the flight date.
 SLIP_DAYS = 7
 # Identities that plausibly ferry aircraft out of Toulouse.

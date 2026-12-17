@@ -47,12 +47,16 @@ TYPE_TARGET = "TARGET"
 TYPE_CAPABILITY = "CAPABILITY"
 
 
-def is_testable(claim: dict) -> tuple[bool, str]:
+def is_testable(claim: dict, covered: str = "LFBO") -> tuple[bool, str]:
     """Can this claim be tested with this dataset at all?
 
     Returns (testable, reason). A claim that is not testable must produce
     NOT_OBSERVABLE, and the reason must be recorded so the output explains
     itself rather than silently saying "unverified".
+
+    `covered` is the ICAO of the site this run can actually observe. It is a
+    parameter rather than a constant so the module stays pure (no config read)
+    and so a second site can pass its own.
     """
     if claim.get("observable") is False:
         return False, "claim is marked not observable by the register"
@@ -64,7 +68,7 @@ def is_testable(claim: dict) -> tuple[bool, str]:
             "activity; it cannot be confirmed or refuted by observations")
 
     site = (claim.get("params") or {}).get("site")
-    if site and not _site_in_coverage(site):
+    if site and not _site_in_coverage(site, covered):
         return False, (
             f"site {site} is outside this dataset's observation coverage; "
             "absence of observation proves nothing")
@@ -72,18 +76,19 @@ def is_testable(claim: dict) -> tuple[bool, str]:
     return True, "claim is testable"
 
 
-def _site_in_coverage(site: str) -> bool:
+def _site_in_coverage(site: str, covered: str = "LFBO") -> bool:
     """Is `site` inside the area this project can actually observe?
 
-    Only Toulouse-Blagnac (LFBO) sits inside the 30 km circle. Other Airbus
-    sites are visible only when an aircraft's trace happens to cover a
-    departure or arrival there, so a site is treated as covered only if the
-    evidence says so - never assumed.
+    Only the observed site sits inside its 30 km circle. Other Airbus sites are
+    visible only when an aircraft's trace happens to cover a departure or
+    arrival there, so a site is treated as covered only if the evidence says
+    so - never assumed.
     """
-    return site.upper() == "LFBO"
+    return site.upper() == covered.upper()
 
 
-def evaluate(claim: dict, evidence: dict | None = None) -> dict:
+def evaluate(claim: dict, evidence: dict | None = None,
+             covered: str = "LFBO") -> dict:
     """Return {verdict, reason, evidence} for one claim.
 
     `evidence` is caller-supplied counts (for example observed movements
@@ -91,7 +96,7 @@ def evaluate(claim: dict, evidence: dict | None = None) -> dict:
     what was observed, only what the numbers mean.
     """
     evidence = evidence or {}
-    testable, why = is_testable(claim)
+    testable, why = is_testable(claim, covered)
     if not testable:
         return {"verdict": Verdict.NOT_OBSERVABLE, "reason": why,
                 "evidence": evidence}

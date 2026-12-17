@@ -28,11 +28,15 @@ import polars as pl  # pyright: ignore[reportMissingImports]
 from tiering import add_tier_args, is_public_date, resolve_cutoff
 
 ROOT = Path(__file__).resolve().parents[2]
-DAILY = ROOT / "data" / "derived" / "daily"
+from siteconfig import active_site
+_SITE = active_site()
+HOME = _SITE.icao
+DAILY = _SITE.derived / "daily"
 AIRPORTS = ROOT / "data" / "reference" / "airports.json"
 OUT = ROOT / "site" / "static" / "data" / "replay.json"
 
-HOME = "LFBO"
+# The home site comes from config/sites.yaml (SITE env var, else the
+# configured default), so this script is not tied to Toulouse.
 # Flows below this are dropped from the per-day list to keep the file small; the
 # legs themselves are all retained.
 MIN_FLOW = 1

@@ -30,12 +30,15 @@ from pathlib import Path
 import duckdb  # pyright: ignore[reportMissingImports]
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from siteconfig import active_site
+_SITE = active_site()
+HOME = active_site().icao
 from tiering import add_tier_args, is_public_date, resolve_cutoff  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-DAILY = ROOT / "data" / "derived" / "daily" / "*.parquet"
-REGISTRY = ROOT / "data" / "derived" / "aircraft" / "registry.parquet"
-OUT_PARQUET = ROOT / "data" / "derived" / "aircraft" / "itinerary.parquet"
+DAILY = _SITE.derived / "daily" / "*.parquet"
+REGISTRY = _SITE.derived / "aircraft" / "registry.parquet"
+OUT_PARQUET = _SITE.derived / "aircraft" / "itinerary.parquet"
 OUT_JSON = ROOT / "site" / "static" / "data" / "itineraries.json"
 
 # Same tight-match rule used by calculate_movements: an airport attribution is
@@ -180,14 +183,14 @@ def build(by_icao: dict[str, list[dict]], registry: dict[str, dict],
         # Local presence: at least one inbound arrival at LFBO, or a departure
         # from LFBO. This is what makes the aircraft part of the Toulouse story.
         local_days = [d for d in days
-                      if d.get("dep_airport") == "LFBO"
-                      or d.get("arr_airport") == "LFBO"
-                      or d.get("last_dep_airport") == "LFBO"]
+                      if d.get("dep_airport") == HOME
+                      or d.get("arr_airport") == HOME
+                      or d.get("last_dep_airport") == HOME]
 
         # Anything the aircraft touched that is NOT Toulouse, i.e. the wider
         # lifecycle visible only because O/D comes from the full trace.
         elsewhere = sorted({a for a in list(dep_airports) + list(arr_airports)
-                            if a != "LFBO"})
+                            if a != HOME})
 
         periods = split_periods(sorted(set(dates)))
 

@@ -31,7 +31,9 @@ import duckdb  # pyright: ignore[reportMissingImports]
 from tiering import add_tier_args, is_public_date, resolve_cutoff
 
 ROOT = Path(__file__).resolve().parents[2]
-DAILY_DIR = ROOT / "data" / "derived" / "daily"
+from siteconfig import active_site  # site-scoped data paths
+_SITE = active_site()
+DAILY_DIR = _SITE.derived / "daily"
 OUT = ROOT / "site" / "static" / "data" / "type_mix.json"
 
 

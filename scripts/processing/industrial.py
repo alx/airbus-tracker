@@ -5,7 +5,10 @@ from collections import Counter, defaultdict
 from datetime import date, timedelta
 from statistics import correlation, median
 
-HOME = "LFBO"
+# The home site comes from config/sites.yaml (SITE env var, else the
+# configured default), so this script is not tied to Toulouse.
+from siteconfig import active_site  # noqa: E402
+HOME = active_site().icao
 TEST = "airbus_test_experimental"
 BELUGA = "beluga_transport"
 parse = date.fromisoformat

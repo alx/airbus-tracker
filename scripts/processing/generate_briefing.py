@@ -26,8 +26,12 @@ from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+
+from siteconfig import active_site
+_SITE = active_site()
+HOME = active_site().icao
 DATA = ROOT / "site" / "static" / "data"
-OUT_MD_DIR = ROOT / "data" / "derived" / "briefing"
+OUT_MD_DIR = _SITE.derived / "briefing"
 OUT_JSON = DATA / "briefing.json"
 
 
@@ -189,9 +193,9 @@ def build(days: int) -> tuple[str, dict]:
         for (a, b), n in sorted(paired.items(), key=lambda kv: -kv[1])[:5]:
             # One end is Toulouse; report the OTHER end. If neither is Toulouse
             # (an inter-site link such as EDHI <-> LEGT) name both.
-            if a == "LFBO":
+            if a == HOME:
                 label = b
-            elif b == "LFBO":
+            elif b == HOME:
                 label = a
             else:
                 label = f"{a} ↔ {b}"

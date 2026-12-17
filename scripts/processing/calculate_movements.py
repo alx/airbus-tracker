@@ -37,7 +37,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from tiering import add_tier_args, is_public_date, resolve_cutoff  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-DAILY = ROOT / "data" / "derived" / "legs" / "*.parquet"
+from siteconfig import active_site  # site-scoped data paths
+_SITE = active_site()
+DAILY = _SITE.derived / "legs" / "*.parquet"
 OUT = ROOT / "site" / "static" / "data" / "movements.json"
 
 # Airport codes are stored as given by the reference table. A movement is only

@@ -34,6 +34,8 @@ from collections.abc import Sequence
 from datetime import date, timedelta
 from pathlib import Path
 
+import siteconfig as _siteconfig
+
 
 def project_root() -> Path:
     return Path(__file__).resolve().parents[2]
@@ -195,9 +197,12 @@ def main() -> int:
     ap.add_argument("--date", help="single archive date YYYY-MM-DD")
     ap.add_argument("--from", dest="start", help="first date (inclusive)")
     ap.add_argument("--to", dest="end", help="last date (inclusive)")
-    ap.add_argument("--lat", type=float, default=43.6291)
-    ap.add_argument("--lon", type=float, default=1.3638)
-    ap.add_argument("--radius-km", type=float, default=30.0)
+    # Defaults come from the active site in config/sites.yaml, so the circle
+    # centre follows the site rather than being baked in.
+    _site = _siteconfig.active_site()
+    ap.add_argument("--lat", type=float, default=_site.lat)
+    ap.add_argument("--lon", type=float, default=_site.lon)
+    ap.add_argument("--radius-km", type=float, default=_site.radius_km)
     ap.add_argument("--airport-match-km", type=float, default=8.0,
                     help="max distance from a point to attribute it to an airport")
     ap.add_argument("--keep-raw", action="store_true",

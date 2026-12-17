@@ -40,6 +40,10 @@ def _load_sibling(name: str, subdir: str = "reference"):
     if spec is None or spec.loader is None:
         raise ImportError(f"cannot load {path}")
     module = importlib.util.module_from_spec(spec)
+    # Register before exec_module: dataclasses looks the module up in
+    # sys.modules, so a module using @dataclass (and
+    # "from __future__ import annotations") fails to load without this.
+    sys.modules[name] = module
     spec.loader.exec_module(module)
     return module
 
@@ -50,13 +54,15 @@ add_tier_args = _tiering.add_tier_args
 is_public_date = _tiering.is_public_date
 resolve_cutoff = _tiering.resolve_cutoff
 
-DAILY = ROOT / "data" / "derived" / "legs"
-REGISTRY = ROOT / "data" / "derived" / "aircraft" / "registry.parquet"
+_siteconfig = _load_sibling("siteconfig", "processing")
+_site = _siteconfig.active_site()
+HOME = _site.icao
+
+DAILY = _site.derived / "legs"
+REGISTRY = _site.derived / "aircraft" / "registry.parquet"
 CLAIMS = ROOT / "data" / "reference" / "claims.yaml"
 OUT = ROOT / "site" / "static" / "data" / "claim_validation.json"
-
-HOME = "LFBO"
-OBS_AREA = "30 km circle around Toulouse-Blagnac (LFBO)"
+OBS_AREA = f"{int(_site.radius_km)} km circle around {_site.name} ({_site.icao})"
 TEST_IDENTITY = "airbus_test_experimental"
 
 
@@ -220,7 +226,7 @@ def main() -> int:
     results = []
     for claim in claims:
         ev = evidence_for(claim, od, tests)
-        out = cv.evaluate(claim, ev)
+        out = cv.evaluate(claim, ev, covered=HOME)
         results.append({
             "id": claim["id"],
             "statement": claim["statement"],

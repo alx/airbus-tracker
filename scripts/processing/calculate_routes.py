@@ -29,12 +29,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from tiering import add_tier_args, is_public_date, resolve_cutoff  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-DAILY = ROOT / "data" / "derived" / "legs" / "*.parquet"
+from siteconfig import active_site
+_SITE = active_site()
+HOME = _SITE.icao
+DAILY = _SITE.derived / "legs" / "*.parquet"
 AIRPORTS = ROOT / "data" / "reference" / "airports.json"
 OUT = ROOT / "site" / "static" / "data" / "routes.json"
 
 MAX_MATCH_KM = 8.0
-HOME = "LFBO"
+# The home site comes from config/sites.yaml (SITE env var, else the
+# configured default), so this script is not tied to Toulouse.
 
 # Airbus industrial sites. Tagged so a Toulouse-centric view can highlight them
 # instead of treating them as generic European traffic.
