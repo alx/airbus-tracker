@@ -63,6 +63,19 @@ fi
 LOG="${BACKFILL_LOG:-$SITE_DATA_DIR/manifests/backfill.log}"
 mkdir -p "$SITE_DATA_DIR/manifests" "$SITE_DATA_DIR/derived/daily"
 
+# Single-instance guard. Two backfills would download and write the SAME daily
+# parquets concurrently and corrupt each other. flock is held by the process,
+# so it is the reliable guard (a pgrep on the command line matches the wrapper
+# that launched the script - see reparse.sh for that trap).
+LOCK="$SITE_DATA_DIR/manifests/backfill.lock"
+exec 9>"$LOCK"
+if ! flock -n 9; then
+    echo "backfill: another backfill is already running (lock $LOCK); exiting" >&2
+    printf '%s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+        "backfill: refused to start, another instance holds $LOCK" >> "$LOG"
+    exit 0
+fi
+
 # Minimum free space before attempting a day. A day peaks near 6 GB.
 MIN_FREE_GB="${MIN_FREE_GB:-10}"
 
