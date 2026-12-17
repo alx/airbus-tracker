@@ -26,7 +26,7 @@ from siteconfig import active_site  # site-scoped data paths
 _SITE = active_site()
 DAILY_DIR = _SITE.derived / "daily"
 REGISTRY = _SITE.derived / "aircraft" / "registry.parquet"
-OUT = ROOT / "site" / "static" / "data" / "beluga_tracking.json"
+OUT = _SITE.static_data / "beluga_tracking.json"
 
 LOCAL_KM = 5.0          # within this distance of LFBO counts as a delivery visit
 PATH_MAX_POINTS = 24    # downsample cap per route path

@@ -27,7 +27,7 @@ from tiering import add_tier_args, resolve_cutoff
 ROOT = Path(__file__).resolve().parents[2]
 from siteconfig import active_site  # site-scoped data paths
 _SITE = active_site()
-STATIC = ROOT / "site" / "static" / "data"
+STATIC = _SITE.static_data
 QUALITY = _SITE.derived / "data_quality.parquet"
 OUT = STATIC / "release.json"
 

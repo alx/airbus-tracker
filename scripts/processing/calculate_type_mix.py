@@ -34,7 +34,7 @@ ROOT = Path(__file__).resolve().parents[2]
 from siteconfig import active_site  # site-scoped data paths
 _SITE = active_site()
 DAILY_DIR = _SITE.derived / "daily"
-OUT = ROOT / "site" / "static" / "data" / "type_mix.json"
+OUT = _SITE.static_data / "type_mix.json"
 
 
 def daily_tier_files(cutoff: str | None) -> list[str]:

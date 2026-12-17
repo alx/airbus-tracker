@@ -34,7 +34,7 @@ _SITE = active_site()
 HOME = _SITE.icao
 DAILY = _SITE.derived / "legs" / "*.parquet"
 AIRPORTS = ROOT / "data" / "reference" / "airports.json"
-OUT = ROOT / "site" / "static" / "data" / "routes.json"
+OUT = _SITE.static_data / "routes.json"
 
 MAX_MATCH_KM = 8.0
 # The home site comes from config/sites.yaml (SITE env var, else the

@@ -40,7 +40,7 @@ ROOT = Path(__file__).resolve().parents[2]
 from siteconfig import active_site  # site-scoped data paths
 _SITE = active_site()
 DAILY = _SITE.derived / "legs" / "*.parquet"
-OUT = ROOT / "site" / "static" / "data" / "movements.json"
+OUT = _SITE.static_data / "movements.json"
 
 # Airport codes are stored as given by the reference table. A movement is only
 # asserted when the match distance is tight; the parser already caps this at

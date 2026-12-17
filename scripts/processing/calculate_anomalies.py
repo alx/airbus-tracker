@@ -33,7 +33,7 @@ ROOT = Path(__file__).resolve().parents[2]
 from siteconfig import active_site  # site-scoped data paths
 _SITE = active_site()
 METRICS = _SITE.derived / "daily_metrics.parquet"
-OUT = ROOT / "site" / "static" / "data" / "anomalies.json"
+OUT = _SITE.static_data / "anomalies.json"
 
 WINDOW_DAYS = 28        # rolling baseline: the preceding 4 weeks
 MIN_BASELINE_DAYS = 14  # refuse to judge a day on a thinner baseline

@@ -33,7 +33,7 @@ _SITE = active_site()
 HOME = _SITE.icao
 DAILY = _SITE.derived / "daily"
 AIRPORTS = ROOT / "data" / "reference" / "airports.json"
-OUT = ROOT / "site" / "static" / "data" / "replay.json"
+OUT = _SITE.static_data / "replay.json"
 
 # The home site comes from config/sites.yaml (SITE env var, else the
 # configured default), so this script is not tied to Toulouse.

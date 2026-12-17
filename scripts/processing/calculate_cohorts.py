@@ -36,7 +36,7 @@ ROOT = Path(__file__).resolve().parents[2]
 from siteconfig import active_site  # site-scoped data paths
 _SITE = active_site()
 ITINERARY = _SITE.derived / "aircraft" / "itinerary.parquet"
-OUT = ROOT / "site" / "static" / "data" / "cohorts.json"
+OUT = _SITE.static_data / "cohorts.json"
 
 # Observation horizons, in days after first observation.
 HORIZONS = (7, 30)

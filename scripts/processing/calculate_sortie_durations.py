@@ -29,7 +29,7 @@ from siteconfig import active_site  # site-scoped data paths
 _SITE = active_site()
 DAILY_DIR = _SITE.derived / "daily"
 REGISTRY = _SITE.derived / "aircraft" / "registry.parquet"
-OUT = ROOT / "site" / "static" / "data" / "sortie_durations.json"
+OUT = _SITE.static_data / "sortie_durations.json"
 
 LOCAL_KM = 3.0          # closest approach to LFBO for a sortie to count as local
 MIN_SORTIE_POINTS = 3   # ignore airborne blips shorter than this many points

@@ -74,6 +74,18 @@ class Site:
         return self.data_dir / "manifests"
 
     @property
+    def static_data(self) -> Path:
+        """Where this site's generated site JSON lives.
+
+        Toulouse keeps the historical site/static/data. Other sites get their
+        own directory so building or regenerating one site never overwrites
+        another's published JSON.
+        """
+        if self.id == "toulouse":
+            return ROOT / "site" / "static" / "data"
+        return ROOT / "data" / "sites" / self.id / "site-data"
+
+    @property
     def reference(self) -> Path:
         """Site-specific reference data (e.g. its own airport traffic)."""
         return self.data_dir / "reference"

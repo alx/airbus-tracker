@@ -32,7 +32,7 @@ ROOT = Path(__file__).resolve().parents[2]
 from siteconfig import active_site  # site-scoped data paths
 _SITE = active_site()
 METRICS = _SITE.derived / "daily_metrics.parquet"
-OUT = ROOT / "site" / "static" / "data" / "background.json"
+OUT = _SITE.static_data / "background.json"
 
 # Minimum observed aircraft for a ratio to be reported. A day with 2 aircraft
 # and 1 Airbus candidate is 50%, which says nothing; small denominators are

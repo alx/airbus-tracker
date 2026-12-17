@@ -35,7 +35,7 @@ ROOT = Path(__file__).resolve().parents[2]
 from siteconfig import active_site  # site-scoped data paths
 _SITE = active_site()
 DAILY_DIR = _SITE.derived / "daily"
-OUT = ROOT / "site" / "static" / "data" / "new_airframes.json"
+OUT = _SITE.static_data / "new_airframes.json"
 
 # Aircraft first seen within this many days of the dataset start are treated as
 # "present at start" (baseline), not genuinely new airframes.

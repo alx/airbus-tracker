@@ -42,7 +42,7 @@ from siteconfig import active_site  # site-scoped data paths
 _SITE = active_site()
 DAILY_DIR = _SITE.derived / "daily"
 REGISTRY = _SITE.derived / "aircraft" / "registry.parquet"
-OUT = ROOT / "site" / "static" / "data" / "test_durations.json"
+OUT = _SITE.static_data / "test_durations.json"
 
 # An aircraft-day counts as local test activity when its closest approach to the
 # LFBO reference point is within this radius (matches classify_aircraft's

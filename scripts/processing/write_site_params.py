@@ -42,6 +42,18 @@ def build_params() -> str:
         f"# Source: config/sites.yaml site '{site.id}'",
         f"title = {toml_str(f'{site.short_name} Airbus Industrial Flow Tracker')}",
         f"timeZone = {toml_str(site.timezone)}",
+    ]
+    # Non-Toulouse sites keep their generated JSON in their own directory, so
+    # building one site must not serve another's data. Hugo merges staticDir
+    # entries and the LAST wins, so the site's dir comes second to override
+    # anything of the same name under static/.
+    if site.id != "toulouse":
+        lines.append(
+            'staticDir = ["static", '
+            + toml_str(str(site.static_data))
+            + "]"
+        )
+    lines += [
         "",
         "[params]",
         f"  siteId = {toml_str(site.id)}",

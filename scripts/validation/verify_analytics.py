@@ -28,7 +28,9 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-DATA_DIR = ROOT / "site" / "static" / "data"
+from siteconfig import active_site  # site-scoped output dir
+_SITE = active_site()
+DATA_DIR = _SITE.static_data
 
 RECENT_WINDOW_DAYS = 7
 DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")

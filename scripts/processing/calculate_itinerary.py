@@ -39,7 +39,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DAILY = _SITE.derived / "daily" / "*.parquet"
 REGISTRY = _SITE.derived / "aircraft" / "registry.parquet"
 OUT_PARQUET = _SITE.derived / "aircraft" / "itinerary.parquet"
-OUT_JSON = ROOT / "site" / "static" / "data" / "itineraries.json"
+OUT_JSON = _SITE.static_data / "itineraries.json"
 
 # Same tight-match rule used by calculate_movements: an airport attribution is
 # only asserted when the point was genuinely close to it.

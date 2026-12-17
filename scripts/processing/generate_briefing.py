@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parents[2]
 from siteconfig import active_site
 _SITE = active_site()
 HOME = active_site().icao
-DATA = ROOT / "site" / "static" / "data"
+DATA = _SITE.static_data
 OUT_MD_DIR = _SITE.derived / "briefing"
 OUT_JSON = DATA / "briefing.json"
 

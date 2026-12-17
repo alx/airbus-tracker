@@ -35,7 +35,7 @@ from siteconfig import active_site  # site-scoped data paths
 _SITE = active_site()
 DAILY_DIR = _SITE.derived / "daily"
 REGISTRY = _SITE.derived / "aircraft" / "registry.parquet"
-OUT = ROOT / "site" / "static" / "data" / "test_cadence.json"
+OUT = _SITE.static_data / "test_cadence.json"
 
 # Keep in sync with calculate_test_durations.py.
 LOCAL_KM = 3.0
