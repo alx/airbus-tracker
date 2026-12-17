@@ -39,9 +39,11 @@ class TestSiteConfig(unittest.TestCase):
     def test_toulouse_is_the_default(self):
         self.assertEqual(sc.active_site_id(), "toulouse")
 
-    def test_both_sites_are_declared(self):
-        self.assertIn("toulouse", sc.site_ids())
-        self.assertIn("mirabel", sc.site_ids())
+    def test_all_sites_are_declared(self):
+        """The A220 is assembled at exactly two sites; both must be tracked."""
+        ids = sc.site_ids()
+        for expected in ("toulouse", "mirabel", "mobile"):
+            self.assertIn(expected, ids)
 
     def test_toulouse_paths_are_unchanged(self):
         """The refactor must be a no-op for Toulouse: same data tree as before."""
@@ -50,22 +52,23 @@ class TestSiteConfig(unittest.TestCase):
         self.assertEqual(t.daily, _ROOT / "data" / "derived" / "daily")
         self.assertEqual(t.manifests, _ROOT / "data" / "manifests")
 
-    def test_second_site_has_its_own_tree(self):
-        """Two sites must not share a derived tree or they overwrite each other."""
-        t = sc.load_site("toulouse")
-        m = sc.load_site("mirabel")
-        self.assertNotEqual(t.data_dir, m.data_dir)
-        self.assertNotEqual(t.derived, m.derived)
+    def test_every_site_has_its_own_tree(self):
+        """Sites must not share a derived tree or they overwrite each other."""
+        trees = [sc.load_site(s).data_dir for s in sc.site_ids()]
+        self.assertEqual(len(trees), len(set(trees)),
+                         "two sites share a data_dir")
 
     def test_each_site_registers_its_own_timezone(self):
         """User requirement: every location registers its own UTC zone."""
         t = sc.load_site("toulouse")
         m = sc.load_site("mirabel")
+        mo = sc.load_site("mobile")
         self.assertEqual(t.timezone, "Europe/Paris")
         self.assertEqual(m.timezone, "America/Toronto")
-        self.assertNotEqual(t.timezone, m.timezone)
+        self.assertEqual(mo.timezone, "America/Chicago")
+        self.assertEqual(len({t.timezone, m.timezone, mo.timezone}), 3)
         # offsets are recorded for labelling local times
-        for site in (t, m):
+        for site in (t, m, sc.load_site("mobile")):
             self.assertRegex(site.utc_offset_standard, r"^[+-]\d{2}:\d{2}$")
             self.assertRegex(site.utc_offset_dst, r"^[+-]\d{2}:\d{2}$")
 

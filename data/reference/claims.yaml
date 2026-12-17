@@ -101,12 +101,14 @@ claims:
       Tianjin is outside this dataset's observation coverage. Zero observations
       there say nothing about Airbus activity.
 
-  - id: site-mobile-a320
-    statement: "Airbus Mobile completes A320 family aircraft"
+  - id: site-mobile-a220
+    statement: "Airbus Mobile completes A220 family aircraft"
     source: "Airbus network description"
     claim_type: CAPABILITY
     kind: site_linkage
-    params: {site: KMEM}
+    # KBFM = Mobile Downtown (Brookley Aeroplex), where the FAL is. An earlier
+    # version of this claim pointed at KMEM, which is Memphis.
+    params: {site: KBFM}
     observable: false
     observable_note: >
       Mobile is outside this dataset's observation coverage.

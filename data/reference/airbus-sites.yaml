@@ -238,11 +238,12 @@ sites:
     # to a regional airport while the FAL itself showed nothing.
     icao: KBFM
     country: US
-    programmes: [A220, A320]
+    programmes: [A220]
     role: final_assembly
     observable: false
     note: >
-      A220 final assembly (FAL USA) and formerly A320 family, at Brookley
+      A220 final assembly (FAL USA); the A320 family was assembled here too
+      but that work has ended. Site is Brookley
       Aeroplex (Mobile Downtown, KBFM). Outside coverage.
 
   - id: mirabel
