@@ -55,6 +55,15 @@ callsigns:
     meaning: Beluga freighter callsign
     signal: strong
     corroborates: beluga
+  # ABK = "Airbus Canuck": the Airbus Canada flight-test callsign at
+  # Montreal-Mirabel (CYMX), where the A220 FAL is. Verified in the archive:
+  # C-FFDK ABK701 (BCS3), C-FPGI ABK320 (BCS1), C-FOWF, C-FTQZ - all A220s on
+  # Canadian C-F* registrations. Without this rule an A220 factory test flight
+  # classifies as an ordinary airliner and the A220 production signal is
+  # invisible.
+  - pattern: ABK
+    meaning: Airbus Canada flight-test callsign (Mirabel A220)
+    signal: strong
 
 # --- Type evidence ---------------------------------------------------------
 # Type alone never establishes industrial activity, only that the airframe is
