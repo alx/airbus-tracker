@@ -24,7 +24,8 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-from siteconfig import active_site  # site-scoped derived paths
+sys.path.insert(0, str(ROOT / "scripts" / "processing"))
+from siteconfig import active_site  # noqa: E402  site-scoped derived paths
 _SITE = active_site()
 
 REQUIRED_REGISTRY_COLS = {
@@ -305,8 +306,13 @@ def main() -> int:
              "(run make tier-public)")
     else:
         cutoff = args.cutoff_date or gate_cutoff()
-        # Hugo serves static/data/* under /data/ in the build output.
-        daily_json = build_dir / "data" / "daily.json"
+        # The build is the multi-site bundle: the site sits in its own
+        # subfolder (toulouse/, mirabel/, ...). Fall back to the old root
+        # layout when the site folder is absent.
+        site_dir = build_dir / active_site().id
+        daily_json = site_dir / "data" / "daily.json"
+        if not daily_json.exists():
+            daily_json = build_dir / "data" / "daily.json"
         meta = {}
         if daily_json.exists():
             try:
@@ -323,7 +329,9 @@ def main() -> int:
                 f"no-leak gate: nothing dated >= {cutoff} in the public build",
                 f"LEAK: {len(leaks)} recent-window date(s): {leaks[:5]}")
         sub_dir = Path(args.subscriber_dir)
-        sub_daily = sub_dir / "data" / "daily.json"
+        sub_daily = sub_dir / active_site().id / "data" / "daily.json"
+        if not sub_daily.exists():
+            sub_daily = sub_dir / "data" / "daily.json"
         if daily_json.exists() and sub_daily.exists():
             try:
                 pub_keys = set(json.loads(daily_json.read_text()))

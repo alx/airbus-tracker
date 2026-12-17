@@ -31,8 +31,6 @@ import yaml  # pyright: ignore[reportMissingImports]
 # parents[2], not parents[1]: this file sits at scripts/reference/, so
 # parents[1] resolves to scripts/ and every data path below silently breaks.
 ROOT = Path(__file__).resolve().parents[2]
-from siteconfig import active_site  # site-scoped output dir
-_SITE = active_site()
 # Load the sibling modules by path rather than mutating sys.path and importing
 # afterwards: a late import is an E402 violation and the path hack makes static
 # analysis unable to resolve the names at all.
@@ -63,7 +61,7 @@ HOME = _site.icao
 DAILY = _site.derived / "legs"
 REGISTRY = _site.derived / "aircraft" / "registry.parquet"
 CLAIMS = ROOT / "data" / "reference" / "claims.yaml"
-OUT = _SITE.static_data / "claim_validation.json"
+OUT = _site.static_data / "claim_validation.json"
 OBS_AREA = f"{int(_site.radius_km)} km circle around {_site.name} ({_site.icao})"
 TEST_IDENTITY = "airbus_test_experimental"
 
