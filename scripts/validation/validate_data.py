@@ -25,7 +25,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts" / "processing"))
-from siteconfig import active_site  # noqa: E402  site-scoped derived paths
+from siteconfig import active_site, load_site, site_ids  # noqa: E402  site-scoped paths
 _SITE = active_site()
 
 REQUIRED_REGISTRY_COLS = {
@@ -95,6 +95,29 @@ def _upstream_gap_dates(manifests: Path,
     ]
     return (set().union(*map(_days_without_release, inventories)),
             set().union(*map(_anomaly_days, inventories)))
+
+
+def _backfill_running() -> bool:
+    """True when a backfill holds its lock.
+
+    While one runs, days arrive faster than the aggregate computes metrics, so
+    the newest day can have a daily tier with no metrics yet. That is a lag,
+    not a lost day - reported separately rather than failing the gate.
+    """
+    lock = ROOT / "data" / "manifests" / "backfill.lock"
+    if not lock.exists():
+        return False
+    import fcntl
+    try:
+        with lock.open("r+") as fh:
+            try:
+                fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except OSError:
+                return True          # held by the running backfill
+            fcntl.flock(fh, fcntl.LOCK_UN)
+            return False
+    except OSError:
+        return False
 
 
 def classify_gaps(
@@ -186,25 +209,12 @@ class Report:
             self.fail(fail_msg)
 
 
-def main() -> int:
-    # Lazy import: the no-leak gate is unit-testable without duckdb installed.
-    import duckdb  # pyright: ignore[reportMissingImports]
-
-    ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--derived-dir", default=str(_SITE.derived))
-    ap.add_argument("--build-dir", default=str(ROOT / "dist/public"),
-                    help="public build output to gate for recent-window leaks")
-    ap.add_argument("--subscriber-dir", default=str(ROOT / "dist/subscriber"),
-                    help="subscriber build output, for the schema-parity check")
-    ap.add_argument("--cutoff-date", default=None,
-                    help="override the computed cutoff (YYYY-MM-DD, exclusive)")
-    args = ap.parse_args()
-
-    derived = Path(args.derived_dir)
-    con = duckdb.connect()
+def _validate_site(site, args, con) -> Report:
+    """Run the checks for ONE site and return its Report."""
+    derived = Path(args.derived_dir) if args.derived_dir else site.derived
     r = Report()
 
-    print("validating processed dataset\n")
+    print(f"validating {site.id} ({site.icao})\n")
 
     # 1. daily tiers
     daily_dir = derived / "daily"
@@ -270,6 +280,16 @@ def main() -> int:
     if withheld:
         r.ok(f"{withheld} recent day(s) withheld from metrics by design "
              f"(>= {coverage_cutoff})")
+    # A running backfill ingests days faster than the aggregate computes their
+    # metrics, so an uncovered day is a lag rather than a lost day while one
+    # runs. Reported, not failed - the gate goes strict again once the backfill
+    # stops and the next aggregate has run. (A date comparison against the last
+    # metric does not work: a site can hold an isolated later day, e.g. a probe
+    # day in December, while the backfill is still filling January.)
+    if real_gaps and _backfill_running():
+        r.ok(f"{len(real_gaps)} day(s) await the next aggregate (a backfill is "
+             f"running): {', '.join(real_gaps)}")
+        real_gaps = []
     r.check(not real_gaps,
             f"all {len(tier_dates)} daily tiers have metrics",
             f"daily tiers without metrics: {real_gaps}")
@@ -309,7 +329,7 @@ def main() -> int:
         # The build is the multi-site bundle: the site sits in its own
         # subfolder (toulouse/, mirabel/, ...). Fall back to the old root
         # layout when the site folder is absent.
-        site_dir = build_dir / active_site().id
+        site_dir = build_dir / site.id
         daily_json = site_dir / "data" / "daily.json"
         if not daily_json.exists():
             daily_json = build_dir / "data" / "daily.json"
@@ -329,7 +349,7 @@ def main() -> int:
                 f"no-leak gate: nothing dated >= {cutoff} in the public build",
                 f"LEAK: {len(leaks)} recent-window date(s): {leaks[:5]}")
         sub_dir = Path(args.subscriber_dir)
-        sub_daily = sub_dir / active_site().id / "data" / "daily.json"
+        sub_daily = sub_dir / site.id / "data" / "daily.json"
         if not sub_daily.exists():
             sub_daily = sub_dir / "data" / "daily.json"
         if daily_json.exists() and sub_daily.exists():
@@ -343,7 +363,45 @@ def main() -> int:
             except (ValueError, OSError) as exc:
                 r.fail(f"schema parity check error: {exc}")
 
-    return _finish(r)
+    return r
+
+
+def main() -> int:
+    # Lazy import: the no-leak gate is unit-testable without duckdb installed.
+    import duckdb  # pyright: ignore[reportMissingImports]
+
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--site", default=None,
+                    help="validate one site (default: every configured site)")
+    ap.add_argument("--derived-dir", default=None,
+                    help="override the derived dir (single-site use)")
+    ap.add_argument("--build-dir", default=str(ROOT / "dist/public"),
+                    help="public build output to gate for recent-window leaks")
+    ap.add_argument("--subscriber-dir", default=str(ROOT / "dist/subscriber"),
+                    help="subscriber build output, for the schema-parity check")
+    ap.add_argument("--cutoff-date", default=None,
+                    help="override the computed cutoff (YYYY-MM-DD, exclusive)")
+    args = ap.parse_args()
+
+    con = duckdb.connect()
+    sites = ([load_site(args.site)] if args.site
+             else [load_site(sid) for sid in site_ids()])
+
+    checks = 0
+    failures: list[str] = []
+    for site in sites:
+        r = _validate_site(site, args, con)
+        checks += r.checks
+        failures += [f"[{site.id}] {f}" for f in r.failures]
+
+    print()
+    if failures:
+        print(f"VALIDATION FAILED: {len(failures)} of {checks} check(s) failed")
+        for f in failures:
+            print(f"  - {f}")
+        return 1
+    print(f"VALIDATION PASSED: {checks} check(s) across {len(sites)} site(s)")
+    return 0
 
 
 def _finish(r: Report) -> int:
