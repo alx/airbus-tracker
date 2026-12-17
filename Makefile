@@ -66,6 +66,7 @@ TIER ?= subscriber
 # Per-site base URL, from config/sites.yaml (SITE env selects the site).
 SITE_BASE_PATH := $(shell $(PY) -c "import sys; sys.path.insert(0, 'scripts/processing'); from siteconfig import active_site; print(active_site().base_path)")
 SITE_ID := $(shell $(PY) -c "import sys; sys.path.insert(0, 'scripts/processing'); from siteconfig import active_site; print(active_site().id)")
+SITE_STATIC_DATA := $(shell $(PY) -c "import sys; sys.path.insert(0, 'scripts/processing'); from siteconfig import active_site; print(active_site().static_data)")
 PROD_BASE_URL ?= https://girard-davila.net$(SITE_BASE_PATH)
 
 aggregate: venv
@@ -94,14 +95,14 @@ export: venv trajectories
 	-$(PY) scripts/processing/calculate_cohorts.py --tier $(TIER)
 	-$(PY) scripts/processing/calculate_replay.py --tier $(TIER)
 	@# Publish the reference-layer JSON so the /reference/ page links resolve.
-	@mkdir -p site/static/data/reference
-	@rm -f site/static/data/reference/delivery_reconciliation.json
-	-cp -f data/reference/airbus/delivery_reconciliation.json site/static/data/reference/
-	-cp -f data/reference/airbus/fy-*.json site/static/data/reference/
-	-cp -f data/reference/airbus/sources.yaml site/static/data/reference/
-	-cp -f data/reference/toulouse-airport/traffic.json site/static/data/reference/
-	-cp -f data/reference/airbus/deliveries-annual.json site/static/data/reference/
-	-cp -f data/reference/claims.yaml site/static/data/reference/
+	@mkdir -p $(SITE_STATIC_DATA)/reference
+	@rm -f $(SITE_STATIC_DATA)/reference/delivery_reconciliation.json
+	-cp -f data/reference/airbus/delivery_reconciliation.json $(SITE_STATIC_DATA)/reference/
+	-cp -f data/reference/airbus/fy-*.json $(SITE_STATIC_DATA)/reference/
+	-cp -f data/reference/airbus/sources.yaml $(SITE_STATIC_DATA)/reference/
+	-cp -f data/reference/toulouse-airport/traffic.json $(SITE_STATIC_DATA)/reference/
+	-cp -f data/reference/airbus/deliveries-annual.json $(SITE_STATIC_DATA)/reference/
+	-cp -f data/reference/claims.yaml $(SITE_STATIC_DATA)/reference/
 	$(PY) scripts/processing/generate_aircraft_pages.py
 	$(MAKE) economic-brief
 	$(PY) scripts/processing/build_release_manifest.py --tier $(TIER)

@@ -20,7 +20,16 @@ from pathlib import Path
 
 _ROOT = Path(__file__).resolve().parents[1]
 _SITE = _ROOT / "site"
-SUBPATH = "/toulouse-airbus-monitoring/"
+# The deployed subpath comes from the site config, so the test follows the
+# active site rather than hardcoding Toulouse's old prefix.
+def _subpath() -> str:
+    import sys as _sys
+    _sys.path.insert(0, str(_ROOT / "scripts" / "processing"))
+    import siteconfig as _sc
+    return _sc.active_site().base_path
+
+
+SUBPATH = _subpath()
 
 
 def _hugo() -> str | None:
@@ -39,8 +48,9 @@ class TestNoLinksEscapeTheSubpath(unittest.TestCase):
             raise unittest.SkipTest("hugo not installed")
         base = "https://girard-davila.net" + SUBPATH
         proc = subprocess.run(
-            [hugo, "--gc", "--minify", "--baseURL", base,
-             "--destination", cls.tmp],
+            [hugo, "--gc", "--minify",
+             "--config", "hugo.toml,site-params.toml",
+             "--baseURL", base, "--destination", cls.tmp],
             cwd=_SITE, capture_output=True, text=True, timeout=600,
         )
         cls.build_ok = proc.returncode == 0

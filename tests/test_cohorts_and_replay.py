@@ -18,13 +18,22 @@ from pathlib import Path
 import polars as pl  # pyright: ignore[reportMissingImports]
 
 _ROOT = Path(__file__).resolve().parents[1]
+
+
+def _site_static():
+    """The active site's static data dir (each site has its own bucket)."""
+    import sys as _sys
+    _sys.path.insert(0, str(_ROOT / "scripts" / "processing"))
+    import siteconfig as _sc
+    return _sc.active_site().static_data
+
 _PROCESSING = _ROOT / "scripts" / "processing"
 if str(_PROCESSING) not in sys.path:
     sys.path.insert(0, str(_PROCESSING))
 
 ITINERARY = _ROOT / "data" / "derived" / "aircraft" / "itinerary.parquet"
-COHORTS = _ROOT / "site" / "static" / "data" / "cohorts.json"
-REPLAY = _ROOT / "site" / "static" / "data" / "replay.json"
+COHORTS = _site_static() / "cohorts.json"
+REPLAY = _site_static() / "replay.json"
 
 
 def _load(name):

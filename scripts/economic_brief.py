@@ -159,8 +159,27 @@ def brief(rows, events):
                 source="adsb.lol via daily.json and downloads/events.csv", version=1)
 
 
+
+_REPO_ROOT = Path(__file__).resolve().parents[1]
+
+
+def _static_data(site: Path) -> Path:
+    """The static data dir for this build.
+
+    The repo's own site directory follows the active site's bucket
+    (data/sites/<id>/site-static/data). Any other directory is a test fixture
+    that uses the plain site/static/data layout.
+    """
+    if site.resolve() == (_REPO_ROOT / "site").resolve():
+        import sys
+        sys.path.insert(0, str(_REPO_ROOT / "scripts" / "processing"))
+        import siteconfig as _sc
+        return _sc.active_site().static_data
+    return site / "static/data"
+
+
 def publish(site):
-    data = site / "static/data"
+    data = _static_data(site)
     rows = index_daily(json.loads((data / "daily.json").read_text()))
     with (data / "downloads/events.csv").open(encoding="utf-8-sig", newline="") as stream:
         events = event_index(csv.DictReader(stream))

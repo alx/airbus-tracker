@@ -15,8 +15,17 @@ import unittest
 from pathlib import Path
 
 _ROOT = Path(__file__).resolve().parents[1]
+
+
+def _site_static():
+    """The active site's static data dir (each site has its own bucket)."""
+    import sys as _sys
+    _sys.path.insert(0, str(_ROOT / "scripts" / "processing"))
+    import siteconfig as _sc
+    return _sc.active_site().static_data
+
 OUT = _ROOT / "data" / "reference" / "toulouse-airport" / "traffic.json"
-STATIC = _ROOT / "site" / "static" / "data"
+STATIC = _site_static()
 
 
 def _load():

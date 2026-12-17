@@ -75,14 +75,15 @@ class Site:
 
     @property
     def static_root(self) -> Path:
-        """The site's static tree root, served at the site's base path.
+        """The site's own static bucket, served at the site's base path.
 
-        Toulouse keeps the historical site/static. Other sites get their own
-        tree so building or regenerating one site never overwrites another's
-        published files (data/ and api/ both live under here).
+        EVERY site gets its own tree, Toulouse included: no site is the
+        special case that lives in site/static/data. That keeps one rule for
+        all of them and makes it impossible for one site's build to overwrite
+        another's published files. data/ and api/ both live under here.
+
+        site/static keeps only the shared theme assets (css, js, vendor, img).
         """
-        if self.id == "toulouse":
-            return ROOT / "site" / "static"
         return ROOT / "data" / "sites" / self.id / "site-static"
 
     @property

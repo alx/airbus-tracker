@@ -16,7 +16,16 @@ import unittest
 from pathlib import Path
 
 _ROOT = Path(__file__).resolve().parents[1]
-OUT = _ROOT / "site" / "static" / "data" / "new_airframes.json"
+
+
+def _site_static():
+    """The active site's static data dir (each site has its own bucket)."""
+    import sys as _sys
+    _sys.path.insert(0, str(_ROOT / "scripts" / "processing"))
+    import siteconfig as _sc
+    return _sc.active_site().static_data
+
+OUT = _site_static() / "new_airframes.json"
 
 
 class TestNewAirframesData(unittest.TestCase):

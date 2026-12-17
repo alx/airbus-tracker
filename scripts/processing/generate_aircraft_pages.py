@@ -127,7 +127,7 @@ def esc(text):
 def main():
     ac_path = _SITE.static_data / "aircraft.json"
     events_csv = _SITE.derived / "events" / "events.csv"
-    out = ROOT / "site/static/aircraft"
+    out = _SITE.static_root / "aircraft"
 
     if not ac_path.exists():
         print("aircraft.json missing; run export_site_data.py first", file=sys.stderr)
@@ -211,7 +211,7 @@ def main():
             continue
         sitemap.append(f"  <url><loc>{SITE_URL}/aircraft/{icao}/</loc></url>")
     sitemap.append("</urlset>")
-    map_path = ROOT / "site/static/aircraft-sitemap.xml"
+    map_path = _SITE.static_root / "aircraft-sitemap.xml"
     map_path.parent.mkdir(parents=True, exist_ok=True)
     map_path.write_text("\n".join(sitemap) + "\n", encoding="utf-8")
     print(f"wrote {written} aircraft detail pages to {out}")

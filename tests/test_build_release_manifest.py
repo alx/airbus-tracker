@@ -13,7 +13,16 @@ import unittest
 from pathlib import Path
 
 _ROOT = Path(__file__).resolve().parents[1]
-OUT = _ROOT / "site" / "static" / "data" / "release.json"
+
+
+def _site_static():
+    """The active site's static data dir (each site has its own bucket)."""
+    import sys as _sys
+    _sys.path.insert(0, str(_ROOT / "scripts" / "processing"))
+    import siteconfig as _sc
+    return _sc.active_site().static_data
+
+OUT = _site_static() / "release.json"
 
 # The script does `from tiering import ...`, which resolves only when it runs from
 # scripts/processing/. Put that directory on the path so the test can import it
@@ -104,7 +113,7 @@ class TestWrittenManifest(unittest.TestCase):
             for name, entry in self.doc[group].items():
                 self.assertIn("sha256", entry, f"{name} has no checksum")
                 self.assertEqual(len(entry["sha256"]), 64)
-                local = _ROOT / "site" / "static" / "data" / entry["path"]
+                local = _site_static() / entry["path"]
                 self.assertTrue(local.exists(),
                                 f"{name} listed but missing at {local}")
 
@@ -112,7 +121,7 @@ class TestWrittenManifest(unittest.TestCase):
         import hashlib
         for group in ("downloads", "json_feeds"):
             for name, entry in self.doc[group].items():
-                local = _ROOT / "site" / "static" / "data" / entry["path"]
+                local = _site_static() / entry["path"]
                 actual = hashlib.sha256(local.read_bytes()).hexdigest()
                 self.assertEqual(entry["sha256"], actual,
                                  f"{name} checksum does not match its file")

@@ -47,12 +47,12 @@ def build_params() -> str:
     # building one site must not serve another's data. Hugo merges staticDir
     # entries and the LAST wins, so the site's dir comes second to override
     # anything of the same name under static/.
-    if site.id != "toulouse":
-        lines.append(
-            'staticDir = ["static", '
-            + toml_str(str(site.static_root))
-            + "]"
-        )
+    # Every site has its own static bucket; site/static holds only the shared
+    # theme assets. Hugo merges staticDir and the LAST entry wins, so the site
+    # bucket comes second to override anything of the same name under static/.
+    lines.append(
+        'staticDir = ["static", ' + toml_str(str(site.static_root)) + "]"
+    )
     lines += [
         "",
         "[params]",

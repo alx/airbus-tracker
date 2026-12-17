@@ -3,6 +3,7 @@ import csv
 import json
 from collections import defaultdict
 from datetime import timedelta
+from pathlib import Path
 
 DAY = timedelta(days=1)
 GROUPS = {
@@ -145,9 +146,28 @@ def analyse(totals, events):
                 unit="Candidate sightings by ICAO address and UTC date, including possible ground activity")
 
 
+
+_REPO_ROOT = Path(__file__).resolve().parents[1]
+
+
+def _static_data(site: Path) -> Path:
+    """The static data dir for this build.
+
+    The repo's own site directory follows the active site's bucket
+    (data/sites/<id>/site-static/data). Any other directory is a test fixture
+    that uses the plain site/static/data layout.
+    """
+    if site.resolve() == (_REPO_ROOT / "site").resolve():
+        import sys
+        sys.path.insert(0, str(_REPO_ROOT / "scripts" / "processing"))
+        import siteconfig as _sc
+        return _sc.active_site().static_data
+    return site / "static/data"
+
+
 def publish_programmes(site, totals, events):
     report = analyse(totals, events)
-    data = site / "static/data"
+    data = _static_data(site)
     payload = json.dumps(report, allow_nan=False)
     (site / "data/programmes.json").write_text(payload)
     (data / "programmes.json").write_text(payload)
