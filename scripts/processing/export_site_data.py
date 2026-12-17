@@ -32,6 +32,8 @@ import duckdb  # pyright: ignore[reportMissingImports]
 from tiering import add_tier_args, is_public_date, resolve_cutoff
 
 ROOT = Path(__file__).resolve().parents[2]
+from siteconfig import active_site  # site-scoped derived paths
+_SITE = active_site()
 
 
 def read_json(path: Path, default=None):
@@ -268,8 +270,8 @@ def prune_maps(static: Path, cutoff: str | None) -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--derived-dir", default=str(ROOT / "data/derived"))
-    ap.add_argument("--static-dir", default=str(ROOT / "site/static/data"))
+    ap.add_argument("--derived-dir", default=str(_SITE.derived))
+    ap.add_argument("--static-dir", default=str(_SITE.static_data))
     ap.add_argument("--inventory", default=str(
         ROOT / "data/manifests/release_inventory.json"))
     add_tier_args(ap)

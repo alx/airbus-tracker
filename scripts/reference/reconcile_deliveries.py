@@ -87,7 +87,7 @@ def od_files(cutoff: str | None = None) -> list[str]:
     """
     out: list[str] = []
     unreadable: list[str] = []
-    coverage = json.loads((ROOT / "site/static/api/v1/coverage.json").read_text())
+    coverage = json.loads((_site.static_root / "api" / "v1" / "coverage.json").read_text())
     for path in sorted(glob.glob(str(DAILY / "*.parquet"))):
         if ".points." in path:
             continue

@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 # configured default), so this script is not tied to Toulouse.
 from siteconfig import active_site  # noqa: E402
 HOME = active_site().icao
+_SITE = active_site()
 FIELDS = {
     k: pl.String
     for k in [
@@ -189,7 +190,10 @@ def reconstruct(rows):
 
 
 def build(cutoff, root=ROOT):
-    source = root / "data/derived/daily"
+    # For the repo root the active site decides (a second airport has its own
+    # derived tree); an explicit other root is a test fixture using the plain
+    # root-relative layout.
+    source = (_SITE.derived / "daily") if root == ROOT else (root / "data/derived/daily")
     files = daily_files(source, cutoff)
     rules = load_rules(root / "config/classification_rules.yaml")
     families = {r["code"]: r["family"] for r in rules["airbus_types"]}

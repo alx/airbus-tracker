@@ -20,6 +20,8 @@ from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+from siteconfig import active_site  # site-scoped derived paths
+_SITE = active_site()
 
 # Public origin for canonical URLs and the sitemap. Override when the site
 # moves; the default matches the deployed location so generated pages carry a
@@ -123,8 +125,8 @@ def esc(text):
 
 
 def main():
-    ac_path = ROOT / "site/static/data/aircraft.json"
-    events_csv = ROOT / "data/derived/events/events.csv"
+    ac_path = _SITE.static_data / "aircraft.json"
+    events_csv = _SITE.derived / "events" / "events.csv"
     out = ROOT / "site/static/aircraft"
 
     if not ac_path.exists():
@@ -140,7 +142,7 @@ def main():
     # observations outside Toulouse). Loaded once and embedded per page: the
     # full itineraries.json is ~2 MB, far too heavy for a single detail page.
     itinerary: dict[str, dict] = {}
-    itin_path = ROOT / "site/static/data/itineraries.json"
+    itin_path = _SITE.static_data / "itineraries.json"
     if itin_path.exists():
         try:
             itin_doc = json.loads(itin_path.read_text(encoding="utf-8"))

@@ -71,7 +71,7 @@ def replayable_days(
     ready: list[Path] = []
     blocked: list[dict] = []
     withheld_count = 0
-    coverage = json.loads((ROOT / "site/static/api/v1/coverage.json").read_text())
+    coverage = json.loads((_SITE.static_root / "api" / "v1" / "coverage.json").read_text())
     for path in day_files():
         day = path.name[:10]
         if not is_public_date(day, cutoff):

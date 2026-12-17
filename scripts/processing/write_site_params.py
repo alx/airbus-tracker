@@ -50,7 +50,7 @@ def build_params() -> str:
     if site.id != "toulouse":
         lines.append(
             'staticDir = ["static", '
-            + toml_str(str(site.static_data))
+            + toml_str(str(site.static_root))
             + "]"
         )
     lines += [

@@ -26,6 +26,8 @@ import polars as pl  # pyright: ignore[reportMissingImports]
 from tiering import add_tier_args, resolve_cutoff
 
 ROOT = Path(__file__).resolve().parents[2]
+from siteconfig import active_site  # site-scoped derived paths
+_SITE = active_site()
 
 # Rolling window (days) for the "new aircraft" metric. An aircraft counts as
 # newly-observed on a day when it was NOT seen in the preceding BASELINE_DAYS
@@ -238,10 +240,10 @@ def compute(daily_dir: Path, registry_path: Path,
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--daily-dir", default=str(ROOT / "data/derived/daily"))
+    ap.add_argument("--daily-dir", default=str(_SITE.derived / "daily"))
     ap.add_argument("--registry", default=str(
-        ROOT / "data/derived/aircraft/registry.parquet"))
-    ap.add_argument("--out-dir", default=str(ROOT / "data/derived"))
+        _SITE.derived / "aircraft" / "registry.parquet"))
+    ap.add_argument("--out-dir", default=str(_SITE.derived))
     add_tier_args(ap)
     args = ap.parse_args()
 

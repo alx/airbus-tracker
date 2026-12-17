@@ -24,6 +24,8 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+from siteconfig import active_site  # site-scoped derived paths
+_SITE = active_site()
 
 REQUIRED_REGISTRY_COLS = {
     "icao", "registration", "actype", "category", "confidence",
@@ -188,7 +190,7 @@ def main() -> int:
     import duckdb  # pyright: ignore[reportMissingImports]
 
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--derived-dir", default=str(ROOT / "data/derived"))
+    ap.add_argument("--derived-dir", default=str(_SITE.derived))
     ap.add_argument("--build-dir", default=str(ROOT / "dist/public"),
                     help="public build output to gate for recent-window leaks")
     ap.add_argument("--subscriber-dir", default=str(ROOT / "dist/subscriber"),

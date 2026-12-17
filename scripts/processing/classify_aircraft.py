@@ -38,6 +38,8 @@ import yaml
 from tiering import add_tier_args, resolve_cutoff
 
 ROOT = Path(__file__).resolve().parents[2]
+from siteconfig import active_site  # site-scoped derived paths
+_SITE = active_site()
 
 CATEGORIES = ("test_candidate", "beluga", "airbus_type", "other")
 CONFIDENCES = ("CONFIRMED", "HIGH", "PROBABLE", "POSSIBLE", "UNKNOWN")
@@ -299,10 +301,10 @@ def build_registry(files: list[Path], con: duckdb.DuckDBPyConnection) -> list[di
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--daily-dir", default=str(ROOT / "data/derived/daily"),
+    ap.add_argument("--daily-dir", default=str(_SITE.derived / "daily"),
                     help="directory holding the daily tier parquet files")
     ap.add_argument("--rules", default=str(ROOT / "config/classification_rules.yaml"))
-    ap.add_argument("--out-dir", default=str(ROOT / "data/derived/aircraft"))
+    ap.add_argument("--out-dir", default=str(_SITE.derived / "aircraft"))
     add_tier_args(ap)
     args = ap.parse_args()
 

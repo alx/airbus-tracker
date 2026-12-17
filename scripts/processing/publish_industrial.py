@@ -11,7 +11,10 @@ from statistics import mean
 import polars as pl
 from flight_legs import ROOT, build
 from industrial import analyze, parse, shift
+from siteconfig import active_site
 from tiering import add_tier_args, resolve_cutoff
+
+_SITE = active_site()
 
 
 def dump(path, obj):
@@ -125,8 +128,12 @@ def publish(tier, cutoff, root=ROOT):
     result["methodology"] = "lfbo-1"
     result["attribution"] = "Derived from adsb.lol historical archives, ODbL 1.0"
     end = result["as_of"]
-    derived = root / "data/derived"
-    static = root / "site/static"
+    # Same rule: the repo root follows the active site; a test fixture root
+    # keeps the plain root-relative layout.
+    if root == ROOT:
+        derived, static = _SITE.derived, _SITE.static_root
+    else:
+        derived, static = root / "data/derived", root / "site/static"
     api = static / "api/v1"
     for folder in (
         api / "movements",

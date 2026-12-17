@@ -19,6 +19,8 @@ from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+from siteconfig import active_site  # site-scoped derived paths
+_SITE = active_site()
 GAP_S = 900       # split flights on gaps > 15 min
 TOL_DEG = 0.0004  # Douglas-Peucker tolerance (~40 m at Toulouse latitude)
 MAX_PTS = 250     # cap points per exported track
@@ -79,9 +81,9 @@ def main():
     # of module scope lets the pure helpers be unit-tested without duckdb present.
     import duckdb  # pyright: ignore[reportMissingImports]
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--daily-dir", default=str(ROOT / "data/derived/daily"))
-    ap.add_argument("--registry", default=str(ROOT / "data/derived/aircraft/registry.parquet"))
-    ap.add_argument("--out-dir", default=str(ROOT / "site/static/data/maps"))
+    ap.add_argument("--daily-dir", default=str(_SITE.derived / "daily"))
+    ap.add_argument("--registry", default=str(_SITE.derived / "aircraft" / "registry.parquet"))
+    ap.add_argument("--out-dir", default=str(_SITE.static_data / "maps"))
     from tiering import add_tier_args, resolve_cutoff
     args = add_tier_args(ap).parse_args()
     cutoff = resolve_cutoff(args)

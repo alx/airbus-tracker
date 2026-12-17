@@ -33,6 +33,8 @@ from calculate_metrics import looks_like_flight
 from tiering import add_tier_args, resolve_cutoff
 
 ROOT = Path(__file__).resolve().parents[2]
+from siteconfig import active_site  # site-scoped derived paths
+_SITE = active_site()
 
 AREA_LABEL = "Toulouse-Blagnac observation area (30 km radius, LFBO centre)"
 
@@ -155,10 +157,10 @@ def build_events(daily_dir: Path, registry: dict[str, dict],
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--daily-dir", default=str(ROOT / "data/derived/daily"))
+    ap.add_argument("--daily-dir", default=str(_SITE.derived / "daily"))
     ap.add_argument("--registry", default=str(
-        ROOT / "data/derived/aircraft/registry.parquet"))
-    ap.add_argument("--out-dir", default=str(ROOT / "data/derived/events"))
+        _SITE.derived / "aircraft" / "registry.parquet"))
+    ap.add_argument("--out-dir", default=str(_SITE.derived / "events"))
     add_tier_args(ap)
     args = ap.parse_args()
 
