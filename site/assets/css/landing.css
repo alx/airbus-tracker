@@ -35,3 +35,13 @@
   #landing .paths { align-items: flex-start; flex-direction: column; }
   #landing .hero { padding-block: 24px 18px; }
 }
+
+/* Portal: every subsection link is a primary-coloured button. */
+.portal .paths { gap: 10px; flex-wrap: wrap; }
+.portal .paths a {
+  display: inline-block; padding: 10px 16px; border-radius: 6px;
+  border: 1px solid var(--accent); color: var(--accent);
+  font-weight: 600; font-size: 14px;
+}
+.portal .paths a:hover { background: var(--accent); color: #fff; text-decoration: none; }
+.portal .paths a:first-child { background: var(--accent); color: #fff; }

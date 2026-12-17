@@ -30,6 +30,9 @@ def _subpath() -> str:
 
 
 SUBPATH = _subpath()
+# The portal level above the site: the brand links to it on purpose, so a link
+# there is not "escaping to the domain root".
+PORTAL = SUBPATH.rstrip("/").rsplit("/", 1)[0] + "/"
 
 
 def _hugo() -> str | None:
@@ -74,7 +77,8 @@ class TestNoLinksEscapeTheSubpath(unittest.TestCase):
             html = page.read_text(errors="ignore")
             for m in re.finditer(r'href=(["\']?)(/[^"\'> ]+)', html):
                 url = m.group(2)
-                if url.startswith("//") or url.startswith(SUBPATH):
+                if (url.startswith("//") or url.startswith(SUBPATH)
+                        or url.startswith(PORTAL)):
                     continue
                 bad.setdefault(url, page.relative_to(root).as_posix())
 

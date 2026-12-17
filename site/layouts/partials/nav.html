@@ -5,8 +5,16 @@
         <path d="M1 24 33 4 22 28l-6-8Z" fill="#2044ad"/>
         <path d="M8 29 16 20 33 4 12 19Z" fill="#789eef"/>
       </svg>
-      <strong>{{ .Site.Params.siteName }} <span>Airbus Tracker</span></strong>
+      {{ if .Site.Params.portal }}
+      <strong>Airbus Monitoring</strong>
+      {{ else }}
+      <strong>{{ .Site.Params.siteName }}</strong>
+      {{ end }}
     </a>
+    {{ if not .Site.Params.portal }}
+    {{/* The Location links to the site root (above); this links to the portal. */}}
+    <a class="brand-portal" href="{{ .Site.Params.portalPath | relURL }}">Airbus Monitoring</a>
+    {{ end }}
     <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
     {{ if .Site.Params.portal }}
     {{/* The portal lists sites; the site-only links (activity, aircraft, map...)

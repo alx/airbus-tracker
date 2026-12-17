@@ -10,7 +10,7 @@
 
 baseURL = "/"
 languageCode = "en-gb"
-title = "Toulouse Airbus Industrial Flow Tracker"
+title = "Toulouse Airbus Monitoring"
 timeZone = "Europe/Paris"
 
 # Data files are loaded client-side from static/data/*.json, so Hugo's own
@@ -30,6 +30,7 @@ enableGitInfo = false
   # `hugo` build (dev, tests) still renders: the `param` shortcode errors on a
   # missing key, so the keys must always be present.
   siteId = "toulouse"
+  portalPath = "/airbus-monitoring/"
   siteName = "Toulouse"
   airportName = "Toulouse-Blagnac"
   icao = "LFBO"

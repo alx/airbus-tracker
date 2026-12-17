@@ -1,45 +1,64 @@
 {{ define "main" }}
 {{/* The multi-site landing. Same chrome as the sites it lists (head, nav,
-     footer, site.css); each location gets its own #landing section. */}}
-<section class="hero">
-  <div class="wrap">
+     footer, site.css), and the same chart as a site landing page (landing.css):
+     per location, the "Latest N days" signals and their weekly trend bars. */}}
+{{ $css := resources.Get "css/landing.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}">
+<div class="wrap portal" id="landing">
+  <header class="hero">
     <p class="hero-kicker">Airbus industrial monitoring</p>
     <h1>Airbus Monitoring</h1>
     <p class="hero-sub">ADS-B derived observation of Airbus industrial activity, by
       site. Independent research: not affiliated with, endorsed by, or operated
       by Airbus or any airport.</p>
-  </div>
-</section>
+  </header>
 
-{{ range hugo.Data.portal.sites }}
-<section class="section" id="landing-{{ .id }}" aria-labelledby="h-{{ .id }}">
-  <div class="wrap">
-    <h2 id="h-{{ .id }}" class="section-h">{{ .name }} <span>{{ .icao }}</span></h2>
-    <p class="section-note">{{ delimit .programmes ", " }}</p>
-    {{ if .has_data }}
-      <div class="card-grid">
-        {{ range .stats.cards }}
-        <div class="card" role="listitem">
-          <span class="card-label">{{ .label }}</span>
-          <span class="card-value">{{ .value }}</span>
-        </div>
+  {{ range hugo.Data.portal.sites }}
+  <section id="landing-{{ .id }}" aria-labelledby="h-{{ .id }}">
+    <div class="period">
+      <h2 id="h-{{ .id }}"><a href="{{ .base_path }}">{{ .name }}</a> <span>{{ .icao }}</span></h2>
+      <span>{{ delimit .programmes ", " }}</span>
+    </div>
+    {{ $site := . }}
+    {{ with .economy }}
+    <div class="signals">
+      {{/* Beluga is Toulouse-only: only show that metric where the site has it. */}}
+      {{ $n := 1 }}{{ if $site.beluga }}{{ $n = 2 }}{{ end }}
+      {{ range $i, $m := first $n .metrics }}
+        {{ if or (eq $i 0) (eq $m.key "beluga_movements") }}
+        <article>
+          <h3>{{ if eq $m.key "beluga_movements" }}Beluga flights · aircraft-days{{ else }}Candidate tests · aircraft-days{{ end }}</h3>
+          <div class="value"><strong>{{ if ne .current nil }}{{ .current }}{{ else }}—{{ end }}</strong>
+            {{ if ne .delta nil }}
+              <span>{{ if gt .delta 0 }}↑{{ else if lt .delta 0 }}↓{{ end }}
+                {{ if eq .delta 0.0 }}Unchanged{{ else if ne .pct nil }}{{ printf "%+.1f%%" .pct }}{{ else }}+{{ .delta }}{{ end }}
+                vs {{ .prior }} the week before</span>
+            {{ else }}<span>Incomplete comparison</span>{{ end }}
+          </div>
+          <div class="trend" aria-hidden="true">
+            {{ range .weeks }}
+              {{ if ne .total nil }}<i title="Week ending {{ .end }} · {{ .total }}" style="height:{{ div (mul 100 .total) $m.peak }}%"></i>
+              {{ else }}<i class="missing" title="Incomplete week"></i>{{ end }}
+            {{ end }}
+          </div>
+        </article>
         {{ end }}
-      </div>
-      <p class="section-note">
-        Observed {{ .stats.first }} – {{ .stats.last }}{{ with .stats.coverage }} · {{ . }}% coverage{{ end }}
-      </p>
+      {{ end }}
+    </div>
+    <p class="note">Latest {{ .days }} days, {{ .start }} – {{ .end }} UTC. The last two bars show the previous week and the latest week.</p>
     {{ else }}
-      <p class="section-note">No data ingested yet.</p>
+    <p class="note">No activity data ingested yet.</p>
     {{ end }}
-    <nav aria-label="Explore {{ .name }}" class="paths">
-      <a href="{{ .base_path }}">Open the {{ .short_name }} tracker →</a>
-      <a href="{{ .base_path }}briefing/">Full briefing</a>
+
+    <nav class="paths" aria-label="Explore {{ .name }}">
+      <a href="{{ .base_path }}">Open {{ .short_name }}</a>
+      <a href="{{ .base_path }}briefing/">Briefing</a>
+      <a href="{{ .base_path }}programmes/">Programmes</a>
       <a href="{{ .base_path }}data/">Data</a>
       <a href="{{ .base_path }}methodology/">Methodology</a>
     </nav>
-  </div>
-</section>
-{{ end }}
-
+  </section>
+  {{ end }}
+</div>
 {{ partial "cta-newsletter.html" . }}
 {{ end }}

@@ -52,6 +52,31 @@ def site_stats(site) -> dict | None:
     }
 
 
+def site_economy(site) -> dict | None:
+    """The 7-day window from the site's economy data, for the landing chart.
+
+    Same shape the site landing renders (site/layouts/index.html): the
+    'Latest N days' signals and their weekly trend bars.
+    """
+    path = site.hugo_data / "economy.json"
+    if not path.exists():
+        return None
+    try:
+        doc = json.loads(path.read_text())
+    except (OSError, json.JSONDecodeError):
+        return None
+    windows = doc.get("windows") or []
+    window = next((w for w in windows if w.get("days") == 7), None)
+    if not window:
+        return None
+    return {
+        "days": window.get("days"),
+        "start": window.get("start"),
+        "end": window.get("end"),
+        "metrics": window.get("metrics", []),
+    }
+
+
 def main() -> int:
     # Toulouse first (the original, most complete site), then the rest.
     ids = sorted(sc.site_ids(), key=lambda x: (x != "toulouse", x))
@@ -59,6 +84,7 @@ def main() -> int:
     for sid in ids:
         site = sc.load_site(sid)
         stats = site_stats(site)
+        economy = site_economy(site)
         sites.append({
             "id": site.id,
             "name": site.name,
@@ -69,6 +95,7 @@ def main() -> int:
             "beluga": site.beluga,
             "has_data": stats is not None,
             "stats": stats,
+            "economy": economy,
         })
 
     OUT.parent.mkdir(parents=True, exist_ok=True)

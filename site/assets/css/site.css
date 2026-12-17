@@ -376,3 +376,11 @@ body { font-variant-numeric: tabular-nums; }
   .chart-controls .chip { padding:8px 6px; }
   .page-content { overflow-x:auto; }
 }
+
+/* Portal link beside the site brand (Location -> site root, this -> portal). */
+.brand-portal {
+  margin-left: 4px; padding: 4px 10px; border-radius: 6px;
+  font-size: 13px; font-weight: 600; color: var(--accent);
+  border: 1px solid var(--border); white-space: nowrap;
+}
+.brand-portal:hover { background: var(--bg-alt); text-decoration: none; }
