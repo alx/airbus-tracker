@@ -117,23 +117,29 @@ aircraft-pages: venv
 test: venv
 	$(PY) -m unittest discover -s tests -v
 
-site:
-	cd $(SITE) && $(HUGO) --gc --minify
+site: site-params
+	cd $(SITE) && $(HUGO) --gc --minify --config hugo.toml,site-params.toml
+
+# Per-site Hugo params (title, timezone, airport label, coords) generated from
+# config/sites.yaml, so a second airport is configuration rather than a fork.
+# The file is gitignored: it is generated per build, like the data JSON.
+site-params: venv
+	$(PY) scripts/processing/write_site_params.py
 
 # Gating builds (epic org-n8x6): each tier runs the full aggregate+export
 # chain with its own cutoff, then builds to dist/<tier>. Sequential only -
 # the derived dir and static tree are shared between the two passes.
-tier-public:
+tier-public: site-params
 	$(MAKE) aggregate TIER=public
 	$(MAKE) export TIER=public
 	@rm -rf dist/public
-	@cd $(SITE) && $(HUGO) --gc --minify --baseURL "$(PROD_BASE_URL)" --destination ../dist/public
+	@cd $(SITE) && $(HUGO) --gc --minify --config hugo.toml,site-params.toml --baseURL "$(PROD_BASE_URL)" --destination ../dist/public
 
-tier-subscriber:
+tier-subscriber: site-params
 	$(MAKE) aggregate TIER=subscriber
 	$(MAKE) export TIER=subscriber
 	@rm -rf dist/subscriber
-	@cd $(SITE) && $(HUGO) --gc --minify --baseURL "$(PROD_BASE_URL)" --destination ../dist/subscriber
+	@cd $(SITE) && $(HUGO) --gc --minify --config hugo.toml,site-params.toml --baseURL "$(PROD_BASE_URL)" --destination ../dist/subscriber
 
 tiers: tier-public tier-subscriber
 
@@ -143,8 +149,8 @@ daily-update:
 daily-update-dry:
 	./scripts/daily_update.sh --dry-run
 
-serve:
-	cd $(SITE) && $(HUGO) server --bind 0.0.0.0 --port 1314
+serve: site-params
+	cd $(SITE) && $(HUGO) server --bind 0.0.0.0 --port 1314 --config hugo.toml,site-params.toml
 
 validate: venv
 	$(PY) scripts/validation/validate_data.py

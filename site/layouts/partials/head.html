@@ -24,6 +24,22 @@
      section pages was previously unaddressed. */}}
 <link rel="canonical" href="{{ .Permalink }}">
 <script>window.SITE_BASE = "{{ (urls.Parse .Site.BaseURL).Path }}";</script>
+<script>
+  // Site identity, so the client does not hardcode a location. Generated from
+  // config/sites.yaml via site/site-params.toml.
+  window.SITE_META = {
+    id: "{{ .Site.Params.siteId }}",
+    name: "{{ .Site.Params.siteName }}",
+    airportName: "{{ .Site.Params.airportName }}",
+    icao: "{{ .Site.Params.icao }}",
+    lat: {{ .Site.Params.lat }},
+    lon: {{ .Site.Params.lon }},
+    radiusKm: {{ .Site.Params.radiusKm }},
+    timezone: "{{ .Site.Params.timezone }}",
+    utcOffsetStandard: "{{ .Site.Params.utcOffsetStandard }}",
+    utcOffsetDst: "{{ .Site.Params.utcOffsetDst }}"
+  };
+</script>
 <!-- Google tag (gtag.js) — same property as girard-davila.net -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-7D47B90KEJ"></script>
 <script>

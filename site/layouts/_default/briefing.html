@@ -1,9 +1,9 @@
 {{ define "main" }}
 <section class="hero">
   <div class="wrap">
-    <p class="hero-kicker">Toulouse–Blagnac <span>LFBO</span></p>
-    <h1>Toulouse industrial briefing</h1>
-    <p class="hero-sub">Compare test activity and Beluga logistics with the wider traffic around Toulouse–Blagnac.</p>
+    <p class="hero-kicker">{{ .Site.Params.airportName }} <span>{{ .Site.Params.icao }}</span></p>
+    <h1>{{ .Site.Params.siteName }} industrial briefing</h1>
+    <p class="hero-sub">Compare test activity and Beluga logistics with the wider traffic around {{ .Site.Params.airportName }}.</p>
   </div>
 </section>
 {{ with hugo.Data.economy }}{{ partial "economic-brief.html" . }}{{ end }}
@@ -83,8 +83,8 @@
         <p class="analytics-card-note">Fleet test-activity days per month; months flagged as surges are highlighted.</p>
       </div>
       <div class="analytics-card">
-        <h3 class="analytics-card-h">Aircraft first observed in Toulouse</h3>
-        <div class="chart-box"><canvas id="chart-new-airframes" role="img" aria-label="Monthly aircraft first observed in Toulouse"></canvas></div>
+        <h3 class="analytics-card-h">Aircraft first observed in {{ .Site.Params.siteName }}</h3>
+        <div class="chart-box"><canvas id="chart-new-airframes" role="img" aria-label="Monthly aircraft first observed in {{ .Site.Params.siteName }}"></canvas></div>
         <p class="analytics-card-note">Aircraft first observed per month, after the baseline window. This is a first observation in our ADS-B archive — it does not prove an aircraft is newly built.</p>
       </div>
       <div class="analytics-card">

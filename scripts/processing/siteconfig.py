@@ -41,6 +41,7 @@ class Site:
 
     id: str
     name: str
+    short_name: str
     icao: str
     lat: float
     lon: float
@@ -134,6 +135,7 @@ def load_site(site_id: str) -> Site:
     return Site(
         id=site_id,
         name=raw["name"],
+        short_name=raw.get("short_name", raw["name"]),
         icao=raw["icao"],
         lat=_num(raw, "lat", site_id),
         lon=_num(raw, "lon", site_id),

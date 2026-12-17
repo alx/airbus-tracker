@@ -15,6 +15,12 @@
   // "/toulouse-airbus-tracker/" in prod; strip any leading slash on the
   // input so both "/aircraft/" and "aircraft/" resolve under BASE.
   var BASE = window.SITE_BASE || "/";
+  // Site identity, injected by head.html from config/sites.yaml. Falls back to
+  // Toulouse so a dev build without the params file still renders.
+  var SITE = window.SITE_META || {
+    name: "Toulouse", airportName: "Toulouse-Blagnac", icao: "LFBO",
+    lat: 43.6291, lon: 1.3638, radiusKm: 30
+  };
   function siteUrl(path) {
     return BASE + String(path == null ? "" : path).replace(/^\//, "");
   }
@@ -247,7 +253,7 @@
       var sighting = activeSeries === "new_aircraft";
       units.textContent = (sighting ? "Aircraft newly seen in the past 30 days" :
         activeSeries === "test_flight_candidates" ? "Aircraft showing signs of test activity" :
-        activeSeries === "beluga_movements" ? "Beluga freighters observed near Toulouse" :
+        activeSeries === "beluga_movements" ? "Beluga freighters observed near " + SITE.name :
         "Test and logistics aircraft observed")
         + (granularity === "daily" ? " per day, with a seven-day average." : ". " + (sighting ? "Sightings" : "Aircraft-days") + " summed by " + (granularity === "weekly" ? "week." : "month."));
     }
@@ -471,7 +477,7 @@
     ["first_seen", "First local observation"],
     ["last_seen", "Last local observation"],
     ["active_days", "Active days"],
-    ["local_days", "Days with Toulouse presence"],
+    ["local_days", "Days with " + SITE.name + " presence"],
     ["n_periods", "Lifecycle periods"],
     ["n_departures", "Departures"],
     ["n_arrivals", "Arrivals"],
@@ -643,9 +649,9 @@
       host.appendChild(status);
       var map = L.map(mapDiv).setView([43.6291, 1.3638], 11);
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors', maxZoom: 19 }).addTo(map);
-      L.circle([43.6291, 1.3638], { radius: 5000, color: "#2957bb", fillOpacity: 0.06, weight: 1 }).addTo(map);
-      L.circle([43.6291, 1.3638], { radius: 30000, color: "#b45412", fillOpacity: 0.03, weight: 1, dashArray: "6 6" }).addTo(map);
-      L.circleMarker([43.6291, 1.3638], { radius: 6, color: "#2957bb", fillColor: "#2957bb", fillOpacity: 0.9 }).addTo(map).bindPopup("Toulouse-Blagnac (LFBO)");
+      L.circle([SITE.lat, SITE.lon], { radius: 5000, color: "#2957bb", fillOpacity: 0.06, weight: 1 }).addTo(map);
+      L.circle([SITE.lat, SITE.lon], { radius: 30000, color: "#b45412", fillOpacity: 0.03, weight: 1, dashArray: "6 6" }).addTo(map);
+      L.circleMarker([SITE.lat, SITE.lon], { radius: 6, color: "#2957bb", fillColor: "#2957bb", fillOpacity: 0.9 }).addTo(map).bindPopup(SITE.airportName + " (" + SITE.icao + ")");
       var layer = L.layerGroup().addTo(map);
       function render(date) {
         layer.clearLayers();

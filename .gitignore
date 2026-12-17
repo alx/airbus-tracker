@@ -38,3 +38,6 @@ site/static/aircraft-sitemap.xml
 # Generated per-tier industrial feeds and optional local enrichment inputs.
 site/static/api/v1/
 data/reference/industrial.json
+
+# Generated per build from config/sites.yaml (see make site-params).
+site/site-params.toml

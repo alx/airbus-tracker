@@ -33,7 +33,7 @@
     </div>
     <p class="footer-meta">
       <strong>Independent research project.</strong> Not affiliated with, endorsed
-      by, or operated by Airbus or Toulouse-Blagnac Airport.
+      by, or operated by Airbus or {{ .Site.Params.airportName }} Airport.
       {{ if not .IsHome }}· {{ .Title }}{{ end }}
       · <a href="{{ "privacy/" | relURL }}">Privacy notice</a>
       · Built as a static site; no runtime backend.

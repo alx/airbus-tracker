@@ -27,6 +27,7 @@ default_site: toulouse
 sites:
   toulouse:
     name: "Toulouse-Blagnac"
+    short_name: "Toulouse"
     icao: LFBO
     lat: 43.6291
     lon: 1.3638
@@ -41,6 +42,7 @@ sites:
 
   mirabel:
     name: "Montréal-Mirabel"
+    short_name: "Mirabel"
     icao: CYMX
     lat: 45.6795
     lon: -74.0387
@@ -60,6 +62,7 @@ sites:
   # Mobile Regional (KMOB), which is ~20 km away.
   mobile:
     name: "Mobile, Alabama"
+    short_name: "Mobile"
     icao: KBFM
     lat: 30.6268
     lon: -88.0681

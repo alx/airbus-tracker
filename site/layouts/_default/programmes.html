@@ -3,7 +3,7 @@
 <link rel="stylesheet" href="{{ $css.RelPermalink }}">
 <div class="wrap programmes">
   <header class="hero">
-    <p class="hero-kicker">LFBO · Toulouse–Blagnac</p>
+    <p class="hero-kicker">{{ .Site.Params.icao }} · {{ .Site.Params.airportName }}</p>
     <h1>Aircraft programmes</h1>
     <p class="hero-sub">How many test candidates were observed, and how often did they appear again?</p>
   </header>
@@ -121,7 +121,7 @@
     </table></div>{{ end }}
   </details>
   <h2>Interpretation and data</h2>
-  <p>These are candidate test observations around Toulouse. A start can be a returning test aircraft. Silence cannot confirm delivery, and repeat activity cannot establish a delay. Addresses can change or be reused.</p>
+  <p>These are candidate test observations around {{ .Site.Params.siteName }}. A start can be a returning test aircraft. Silence cannot confirm delivery, and repeat activity cannot establish a delay. Addresses can change or be reused.</p>
   <p>{{ range $name, $codes := .groups }}<b>{{ $name }}</b> {{ delimit $codes ", " }}. {{ end }}Unmapped or conflicting families within a window go into Other / uncertain. Follow-up uses the type at the start. Weekly groups can differ from 28-day groups.</p>
   <p>adsb.lol · ODbL 1.0 · <a href="{{ "data/programme-weeks.csv" | relURL }}">Weekly CSV</a> · <a href="{{ "data/programmes.json" | relURL }}">Full JSON</a> · <a href="{{ "methodology/" | relURL }}">Methodology</a></p>
   {{ else }}<p>Programme comparisons require a Pages build with daily summaries and test events.</p>{{ end }}

@@ -3,8 +3,8 @@
 <link rel="stylesheet" href="{{ $css.RelPermalink }}">
 <div class="wrap" id="landing">
   <header class="hero">
-    <p class="hero-kicker">Toulouse–Blagnac <span>LFBO</span></p>
-    <h1>Airbus activity in Toulouse</h1>
+    <p class="hero-kicker">{{ .Site.Params.airportName }} <span>{{ .Site.Params.icao }}</span></p>
+    <h1>Airbus activity in {{ .Site.Params.siteName }}</h1>
     <p class="hero-sub">Independent tracking of flight testing and Beluga logistics using public ADS-B observations.</p>
   </header>
   {{ with hugo.Data.economy }}
