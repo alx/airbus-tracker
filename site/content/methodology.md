@@ -93,6 +93,16 @@ rhythm of observed ferry-outs tracks Airbus's published delivery rhythm. That
 comparison is reported as a statement about **this dataset's coverage**, never as
 a verdict on Airbus's numbers, and it is labelled as such wherever it appears.
 
+## Time zone
+
+Every timestamp on this site is **UTC**. Daily figures are grouped by UTC date,
+so a "day" means the same thing at every site and stays comparable with the
+adsb.lol archive, which is keyed on UTC dates.
+
+This site's local time zone is **{{< param "timezone" >}}**
+(UTC{{< param "utcOffsetStandard" >}} in winter, UTC{{< param "utcOffsetDst" >}} in summer).
+Local time is only ever shown with its zone, never on its own.
+
 ## Update frequency
 
 The archive publishes one release per day. The site is regenerated after each
