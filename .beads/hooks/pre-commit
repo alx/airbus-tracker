@@ -1,4 +1,12 @@
 #!/usr/bin/env sh
+(
+    set -e
+    user_dir=$(mktemp -d "$(dirname "$0")/.ael-pre-commit.XXXXXXXX")
+    trap 'rm -rf "$user_dir"' EXIT
+    trap 'exit 1' HUP INT TERM
+    user_hook="$user_dir/$(basename "$0")"
+    head -c 2081 > "$user_hook" <<'AEL_ORIGINAL_HOOK'
+#!/usr/bin/env sh
 # --- BEGIN BEADS INTEGRATION v1.3.0 ---
 # This section is managed by beads. Do not remove these markers.
 if command -v bd >/dev/null 2>&1; then
@@ -57,3 +65,84 @@ if command -v bd >/dev/null 2>&1; then
   if [ "$_bd_exit" -ne 0 ]; then exit "$_bd_exit"; fi
 fi
 # --- END BEADS INTEGRATION v1.3.0 ---
+
+AEL_ORIGINAL_HOOK
+    chmod u+x "$user_hook"
+    "$user_hook" "$@"
+)
+ael_user_status=$?
+[ "$ael_user_status" -eq 0 ] || exit "$ael_user_status"
+# >>> ael-pre-commit >>>
+# ael-original-script: 2081 AEL_ORIGINAL_HOOK
+(
+    set -e
+    git_env=$(git rev-parse --local-env-vars)
+    # `git -c ael.allowSpecEdit=true commit` accepts a `.ael/` change; read it before `unset`.
+    allow_spec_edit=$(git config --type=bool --get ael.allowSpecEdit || true)
+    checkout=$(git rev-parse --show-toplevel)
+    common=$(git rev-parse --path-format=absolute --git-common-dir)
+    objects=$(git rev-parse --path-format=absolute --git-path objects)
+    index=$(git rev-parse --path-format=absolute --git-path index)
+    format=$(git rev-parse --show-object-format)
+    tmp=$(mktemp -d)
+    trap 'rm -rf "$tmp"' EXIT
+    trap 'exit 1' HUP INT TERM
+    snapshot=$(cd "$tmp" && pwd -P)/worktree
+    if [ -f "$index" ]; then
+        cp "$index" "$tmp/index"
+    fi
+    tree=$(GIT_INDEX_FILE="$tmp/index" git write-tree)
+    if ! head=$(git rev-parse --verify --quiet HEAD); then
+        head="ref: $(git symbolic-ref HEAD)"
+    fi
+    unset $git_env
+    git init --quiet --template= --object-format="$format" "$snapshot"
+    mkdir -p "$snapshot/.git/info"
+    printf '%s\n' '* -text -eol -filter -ident -working-tree-encoding -crlf' > "$snapshot/.git/info/attributes"
+    GIT_OBJECT_DIRECTORY="$objects" git -C "$snapshot" read-tree "$tree"
+    GIT_OBJECT_DIRECTORY="$objects" git -C "$snapshot" -c core.symlinks=true \
+        checkout-index --all --prefix="$snapshot/"
+    printf '%s\n' "$common" > "$snapshot/.git/commondir"
+    printf '%s\n' "$head" > "$snapshot/.git/HEAD"
+    set --
+    base_has_spec=false
+    if GIT_OBJECT_DIRECTORY="$objects" git -C "$snapshot" ls-tree -r --name-only HEAD -- .ael 2>/dev/null \
+        | grep -v '^\.ael/\.gen/' | grep -q '\.k$'; then
+        base_has_spec=true
+    fi
+    staged_has_spec=false
+    if GIT_OBJECT_DIRECTORY="$objects" git -C "$snapshot" ls-tree -r --name-only "$tree" -- .ael 2>/dev/null \
+        | grep -v '^\.ael/\.gen/' | grep -q '\.k$'; then
+        staged_has_spec=true
+    fi
+    if [ "$base_has_spec" = false ]; then
+        [ "$staged_has_spec" = true ] || exit 0
+        set -- --strict
+    fi
+    export AEL_WORKSPACE_ROOT="$checkout"
+    status=0
+    ael --no-daemon --root "$snapshot" check "$@" </dev/null >"$tmp/check.out" 2>&1 || status=$?
+    # Exit 3 means the commit changes `.ael/` against a base that has it.
+    if [ "$status" -ne 3 ]; then
+        cat "$tmp/check.out"
+        exit "$status"
+    fi
+    if [ "$allow_spec_edit" != true ]; then
+        cat "$tmp/check.out"
+        if [ -t 2 ] && ( : </dev/tty ) 2>/dev/null; then
+            printf 'This commit changes .ael/. Allow spec edit? [y/N] ' >&2
+            read -r answer </dev/tty || answer=
+            case $answer in
+                [yY] | [yY][eE][sS]) ;;
+                *) exit 3 ;;
+            esac
+        else
+            echo 'ael: spec/readonly. Ask the user to review intentional changes.' >&2
+            exit 3
+        fi
+    fi
+    ael --no-daemon --root "$snapshot" check --allow-spec-edit --strict
+)
+ael_status=$?
+[ "$ael_status" -eq 0 ] || exit "$ael_status" # ael-managed-hook:ea85c45a763d61db
+# <<< ael-pre-commit <<<

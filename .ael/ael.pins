@@ -1,0 +1,97 @@
+{
+  "entities": {
+    "invariant.public_tier_excludes_recent_window": {
+      "verifier_symbols": {
+        "tests::test_no_leak::TestScanBuildForLeaks::test_cutoff_day_itself_is_a_leak": {
+          "file": "tests/test_no_leak.py",
+          "signature_hash": "bd87635d41ca01b91e5269f9f24e6a8a18e62047fae00dbb6e9d02775d605091",
+          "body_hash": "eb97ce6135d35e98b67fc42525859d51d374c75a2af2816be1d00de9e56b2cdd"
+        },
+        "tests::test_no_leak::TestScanBuildForLeaks::test_json_date_leak_detected": {
+          "file": "tests/test_no_leak.py",
+          "signature_hash": "98918aabf337e5a352379efaeedb3c22022f42e470d5e74361fd37bc5884176d",
+          "body_hash": "5775d0ff12968b6e686a354a10596e8198e421f4e4b135d067e758d698b3a3ad"
+        },
+        "tests::test_tiering::TestComputeCutoff::test_cutoff_is_seven_days_back": {
+          "file": "tests/test_tiering.py",
+          "signature_hash": "5792d7fb9e597cf40373da0752397fd20c2a04f764b8cf30ec6bff270e0e2b42",
+          "body_hash": "8fef8c47cc29e6d50734cdc4ba1b365f06ec6da067ed5bdf6a7b8baa521487a0"
+        },
+        "tests::test_tiering::TestFilterDates::test_filters_recent_window": {
+          "file": "tests/test_tiering.py",
+          "signature_hash": "3269a9b4e845723a7e00920cb8d999c6164f214da8d23b0b4604edb784712f31",
+          "body_hash": "59511c9d1135f65fa224433f646974b22f5f734203df2244c143edb60c646feb"
+        },
+        "tests::test_tiering::TestIsPublicDate::test_cutoff_day_itself_is_withheld": {
+          "file": "tests/test_tiering.py",
+          "signature_hash": "484f67656c807bd4a3dcedcd5058ee23bcaf2361e0232016b0d5d7af9675bcec",
+          "body_hash": "6326546b4c850bc8059727937fe26705693f43045d2dbad43667dfca67160a29"
+        },
+        "tests::test_tiering::TestIsPublicDate::test_recent_day_is_withheld": {
+          "file": "tests/test_tiering.py",
+          "signature_hash": "4dc39c80c88bb65c57172fb044283bf020cf8d2e3e1236c997bfa93e86f2a706",
+          "body_hash": "8d1dd2f2d3a6a5a317c6768da93df12890cd5f2110a7e8070aad6fe9c09402c9"
+        }
+      }
+    },
+    "invariant.raw_archive_freed_after_parse": {
+      "verifier_symbols": {
+        "tests::test_daily_update::TestDailyUpdate::executable": {
+          "file": "tests/test_daily_update.py",
+          "signature_hash": "f89aaa970e46f2e923b61182c31612a648674e669e8c966a647a7ea2192dfc6b",
+          "body_hash": "91cce05bbd854869fd8b68e1e0017f1a56f517daf0c411bd4e63f3468b1fc528"
+        }
+      }
+    },
+    "invariant.site_data_isolation": {
+      "verifier_symbols": {
+        "tests::test_siteconfig::TestSiteConfig::test_every_site_has_its_own_tree": {
+          "file": "tests/test_siteconfig.py",
+          "signature_hash": "31f49e5bafd42e03fe6076abed8e5c68b2df6393ee917fc324a6ffefdd1d5a00",
+          "body_hash": "992b6578a9c2b1eb42199824b8be17df875ea5f3cc6e00793488a79c23132c96"
+        }
+      }
+    },
+    "invariant.utc_day_boundary": {
+      "verifier_symbols": {
+        "tests::test_timezone::TestSiteShowsItsZone::test_dates_are_rendered_in_utc": {
+          "file": "tests/test_timezone.py",
+          "signature_hash": "d7b85c3402bd4d55d77a73b5354a5d576f36f64a05f6bfba2191b03e1cb3560a",
+          "body_hash": "1742082e4765f959c135e9771fcf156f97189ff8a19f86d7b93ad6bebed62482"
+        }
+      }
+    },
+    "component.industrial": {
+      "verifier_symbols": {
+        "tests::test_industrial_pipeline::TestIndustrial::test_cohort": {
+          "file": "tests/test_industrial_pipeline.py",
+          "signature_hash": "7c70cd759192e9651a29d85d41589248e9b4f573267430b4851203141a5ddd36",
+          "body_hash": "5a809ac6d80c7ae74ac1102cad042f99ef42730ccad3736d292d060a39dad4c9"
+        }
+      }
+    },
+    "component.reference_data": {
+      "verifier_symbols": {
+        "tests::test_airport_traffic::TestParsing::test_context_is_the_source_passage_not_page_boilerplate": {
+          "file": "tests/test_airport_traffic.py",
+          "signature_hash": "1b9899366a62a4d980a9aa7dcdf2986af273f040f60a3795fb19fc55dfa7b158",
+          "body_hash": "9cad469b6f4877a558e8488e68a896f6a12894d218bcbde11dbc7660754d8ea7"
+        },
+        "tests::test_extract_financials::TestBacklogParsing::test_percentage_column_is_not_read_as_a_value": {
+          "file": "tests/test_extract_financials.py",
+          "signature_hash": "115b246e4e1c23ec719784b5e6f3a3f194142c4e22ed66ebc745bb832ad8dd48",
+          "body_hash": "155496fc0a89e4cc8c6ccf3d58499abc6be0fbf9fadbdc7116565923da16c0dc"
+        }
+      }
+    },
+    "interface.site_data_json": {
+      "verifier_symbols": {
+        "tests::test_internal_links::TestNoLinksEscapeTheSubpath::test_build_succeeds_with_production_baseurl": {
+          "file": "tests/test_internal_links.py",
+          "signature_hash": "4f7aede246090a3dc189dffb6ff7a1a3768d2427a9b01721dcb4026793799204",
+          "body_hash": "6b06f4df79803d6aa792f36ac5d291b1e2611edc355a21be71bb11be2c15f8a7"
+        }
+      }
+    }
+  }
+}
