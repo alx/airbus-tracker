@@ -53,6 +53,9 @@ def build_params() -> str:
     lines.append(
         'staticDir = ["static", ' + toml_str(str(site.static_root)) + "]"
     )
+    # Hugo's dataDir is one path, not a list: each site gets its own so the
+    # last site to run economic-brief cannot overwrite another's homepage data.
+    lines.append('dataDir = ' + toml_str(str(site.hugo_data)))
     lines += [
         "",
         "[params]",

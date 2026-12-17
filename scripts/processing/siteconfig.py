@@ -92,6 +92,16 @@ class Site:
         return self.static_root / "data"
 
     @property
+    def hugo_data(self) -> Path:
+        """Per-site Hugo data directory (economy.json, programmes.json).
+
+        Hugo's dataDir is one path, not a list, so each site gets its own:
+        otherwise the last site to run economic-brief would overwrite the
+        numbers the other site's homepage renders.
+        """
+        return ROOT / "data" / "sites" / self.id / "hugo-data"
+
+    @property
     def reference(self) -> Path:
         """Site-specific reference data (e.g. its own airport traffic)."""
         return self.data_dir / "reference"

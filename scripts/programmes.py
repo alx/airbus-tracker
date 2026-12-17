@@ -165,11 +165,27 @@ def _static_data(site: Path) -> Path:
     return site / "static/data"
 
 
+def _hugo_data(site: Path) -> Path:
+    """Hugo's data dir for this build (economy.json, programmes.json).
+
+    The repo's site dir follows the active site's own dir; any other directory
+    is a test fixture using the plain site/data layout.
+    """
+    if site.resolve() == (_REPO_ROOT / "site").resolve():
+        import sys
+        sys.path.insert(0, str(_REPO_ROOT / "scripts" / "processing"))
+        import siteconfig as _sc
+        return _sc.active_site().hugo_data
+    return site / "data"
+
+
 def publish_programmes(site, totals, events):
     report = analyse(totals, events)
     data = _static_data(site)
     payload = json.dumps(report, allow_nan=False)
-    (site / "data/programmes.json").write_text(payload)
+    hugo_data = _hugo_data(site)
+    hugo_data.mkdir(parents=True, exist_ok=True)
+    (hugo_data / "programmes.json").write_text(payload)
     (data / "programmes.json").write_text(payload)
     with (data / "programme-weeks.csv").open("w", newline="") as stream:
         writer = csv.writer(stream)
