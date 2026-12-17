@@ -5,7 +5,7 @@ description: "How the data is collected, processed, classified, and what it can 
 ---
 
 > **Independent status.** This is an independent research project. It is not
-> affiliated with, endorsed by, or operated by Airbus or Toulouse-Blagnac
+> affiliated with, endorsed by, or operated by Airbus or {{< param "airportName" >}}
 > Airport. All analysis is derived from publicly available ADS-B observations.
 
 ## Data source
@@ -46,7 +46,7 @@ dataset at once.
 ## Geographic areas
 
 Areas are editable configuration, not hard-coded. The primary area is a
-configurable radius around Toulouse-Blagnac (LFBO); a wider observation area
+configurable radius around {{< param "airportName" >}} ({{< param "icao" >}}); a wider observation area
 and nearby airfields are configured separately so their traffic is not
 misattributed to LFBO. Geographic tests use great-circle distance, not
 rectangular latitude/longitude bounds.
@@ -84,7 +84,7 @@ figures live on a separate [reference page]({{< relref "reference" >}}) and are
 deliberately kept apart from everything measured on this site.
 
 The reason is that the two kinds of number cannot be compared. This project
-counts aircraft observed around Toulouse; Airbus counts aircraft built. An
+counts aircraft observed around {{< param "siteName" >}}; Airbus counts aircraft built. An
 observation is a movement, not a production event, so no observed figure here can
 confirm or refute a published one.
 

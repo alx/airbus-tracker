@@ -1,7 +1,7 @@
 ---
 date: 2026-12-09
 title: "Map"
-description: "Interactive geographic view of aircraft activity around Toulouse-Blagnac."
+description: "Interactive geographic view of aircraft activity around the airport."
 dashboard: map
 ---
 
@@ -12,7 +12,7 @@ between processed days and the **category checkboxes** to filter the traffic.
 - **Test candidates** (blue) and **Beluga** (amber) are shown by default — the
   industrial-flow signals. **Airbus types** and **other** aircraft are off by
   default to keep the view legible; enable them for the full picture.
-- The 5 km and 30 km observation zones around Toulouse-Blagnac (LFBO) are drawn
+- The 5 km and 30 km observation zones around {{< param "airportName" >}} ({{< param "icao" >}}) are drawn
   as circles. Click any track for its registration, type, callsign, category,
   point count and distance.
 

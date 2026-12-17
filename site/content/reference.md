@@ -5,7 +5,7 @@ description: "Airbus's own published production targets, deliveries and backlog,
 ---
 
 > **These are Airbus's published figures, not measurements by this site.**
-> This project observes aircraft around Toulouse with ADS-B. It does not know how
+> This project observes aircraft around {{< param "siteName" >}} with ADS-B. It does not know how
 > many aircraft Airbus built. Nothing on this page is a measurement, and no
 > observed movement on any other page of this site should be read as confirming,
 > contradicting, or implying a production rate. The tables below are reproduced
@@ -68,13 +68,13 @@ Helicopters 29,028; Airbus Defence and Space 50,771; eliminations (668).
 ## Observed versus published
 
 This project compared Airbus's published 2026 deliveries with the aircraft it
-observed leaving Toulouse. The result is a statement about **this dataset's
+observed leaving {{< param "siteName" >}}. The result is a statement about **this dataset's
 coverage**, not about Airbus's numbers.
 
 **From Airbus.** The company reports that it delivered **114** commercial
 aircraft in January, February and March 2026.
 
-**From this project.** Our archive records **55** aircraft leaving Toulouse for
+**From this project.** Our archive records **55** aircraft leaving {{< param "siteName" >}} for
 another airport in the same three months, on days that were processed.
 
 These are two separate statements, not two halves of one figure. They come from
@@ -82,10 +82,10 @@ different sources measuring different things, so this page keeps them apart and
 does not combine them.
 
 The observed figure covers 1 January – 31 March 2026, and the observation area is
-a 30 km circle around Toulouse-Blagnac. Only movements inside that circle are
+a 30 km circle around {{< param "airportName" >}}. Only movements inside that circle are
 visible.
 
-Some deliveries never leave Toulouse at all. A ferry-out may instead be a
+Some deliveries never leave {{< param "siteName" >}} at all. A ferry-out may instead be a
 positioning flight, a repaint, a customer demo or a test sortie. An aircraft that
 was delivered can simply never appear in this archive. The three months shown are
 the only ones where both sides are complete; partial months are excluded rather
@@ -111,7 +111,7 @@ machine-readable data:
 
 ## Airport traffic (published, not measured)
 
-Toulouse-Blagnac publishes its own traffic figures. They are reproduced here as
+{{< param "airportName" >}} publishes its own traffic figures. They are reproduced here as
 **context only**. They are not a measurement by this site and are deliberately
 kept away from every observed indicator.
 
@@ -132,7 +132,7 @@ gap. A reader comparing 15,549 airport movements with a few thousand observed le
 would conclude this dataset is far less complete than it is: the two counts are
 not measuring the same event.
 
-Only Toulouse is covered here. Peer Airbus sites publish no reachable
+Only {{< param "siteName" >}} is covered here. Peer Airbus sites publish no reachable
 machine-readable traffic data: Hamburg and AENA returned 404, the French open-data
 portal holds no aviation-traffic datasets, and the DGAC traffic pages returned
 404. The source is French; the original sentence is retained with each extracted
@@ -145,7 +145,7 @@ figure in the machine-readable file.
 | Airbus SE annual financial statements 2025 (audited) | Revenue, EBIT, deliveries, backlog | 14 December 2026 |
 | Airbus orders and deliveries, November 2026 workbook | Per-aircraft delivery rows and annual totals | 14 December 2026 |
 | Airbus production rates statements | Published target rates above | 14 December 2026 |
-| Toulouse-Blagnac press releases | Airport traffic figures above | 14 December 2026 |
+| {{< param "airportName" >}} press releases | Airport traffic figures above | 14 December 2026 |
 
 Figures are reproduced from Airbus's own publications. Where this project has
 parsed a source, the parsing script and its extracted values are included in the

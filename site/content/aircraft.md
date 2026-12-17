@@ -1,7 +1,7 @@
 ---
 date: 2026-12-09
 title: "Aircraft"
-description: "Searchable directory of aircraft observed around Toulouse, with classification and evidence."
+description: "Searchable directory of aircraft observed locally, with classification and evidence."
 dashboard: aircraft
 ---
 

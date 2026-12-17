@@ -5,7 +5,7 @@ description: "What personal data this site collects, why, how long it is kept, a
 ---
 
 This is an independent research project. It is not affiliated with, endorsed
-by, or operated by Airbus or Toulouse-Blagnac Airport.
+by, or operated by Airbus or {{< param "airportName" >}} Airport.
 
 ## Who is responsible
 

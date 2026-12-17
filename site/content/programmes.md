@@ -1,5 +1,5 @@
 ---
 title: "Aircraft programmes"
-description: "Compare candidate fleet size, repeat sightings and follow-up for the A320 family, A330 and A350 around Toulouse–Blagnac."
+description: "Compare candidate fleet size, repeat sightings and follow-up by aircraft programme."
 layout: programmes
 ---

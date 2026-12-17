@@ -1,5 +1,5 @@
 ---
-title: "Toulouse industrial briefing"
-description: "Compare test activity, logistics, aircraft sightings and archive coverage at Toulouse–Blagnac."
+title: "Industrial briefing"
+description: "Compare test activity, logistics, aircraft sightings and archive coverage."
 layout: briefing
 ---

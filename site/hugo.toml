@@ -23,6 +23,23 @@ enableGitInfo = false
 [params]
   description = "Observing aircraft emergence, testing, flight activity and logistics around Airbus's Toulouse ecosystem."
   airport = "Toulouse-Blagnac (LFBO / TLS)"
+
+  # --- site identity defaults -------------------------------------------
+  # These are OVERRIDDEN at build time by site/site-params.toml, generated
+  # from config/sites.yaml (make site-params). Defaults exist so a plain
+  # `hugo` build (dev, tests) still renders: the `param` shortcode errors on a
+  # missing key, so the keys must always be present.
+  siteId = "toulouse"
+  siteName = "Toulouse"
+  airportName = "Toulouse-Blagnac"
+  icao = "LFBO"
+  lat = 43.6291
+  lon = 1.3638
+  radiusKm = 30.0
+  timezone = "Europe/Paris"
+  utcOffsetStandard = "+01:00"
+  utcOffsetDst = "+02:00"
+  programmes = ["A320", "A330", "A350"]
   # Attribution required by the ODbL licence of the source dataset.
   dataSource = "adsb.lol historical archive (globe_history_2026)"
   dataLicense = "Open Database License (ODbL) 1.0"
