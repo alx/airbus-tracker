@@ -40,6 +40,7 @@ enableGitInfo = false
   utcOffsetStandard = "+01:00"
   utcOffsetDst = "+02:00"
   programmes = ["A320", "A330", "A350"]
+  beluga = true
   # Attribution required by the ODbL licence of the source dataset.
   dataSource = "adsb.lol historical archive (globe_history_2026)"
   dataLicense = "Open Database License (ODbL) 1.0"

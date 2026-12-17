@@ -50,6 +50,7 @@ class Site:
     utc_offset_standard: str
     utc_offset_dst: str
     programmes: tuple[str, ...]
+    beluga: bool
     data_dir: Path
     base_path: str
     active: bool
@@ -144,6 +145,7 @@ def load_site(site_id: str) -> Site:
         utc_offset_standard=raw["utc_offset_standard"],
         utc_offset_dst=raw.get("utc_offset_dst", raw["utc_offset_standard"]),
         programmes=tuple(raw.get("programmes", ())),
+        beluga=bool(raw.get("beluga", False)),
         data_dir=data_dir,
         base_path=raw.get("base_path", "/"),
         active=bool(raw.get("active", True)),

@@ -29,24 +29,36 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(dirname "$HERE")"
 cd "$ROOT" || exit 2
 
-# Site scope: SITE env var, else config/sites.yaml's default. The site's
-# data_dir holds its manifests and derived data, and its lat/lon/radius are the
-# observation circle ingest_day.py reads, so a second airport is configuration.
+# Site scope: SITE env var, else config/sites.yaml's default. SITE=all means
+# "every configured site from ONE download per day" - the adsb.lol release is
+# the same global archive for every airport, and only the 30 km circle differs,
+# so downloading it once per site is pure waste.
+ALL_SITES=0
+[[ "${SITE:-}" == "all" ]] && ALL_SITES=1
+
 _site="$("$PY" - <<'PYEOF'
-import sys
+import os, sys
 sys.path.insert(0, "scripts/processing")
-from siteconfig import active_site
-s = active_site()
-print(s.data_dir)
-print(s.icao)
+from siteconfig import active_site, site_ids, load_site
+if os.environ.get("SITE") == "all":
+    print(os.path.join("data", "manifests"))   # shared log location
+    print("ALL")
+    for sid in site_ids():
+        print(load_site(sid).derived)
+else:
+    s = active_site()
+    print(s.data_dir)
+    print(s.icao)
 PYEOF
 )"
 SITE_DATA_DIR="$(printf '%s\n' "$_site" | sed -n 1p)"
 SITE_ICAO="$(printf '%s\n' "$_site" | sed -n 2p)"
+SITE_DERIVED_LIST="$(printf '%s\n' "$_site" | sed -n '3,$p')"
 if [[ -z "$SITE_DATA_DIR" ]]; then
     echo "backfill: could not resolve the active site from config/sites.yaml" >&2
     exit 2
 fi
+[[ "$ALL_SITES" == "1" ]] && SITE_DATA_DIR="$ROOT/data"
 
 LOG="${BACKFILL_LOG:-$SITE_DATA_DIR/manifests/backfill.log}"
 mkdir -p "$SITE_DATA_DIR/manifests" "$SITE_DATA_DIR/derived/daily"
@@ -82,7 +94,18 @@ for ds in $DATES; do
     i=$((i + 1))
     daily="$SITE_DATA_DIR/derived/daily/$ds.parquet"
 
-    if [[ -f "$daily" ]]; then
+    if [[ "$ALL_SITES" == "1" ]]; then
+        have_all=1
+        while IFS= read -r d; do
+            [[ -z "$d" ]] && continue
+            [[ -f "$d/daily/$ds.parquet" ]] || have_all=0
+        done <<< "$SITE_DERIVED_LIST"
+        if [[ "$have_all" == "1" ]]; then
+            skipped=$((skipped + 1))
+            log "[$i/$total] $ds already ingested for every site, skipping"
+            continue
+        fi
+    elif [[ -f "$daily" ]]; then
         skipped=$((skipped + 1))
         log "[$i/$total] $ds already ingested, skipping"
         continue
@@ -96,10 +119,12 @@ for ds in $DATES; do
     fi
 
     log "[$i/$total] $ds starting (free ${avail}G)"
-    if "$PY" scripts/processing/ingest_day.py --date "$ds" >>"$LOG" 2>&1; then
-        if [[ -f "$daily" ]]; then
+    ingest_args=(--date "$ds")
+    [[ "$ALL_SITES" == "1" ]] && ingest_args+=(--all-sites)
+    if "$PY" scripts/processing/ingest_day.py "${ingest_args[@]}" >>"$LOG" 2>&1; then
+        if [[ "$ALL_SITES" == "1" ]] || [[ -f "$daily" ]]; then
             ok=$((ok + 1))
-            log "[$i/$total] $ds ok ($(du -h "$daily" | cut -f1) daily tier, free $(free_gb)G)"
+            log "[$i/$total] $ds ok ($( [[ "$ALL_SITES" == "1" ]] && echo "all sites" || du -h "$daily" | cut -f1 ) daily tier, free $(free_gb)G)"
         else
             failed=$((failed + 1))
             log "[$i/$total] $ds FAILED: no daily parquet produced"

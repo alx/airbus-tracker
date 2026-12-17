@@ -96,6 +96,32 @@ def main() -> int:
     args = ap.parse_args()
     cutoff = resolve_cutoff(args)
 
+    # Beluga freighters are based at Toulouse and do not serve the A220 sites.
+    # A site without beluga traffic must not show an empty "Beluga logistics"
+    # dashboard as if it were a measured zero - write an explicit empty payload
+    # saying the site has no beluga operations.
+    if not _SITE.beluga:
+        out = {
+            "description": (
+                "Beluga logistics is a Toulouse-only indicator: the Beluga fleet "
+                "is based there and does not serve the A220 final assembly sites."
+            ),
+            "generated_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "tier": "public" if cutoff else "subscriber",
+            "site": _SITE.id,
+            "beluga_available": False,
+            "n_beluga": 0,
+            "n_routes": 0,
+            "months": [],
+            "monthly": {},
+            "aircraft": [],
+            "routes": [],
+        }
+        OUT.parent.mkdir(parents=True, exist_ok=True)
+        OUT.write_text(json.dumps(out, indent=2) + "\n")
+        print(f"wrote {OUT.relative_to(ROOT)} (site {_SITE.id}: no beluga operations)")
+        return 0
+
     con = duckdb.connect()
     beluga = load_beluga(con)
     if not beluga:

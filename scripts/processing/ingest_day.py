@@ -194,6 +194,118 @@ def ingest_one(ds: str, root: Path, args, log) -> dict:
     return record
 
 
+def _parser_path(root: Path, log) -> Path:
+    """The Rust trace parser, rebuilt if the source is newer."""
+    parser = root / "rust/trace_parser/target/release/trace_parser"
+    src = root / "rust/trace_parser/src/main.rs"
+    if not parser.exists() or src.stat().st_mtime > parser.stat().st_mtime:
+        log("building Rust parser")
+        if run(["mise", "exec", "--", "cargo", "build", "--release",
+                "--manifest-path", "rust/trace_parser/Cargo.toml"], root, log) != 0:
+            raise RuntimeError("trace parser build failed")
+    return parser
+
+
+def _parse_site(ds: str, root: Path, site, args, log) -> dict:
+    """Parse one site's circle from the day's extracted traces.
+
+    The raw archive is GLOBAL and already on disk: the adsb.lol release is the
+    same file for every airport, and the 30 km circle is applied here. So one
+    download can feed every site.
+    """
+    rec: dict[str, object] = {"site": site.id, "date": ds, "status": "pending"}
+    derived = site.derived / "daily" / f"{ds}.parquet"
+    if derived.exists() and not args.force:
+        rec["status"] = "skipped"
+        log(f"{ds} [{site.icao}]: already ingested, skipping")
+        return rec
+
+    raw_dir = root / "data/raw/adsblol" / ds[:4] / ds / "extracted"
+    if not raw_dir.exists():
+        rec["status"] = "no_extracted_traces"
+        return rec
+
+    parser = _parser_path(root, log)
+    derived.parent.mkdir(parents=True, exist_ok=True)
+    airports = root / "data/reference/airports.json"
+    od_args: list[str] = []
+    if airports.exists():
+        od_args = ["--airports", str(airports),
+                   "--airport-match-km", str(args.airport_match_km)]
+
+    rc = run([parser,
+              "--in", raw_dir,
+              "--out", derived.with_suffix(".points.parquet"),
+              "--daily-out", derived,
+              "--date", ds,
+              "--lat", str(site.lat),
+              "--lon", str(site.lon),
+              "--radius-km", str(site.radius_km)] + od_args, root, log)
+    if rc != 0:
+        rec["status"] = "parse_failed"
+        rec["rc"] = rc
+        return rec
+    rec["daily_bytes"] = derived.stat().st_size if derived.exists() else 0
+    rec["status"] = "ok"
+    log(f"{ds} [{site.icao}]: ok ({derived.stat().st_size if derived.exists() else 0} bytes)")
+    return rec
+
+
+def ingest_all_sites(ds: str, root: Path, args, log) -> dict:
+    """One download, every site: parse each site's circle from the same traces.
+
+    The alternative - one full ingest per site - downloads the ~2.6 GB global
+    archive again for each airport, which is pure waste. The archive does not
+    depend on the site; only the circle does.
+    """
+    sites = [_siteconfig.load_site(sid) for sid in _siteconfig.site_ids()]
+    todo = [s for s in sites
+            if args.force or not (s.derived / "daily" / f"{ds}.parquet").exists()]
+    record: dict[str, object] = {"date": ds, "started_at": now_iso()}
+    if not todo:
+        record["status"] = "skipped"
+        log(f"{ds}: all {len(sites)} site(s) already ingested, skipping")
+        return record
+
+    try:
+        guard_gb = int(os.environ.get("INGEST_DISK_GUARD_GB", "10"))
+    except ValueError:
+        guard_gb = 10
+    need = guard_gb * 1024**3
+    avail = free_bytes(root / "data")
+    if avail < need:
+        record["status"] = "insufficient_disk"
+        record["free_bytes"] = avail
+        log(f"{ds}: not enough disk ({human(avail)} free, need ~{human(need)})")
+        return record
+
+    # 1. ONE download + extract, shared by every site
+    dl = [sys.executable, "scripts/adsblol/download_archive.py",
+          "--date", ds, "--extract", "--keep-parts"]
+    if run(dl, root, log) != 0:
+        record["status"] = "download_failed"
+        return record
+
+    # 2. parse each site's circle from those traces
+    per_site = [_parse_site(ds, root, site, args, log) for site in todo]
+    record["sites"] = per_site
+    ok = sum(1 for r in per_site if r["status"] == "ok")
+    skipped = sum(1 for r in per_site if r["status"] == "skipped")
+    record["ok"] = ok
+    record["skipped"] = skipped
+    record["status"] = "ok" if ok or skipped else "failed"
+
+    # 3. free the shared raw archive once, after every site has read it
+    if not args.keep_raw:
+        day_dir = root / "data/raw/adsblol" / ds[:4] / ds
+        try:
+            shutil.rmtree(day_dir)
+        except OSError as exc:
+            log(f"{ds}: warning: could not delete {day_dir}: {exc}")
+    record["finished_at"] = now_iso()
+    return record
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--date", help="single archive date YYYY-MM-DD")
@@ -201,16 +313,24 @@ def main() -> int:
     ap.add_argument("--to", dest="end", help="last date (inclusive)")
     # Defaults come from the active site in config/sites.yaml, so the circle
     # centre follows the site rather than being baked in.
-    _site = _siteconfig.active_site()
-    ap.add_argument("--lat", type=float, default=_site.lat)
-    ap.add_argument("--lon", type=float, default=_site.lon)
-    ap.add_argument("--radius-km", type=float, default=_site.radius_km)
+    # SITE=all is only meaningful with --all-sites: the per-site circle comes
+    # from config, not from these defaults, and "all" is not a site id.
+    try:
+        _site = _siteconfig.active_site()
+    except KeyError:
+        _site = None
+    ap.add_argument("--lat", type=float, default=_site.lat if _site else 0.0)
+    ap.add_argument("--lon", type=float, default=_site.lon if _site else 0.0)
+    ap.add_argument("--radius-km", type=float, default=_site.radius_km if _site else 30.0)
     ap.add_argument("--airport-match-km", type=float, default=8.0,
                     help="max distance from a point to attribute it to an airport")
     ap.add_argument("--keep-raw", action="store_true",
                     help="do not delete the archive after parsing")
     ap.add_argument("--force", action="store_true", help="re-ingest existing days")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--all-sites", action="store_true",
+                    help="download once and parse every configured site's circle "
+                         "(saves re-downloading the global archive per site)")
     args = ap.parse_args()
 
     root = project_root()
@@ -246,7 +366,8 @@ def main() -> int:
             days[ds] = {"status": "planned"}
             save_json(manifest_path, manifest)
             continue
-        rec = ingest_one(ds, root, args, log)
+        rec = (ingest_all_sites(ds, root, args, log) if args.all_sites
+               else ingest_one(ds, root, args, log))
         days[ds] = rec
         save_json(manifest_path, manifest)
         if rec["status"] == "ok":

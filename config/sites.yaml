@@ -39,6 +39,8 @@ sites:
     data_dir: data
     base_path: /toulouse-airbus-monitoring/
     active: true
+    # The Beluga fleet is based at Toulouse; it does not serve the A220 sites.
+    beluga: true
 
   mirabel:
     name: "Montréal-Mirabel"
@@ -53,6 +55,8 @@ sites:
     programmes: [A220]
     data_dir: data/sites/mirabel
     base_path: /airbus-monitoring/mirabel/
+    # Beluga freighters do not serve the A220 FALs - Toulouse only.
+    beluga: false
     # Not yet onboarded: the archive has not been backfilled for this site.
     active: false
 
@@ -75,4 +79,6 @@ sites:
     programmes: [A220]
     data_dir: data/sites/mobile
     base_path: /airbus-monitoring/mobile/
+    # Beluga freighters do not serve the A220 FALs - Toulouse only.
+    beluga: false
     active: false

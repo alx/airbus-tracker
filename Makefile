@@ -9,7 +9,7 @@
 
 PY      := .venv/bin/python3
 HUGO    := hugo
-SITE    := site
+SITE_DIR := site
 DATA    := data
 
 .PHONY: help venv all discover download ingest backfill aggregate export economic-brief trajectories aircraft-pages site serve validate test clean tier-public tier-subscriber tiers daily-update daily-update-dry
@@ -106,7 +106,7 @@ export: venv trajectories
 # The hosted Pages builder calls the same generator on its imported snapshot.
 # Each tier must run it after its own export so the public build stays lagged.
 economic-brief:
-	$(PY) scripts/economic_brief.py "$(SITE)"
+	$(PY) scripts/economic_brief.py "$(SITE_DIR)"
 
 trajectories: venv
 	$(PY) scripts/processing/export_trajectories.py --tier $(TIER)
@@ -118,7 +118,7 @@ test: venv
 	$(PY) -m unittest discover -s tests -v
 
 site: site-params
-	cd $(SITE) && $(HUGO) --gc --minify --config hugo.toml,site-params.toml
+	cd $(SITE_DIR) && $(HUGO) --gc --minify --config hugo.toml,site-params.toml
 
 # Per-site Hugo params (title, timezone, airport label, coords) generated from
 # config/sites.yaml, so a second airport is configuration rather than a fork.
@@ -133,13 +133,13 @@ tier-public: site-params
 	$(MAKE) aggregate TIER=public
 	$(MAKE) export TIER=public
 	@rm -rf dist/public
-	@cd $(SITE) && $(HUGO) --gc --minify --config hugo.toml,site-params.toml --baseURL "$(PROD_BASE_URL)" --destination ../dist/public
+	@cd $(SITE_DIR) && $(HUGO) --gc --minify --config hugo.toml,site-params.toml --baseURL "$(PROD_BASE_URL)" --destination ../dist/public
 
 tier-subscriber: site-params
 	$(MAKE) aggregate TIER=subscriber
 	$(MAKE) export TIER=subscriber
 	@rm -rf dist/subscriber
-	@cd $(SITE) && $(HUGO) --gc --minify --config hugo.toml,site-params.toml --baseURL "$(PROD_BASE_URL)" --destination ../dist/subscriber
+	@cd $(SITE_DIR) && $(HUGO) --gc --minify --config hugo.toml,site-params.toml --baseURL "$(PROD_BASE_URL)" --destination ../dist/subscriber
 
 tiers: tier-public tier-subscriber
 
@@ -150,7 +150,7 @@ daily-update-dry:
 	./scripts/daily_update.sh --dry-run
 
 serve: site-params
-	cd $(SITE) && $(HUGO) server --bind 0.0.0.0 --port 1314 --config hugo.toml,site-params.toml
+	cd $(SITE_DIR) && $(HUGO) server --bind 0.0.0.0 --port 1314 --config hugo.toml,site-params.toml
 
 validate: venv
 	$(PY) scripts/validation/validate_data.py
@@ -159,4 +159,4 @@ verify-analytics: venv
 	$(PY) scripts/validation/verify_analytics.py
 
 clean:
-	rm -rf $(SITE)/public $(SITE)/resources
+	rm -rf $(SITE_DIR)/public $(SITE_DIR)/resources

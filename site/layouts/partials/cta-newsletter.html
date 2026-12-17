@@ -23,7 +23,7 @@
       <div class="cta-body">
         {{ if .IsHome }}
         <h2 id="cta-h" class="cta-h">Follow {{ .Site.Params.siteName }} by email</h2>
-        <p class="cta-lead">Get occasional updates on test flights, Beluga activity and new datasets.</p>
+        <p class="cta-lead">Get occasional updates on test flights{{ if .Site.Params.beluga }}, Beluga activity{{ end }} and new datasets.</p>
         {{ else }}
         <p class="cta-kicker">{{ .Site.Params.siteName }} Airbus Intelligence Briefing</p>
         <h2 id="cta-h" class="cta-h">An occasional briefing on observed Airbus activity</h2>
@@ -38,7 +38,7 @@
           <ul class="cta-list">
             <li>Newly observed aircraft and interesting individual activity</li>
             <li>Weekly or monthly changes in test-flight indicators</li>
-            <li>Beluga logistics and observed route developments</li>
+            {{ if .Site.Params.beluga }}<li>Beluga logistics and observed route developments</li>{{ end }}
             <li>Unusual activity patterns, with the numbers behind them</li>
             <li>New datasets, features and analytical reports</li>
           </ul>

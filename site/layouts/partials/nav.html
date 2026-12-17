@@ -18,7 +18,9 @@
         <a href="{{ "briefing/" | relURL }}">Full briefing</a>
         <a href="{{ "programmes/" | relURL }}">Aircraft programmes</a>
         <a href="{{ "test-flights/" | relURL }}">Test flights</a>
-        <a href="{{ "beluga/" | relURL }}">Beluga logistics</a>
+        {{/* Beluga freighters are based at Toulouse and do not serve the A220
+             sites; the link is hidden where the site has no beluga traffic. */}}
+        {{ if .Site.Params.beluga }}<a href="{{ "beluga/" | relURL }}">Beluga logistics</a>{{ end }}
         <a href="{{ "pipeline/" | relURL }}">Industrial pipeline</a>
         <a href="{{ "reference/" | relURL }}">Published figures</a>
         <a href="{{ "methodology/" | relURL }}">Methodology</a>

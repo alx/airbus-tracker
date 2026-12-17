@@ -5,7 +5,7 @@
   <header class="hero">
     <p class="hero-kicker">{{ .Site.Params.airportName }} <span>{{ .Site.Params.icao }}</span></p>
     <h1>Airbus activity in {{ .Site.Params.siteName }}</h1>
-    <p class="hero-sub">Independent tracking of flight testing and Beluga logistics using public ADS-B observations.</p>
+    <p class="hero-sub">Independent tracking of flight testing{{ if .Site.Params.beluga }} and Beluga logistics{{ end }} using public ADS-B observations.</p>
   </header>
   {{ with hugo.Data.economy }}
     {{/* Each bar spans seven UTC days. Compare the last two bars. */}}
@@ -15,7 +15,11 @@
         <span>{{ time.Format "2 Jan 2006" $period.start }} – {{ time.Format "2 Jan 2006" $period.end }} UTC</span>
       </div>
       <div class="signals">
-        {{ range $i, $m := first 2 $period.metrics }}
+        {{/* The Beluga metric is Toulouse-only; other sites show one card. */}}
+        {{/* Inside "with hugo.Data.economy" the dot is the data, so the site
+             params need the root context ($). */}}
+        {{ $n_metrics := 1 }}{{ if $.Site.Params.beluga }}{{ $n_metrics = 2 }}{{ end }}
+        {{ range $i, $m := first $n_metrics $period.metrics }}
         <article>
           <h3>{{ if $i }}Beluga flights · aircraft-days{{ else }}Candidate tests · aircraft-days{{ end }}</h3>
           <div class="value"><strong>{{ if ne .current nil }}{{ .current }}{{ else }}—{{ end }}</strong>

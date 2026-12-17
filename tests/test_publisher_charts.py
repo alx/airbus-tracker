@@ -51,7 +51,7 @@ class PublisherChartTests(unittest.TestCase):
                         for d, count in zip(dates[:n], counts) for i in range(count)
                     )
                     (static / "downloads/events.csv").write_text(header + events)
-                    run("make", "economic-brief", f"PY={sys.executable}", f"SITE={site}")
+                    run("make", "economic-brief", f"PY={sys.executable}", f"SITE_DIR={site}")
                     dest = Path(tmp) / tier
                     run("hugo", "--minify", "--baseURL", BASE, "--destination", str(dest),
                         cwd=site)

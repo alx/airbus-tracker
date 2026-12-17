@@ -56,6 +56,7 @@ def build_params() -> str:
         f"  utcOffsetStandard = {toml_str(site.utc_offset_standard)}",
         f"  utcOffsetDst = {toml_str(site.utc_offset_dst)}",
         f"  programmes = {toml_list(site.programmes)}",
+        f"  beluga = {'true' if site.beluga else 'false'}",
         (
             "  description = "
             + toml_str(
