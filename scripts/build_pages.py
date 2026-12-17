@@ -10,7 +10,7 @@ import tempfile
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
-BASE = "https://alx.github.io/toulouse-airbus-tracker/"
+BASE = "https://alx.github.io/airbus-tracker/"
 DEST = ROOT / "dist/pages"
 SITE = "toulouse"
 

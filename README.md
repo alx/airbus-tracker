@@ -169,7 +169,7 @@ Pages deploy by itself does not prove that new data arrived.
 
 ## GitHub Pages
 
-[The project site](https://alx.github.io/toulouse-airbus-tracker/) deploys from
+[The project site](https://alx.github.io/airbus-tracker/) deploys from
 `.github/workflows/pages.yml` on pushes to main, daily at 05:37 UTC, and on
 manual dispatch. Keep the Pages source set to **GitHub Actions**.
 
@@ -190,4 +190,4 @@ python scripts/build_pages.py toulouse-airbus-monitoring.tar.gz
 ```
 
 The generated site is in `dist/pages/`. Check that directory under the
-`/toulouse-airbus-tracker/` prefix when previewing locally.
+`/airbus-tracker/` prefix when previewing locally.
