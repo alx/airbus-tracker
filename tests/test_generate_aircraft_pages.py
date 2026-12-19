@@ -4,10 +4,16 @@ Run with: make test   (or  python3 -m unittest discover -s tests -v)
 The generator module is loaded by file path (it lives outside the package path).
 """
 import importlib.util
+import sys
 import unittest
 from pathlib import Path
 
 _ROOT = Path(__file__).resolve().parents[1]
+_PROCESSING = _ROOT / "scripts" / "processing"
+# generate_aircraft_pages imports sibling modules (siteconfig) by bare name,
+# so the processing dir must be importable before we load it by file path.
+if str(_PROCESSING) not in sys.path:
+    sys.path.insert(0, str(_PROCESSING))
 
 
 def _load(name):
@@ -106,6 +112,42 @@ class TestTemplateMetadata(unittest.TestCase):
                       "__HEX__", "__DATA__"):
             self.assertIn(f'.replace("{token}"', src,
                           f"{token} is never substituted")
+
+
+class TestNewsletterForm(unittest.TestCase):
+    """Offline structural checks for the daily-digest signup form (trk-66s).
+
+    The form POSTs to Formspree. These verify its contract offline — so a
+    template edit cannot silently drop the email field, the spam honeypot,
+    the routing fields, or the unsubscribe/provenance note. No network call,
+    no live submission. See docs/newsletter-test-plan.md for what can only be
+    verified against a live Formspree endpoint.
+    """
+
+    def test_posts_to_formspree_over_post(self):
+        self.assertIn('action="https://formspree.io/f/xjyrwwdg"', _ga.SHELL)
+        self.assertIn('method="POST"', _ga.SHELL)
+
+    def test_email_field_is_typed_and_required(self):
+        # `required` must sit on the same input as name="email".
+        self.assertRegex(_ga.SHELL, r'name="email"[^>]*required')
+        self.assertIn('type="email"', _ga.SHELL)
+
+    def test_honeypot_present_and_hidden_from_users(self):
+        # _gotcha must exist AND be hidden, or spam control silently breaks.
+        self.assertIn('name="_gotcha"', _ga.SHELL)
+        self.assertRegex(_ga.SHELL, r'name="_gotcha"[^>]*aria-hidden="true"')
+        self.assertRegex(_ga.SHELL, r'name="_gotcha"[^>]*tabindex="-1"')
+
+    def test_hidden_routing_fields_present(self):
+        self.assertRegex(_ga.SHELL, r'type="hidden"[^>]*name="_subject"')
+        self.assertRegex(_ga.SHELL, r'type="hidden"[^>]*name="source"')
+
+    def test_consent_and_unsubscribe_note_present(self):
+        # Consent is conveyed by the note (the current form has no checkbox);
+        # it must state the unsubscribe path and the ADS-B provenance.
+        self.assertIn("Unsubscribe", _ga.SHELL)
+        self.assertIn("ADS-B-derived", _ga.SHELL)
 
 
 if __name__ == "__main__":
