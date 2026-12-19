@@ -75,6 +75,36 @@ Keep `data/derived/industrial-vintages/<tier>` on persistent storage between bui
 
 ADS-B data derives from adsb.lol under ODbL 1.0. See the repository data licence for attribution and third-party figures.
 
+## Release verification
+
+A successful workflow run only proves the build published; it proves nothing
+about the edition of data served. Before quoting figures or republishing
+derived data, verify the artifacts on each public host:
+
+1. `<host>/airbus-tracker/<site>/data/release.json` — `tier` must be
+   `public` for the public hosts; note the `release` id, `generated_at`,
+   `code_commit` and `data_quality`.
+2. `<host>/airbus-tracker/<site>/data/daily.json` — the newest date must be
+   strictly older than the cutoff for the build date (build date − 7 days,
+   exclusive, UTC).
+3. Both hosts must report the same release id and tier.
+4. The `sha256` values in the release metadata cover every published download
+   and JSON feed; recompute the digests before redistribution (the ODbL
+   machine-readable offer — see `LICENSE-DATA.md`).
+
+The publisher (`scripts/daily_update.sh`) currently uploads the subscriber
+(full-data) tier as the rolling asset, with gating deferred per a 2026-12-11
+decision; the public tier is built and no-leak-gated but not published. The
+edition actually served therefore depends on which tier the last publisher
+run uploaded, and the Pages builder publishes whatever bundle arrives. Until
+the edition boundary is enforced at publish time, verify the served tier on
+the hosts rather than assuming it.
+
+If the hosts disagree, or the served tier is not the intended one: treat the
+data as unverified, do not quote figures, check
+`data/manifests/daily-update.log` on the build host, and re-ingest or
+re-publish as needed.
+
 ## Working calendar
 
 The pipeline page reads the last 84 UTC dates through the industrial feed cutoff.

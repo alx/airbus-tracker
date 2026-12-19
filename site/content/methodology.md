@@ -66,6 +66,40 @@ Every classification carries an explicit evidence string. An Airbus-built
 airliner in ordinary service is reported as context, **not** as industrial
 activity.
 
+## What the numbers count
+
+**Aircraft-day.** One distinct aircraft observed on one UTC day, for the
+relevant site and series. An address contributes at most once per day no
+matter how many movements it made; a day with no observation contributes
+nothing. Aircraft-days are not unique aircraft, not flight legs, and not
+sorties.
+
+Four different events are easy to confuse and are never used interchangeably:
+
+- **Candidate test activity** — an observed local circuit pattern that
+  *suggests* possible flight testing. It is an inference from ADS-B shape,
+  not an Airbus flight-test record, and it can include demonstrations or
+  positioning flights.
+- **First observation** — the first time an aircraft appears *in the
+  available dataset*. It is not a first-ever flight: the airframe may have
+  flown elsewhere before, and a late, ground-only first sighting is weaker
+  evidence than airborne observations from the start.
+- **Verified first flight** — a maiden flight confirmed from external,
+  authoritative sources. ADS-B observation alone cannot establish one.
+- **Official delivery** — Airbus's published delivery paperwork. A different
+  population on a different date basis; see the reference page.
+
+**Missing coverage is not zero.** A day with no release, a receiver gap, or a
+sparse period yields *no observation*, not *zero activity*. Nulls and zeroes
+are kept distinct throughout the data; an incomplete month or week is
+reported as unavailable rather than counted.
+
+**Worldwide figures are context, not a denominator.** Airbus publishes
+worldwide orders and deliveries. Those numbers frame the picture; they are
+never a detection rate or a denominator for what is observed locally. One
+site's observed movements and the worldwide delivery total count different
+populations, and no ratio between them is a detection or completion rate.
+
 ## Limitations
 
 - ADS-B coverage is incomplete. The absence of a recorded observation does not
@@ -76,6 +110,23 @@ activity.
   delivery, or manufacturing milestones.
 - Candidate test flights are observed local flight patterns, not official
   Airbus flight-test records.
+
+## Coverage by site
+
+The three sites do not share a coverage history. As of 2026-12-19:
+
+| Site | Observed span | Status |
+|---|---|---|
+| Toulouse (LFBO) | 2026-01-01 – 2026-12-16 | near-complete year |
+| Mirabel (CYMX) | 2026-01-01 into October, plus a few recent December days | gap in between; backfill in progress |
+| Mobile (KBFM) | 2026-01-01 into October, plus a few recent December days | gap in between; backfill in progress |
+
+Toulouse is the worked example throughout this documentation because it has
+the longest continuous record. Mirabel and Mobile are younger series with a
+gap being filled by an in-progress backfill; **sparse or gapped periods at
+those sites must not be presented as comparable** to Toulouse, or to their
+own complete months. The daily feed's date list is the authoritative coverage
+record on any given day; the table above is a snapshot, not a promise.
 
 ## Published figures are kept separate
 
@@ -102,6 +153,47 @@ adsb.lol archive, which is keyed on UTC dates.
 This site's local time zone is **{{< param "timezone" >}}**
 (UTC{{< param "utcOffsetStandard" >}} in winter, UTC{{< param "utcOffsetDst" >}} in summer).
 Local time is only ever shown with its zone, never on its own.
+
+## Publication boundary: the seven-day delay
+
+The public tier withholds the most recent data on a rolling basis. The cutoff
+is **exclusive** and computed in UTC: public datasets carry only dates
+strictly older than `cutoff = (build date − 7 days)`. A day equal to the
+cutoff is withheld, not included.
+
+Two different dates must not be confused:
+
+- **Build time** (`generated_at` in the release metadata) — when the build ran.
+- **Observed-through date** — the last archive day actually ingested. The
+  reporting period ends at the latest successfully published archive day,
+  which can lag the build time (during a backfill, for example, or after an
+  ingest failure).
+
+### Verifying what a public host actually serves
+
+Both public hosts — [www.girard-davila.net/airbus-tracker/](https://www.girard-davila.net/airbus-tracker/)
+and [alx.github.io/airbus-tracker/](https://alx.github.io/airbus-tracker/) —
+serve the same rolling bundle. For any site:
+
+1. **Edition and provenance:** fetch
+   `<host>/airbus-tracker/<site>/data/release.json`. It records the tier,
+   release id, build time, code commit, coverage statistics, and a SHA-256
+   for every published file.
+2. **Cutoff compliance:** the newest date in
+   `<host>/airbus-tracker/<site>/data/daily.json` must be strictly older than
+   the cutoff for that build's date.
+3. **Coverage:** `data_quality` in the release metadata (days processed,
+   coverage percentage) must match the site's expected span.
+4. **Agreement:** both hosts should report the same release id and tier.
+
+**If they disagree** — different release ids or tiers between hosts, a newest
+date inside the withheld window, or coverage that does not match — treat the
+edition as unverified: do not quote figures from it. The operator runbook in
+`docs/industrial.md` describes the build-side checks and what to re-run.
+
+**A green deploy is not a data check.** A successful Pages workflow means the
+build ran and published; it does not verify the edition, the cutoff, or the
+coverage of what was published. Verify the artifacts, not the workflow badge.
 
 ## Update frequency
 
