@@ -12,7 +12,7 @@ HUGO    := hugo
 SITE_DIR := site
 DATA    := data
 
-.PHONY: help venv all discover download ingest backfill aggregate export economic-brief trajectories aircraft-pages site serve validate test clean tier-public tier-subscriber tiers daily-update daily-update-dry
+.PHONY: help venv all discover download ingest backfill aggregate export economic-brief reference-reconciliation trajectories aircraft-pages site serve validate test clean tier-public tier-subscriber tiers daily-update daily-update-dry
 
 help:
 	@echo "Toulouse Airbus Industrial Flow Tracker"
@@ -93,15 +93,12 @@ export: venv trajectories
 	$(PY) scripts/processing/calculate_background.py --tier $(TIER)
 	$(PY) scripts/processing/calculate_anomalies.py --tier $(TIER)
 	$(PY) scripts/processing/generate_briefing.py --days 7
-	-$(PY) scripts/reference/reconcile_deliveries.py --tier $(TIER)
-	-$(PY) scripts/reference/validate_claims.py --tier $(TIER)
+	$(MAKE) reference-reconciliation
 	-$(PY) scripts/reference/extract_airport_traffic.py
 	-$(PY) scripts/processing/calculate_cohorts.py --tier $(TIER)
 	-$(PY) scripts/processing/calculate_replay.py --tier $(TIER)
 	@# Publish the reference-layer JSON so the /reference/ page links resolve.
 	@mkdir -p $(SITE_STATIC_DATA)/reference
-	@rm -f $(SITE_STATIC_DATA)/reference/delivery_reconciliation.json
-	-cp -f data/reference/airbus/delivery_reconciliation.json $(SITE_STATIC_DATA)/reference/
 	-cp -f data/reference/airbus/fy-*.json $(SITE_STATIC_DATA)/reference/
 	-cp -f data/reference/airbus/sources.yaml $(SITE_STATIC_DATA)/reference/
 	-cp -f data/reference/toulouse-airport/traffic.json $(SITE_STATIC_DATA)/reference/
@@ -110,6 +107,13 @@ export: venv trajectories
 	$(PY) scripts/processing/generate_aircraft_pages.py
 	$(MAKE) economic-brief
 	$(PY) scripts/processing/build_release_manifest.py --tier $(TIER)
+
+# Clear generated files before optional work; never recover a previous
+# subscriber or different-site result when generation fails.
+reference-reconciliation:
+	@rm -f "$(SITE_STATIC_DATA)/reference/delivery_reconciliation.json" "$(SITE_STATIC_DATA)/claim_validation.json"
+	-$(PY) scripts/reference/reconcile_deliveries.py --tier $(TIER)
+	-$(PY) scripts/reference/validate_claims.py --tier $(TIER)
 
 # The hosted Pages builder calls the same generator on its imported snapshot.
 # Each tier must run it after its own export so the public build stays lagged.

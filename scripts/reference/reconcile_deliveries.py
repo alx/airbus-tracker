@@ -21,7 +21,7 @@ WHAT IT CANNOT PROVE (stated in the output, not just here)
 * Airbus's delivery paperwork date is not the flight date. A +/- SLIP_DAYS
   tolerance is applied; without it, ordinary timing would look like a mismatch.
 
-Output: data/reference/airbus/delivery_reconciliation.json
+Output: the active site's static data/reference/delivery_reconciliation.json
 Usage: python3 scripts/reference/reconcile_deliveries.py
 """
 from __future__ import annotations
@@ -31,6 +31,7 @@ import glob
 import importlib.util
 import json
 import sys
+import tempfile
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
@@ -67,7 +68,7 @@ HOME = _site.icao
 DAILY = _site.derived / "legs"
 AIRBUS = ROOT / "data" / "reference" / "airbus"
 REGISTRY = _site.derived / "aircraft" / "registry.parquet"
-OUT = AIRBUS / "delivery_reconciliation.json"
+OUT = _site.static_data / "reference" / "delivery_reconciliation.json"
 # Airbus papers a delivery on a date that need not be the flight date.
 SLIP_DAYS = 7
 # Identities that plausibly ferry aircraft out of Toulouse.
@@ -138,6 +139,11 @@ def load_observed(files: list[str]) -> pl.DataFrame:
         if "last_dep_airport" not in cols:
             continue
         frame = pl.read_parquet(path).select(cols)
+        day = Path(path).name[:10]
+        if "date" not in cols or frame.filter(
+            pl.col("date").cast(pl.String).ne_missing(day)
+        ).height:
+            raise ValueError(f"O/D row dates do not match {Path(path).name}")
         # Older days predate the O/D columns entirely; pad rather than drop so
         # a partial reparse still contributes the days it does cover.
         missing = [c for c in OD_COLS if c not in cols]
@@ -163,10 +169,11 @@ def main() -> int:
                          f"(default {SLIP_DAYS})")
     args = ap.parse_args()
     cutoff = resolve_cutoff(args)
+    # Never leave an older artifact behind, even if an input read fails.
+    OUT.unlink(missing_ok=True)
 
     files = od_files(cutoff)
     if not files:
-        OUT.unlink(missing_ok=True)
         print("no days carry O/D data yet; run the reparse first",
               file=__import__("sys").stderr)
         return 1
@@ -277,16 +284,16 @@ def main() -> int:
 
     payload = {
         "description": (
-            "Comparison of Airbus published deliveries with observed ferry-outs "
-            "from Toulouse. Aggregate consistency only."
+            "Airbus worldwide deliveries and candidate outbound aircraft-days "
+            f"at {HOME}. These are different measures."
         ),
         "generated_at": now_iso(),
+        "site": _site.id,
         "tier": args.tier,
+        "cutoff": cutoff,
         "observed_window": {
-            "from": lo, "to": hi, "days_with_od": len(files),
-            # The window spans a gap: the reparse works oldest-first, so coverage
-            # runs lo..mid-year and then jumps to the two most recent days.
-            "contiguous": False,
+            "from": lo, "to": hi, "days_with_od": len(window),
+            "contiguous": len(window) == (date.fromisoformat(hi) - date.fromisoformat(lo)).days + 1,
         },
         "published_source_range": {"from": deliv_lo, "to": deliv_hi},
         "slip_days": args.slip_days,
@@ -307,21 +314,26 @@ def main() -> int:
             "departures lose their destination and some ferry-outs are missed "
             "entirely.",
             "Airbus's delivery paperwork date is not necessarily the flight "
-            f"date; expanded counts include +/-{args.slip_days} days and can overlap. Ratios compare LFBO with worldwide figures, never detection rates.",
+            f"date; expanded counts include +/-{args.slip_days} days and can overlap. Ratios compare a single site with worldwide figures, never detection rates.",
             "Months outside the observed window are reported as null, not zero: "
             "an absence there is a data gap, not a finding.",
             "Months are only compared when BOTH sides are complete: inside the "
             "observed window AND covered by the Airbus workbook. A partially "
             "reparsed month understates the observed count and its ratio is "
             "suppressed rather than published.",
-            "The observed window is not contiguous: the reparse runs oldest-first, "
-            "so it covers the early months plus the most recent days, with a gap "
-            "between.",
+            "The legacy observed_ferry_outs fields count candidate outbound "
+            "aircraft-days (one per ICAO address and UTC date), not unique "
+            "aircraft or flight legs.",
         ],
     }
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, indent=2) + "\n")
+    # Publish only a fully written artifact; keep the temporary file outside
+    # the Hugo static tree contents after any failure.
+    with tempfile.TemporaryDirectory(dir=_site.static_root.parent) as tmp:
+        staged = Path(tmp) / OUT.name
+        staged.write_text(json.dumps(payload, indent=2) + "\n")
+        staged.replace(OUT)
 
     print(f"reconciliation window {lo}..{hi} ({len(files)} days with O/D)")
     print(f"  published deliveries : {total_pub}")
