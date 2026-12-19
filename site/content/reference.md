@@ -67,39 +67,20 @@ Helicopters 29,028; Airbus Defence and Space 50,771; eliminations (668).
 
 ## Observed versus published
 
-This project compared Airbus's published 2026 deliveries with the aircraft it
-observed leaving {{< param "siteName" >}}. The result is a statement about **this dataset's
-coverage**, not about Airbus's numbers.
+**Official reference.** Airbus reported **114 commercial aircraft deliveries worldwide**
+in January–March 2026. This is a delivery figure, not a production count or a total
+for {{< param "siteName" >}}. [Airbus Q1 2026 presentation, p. 11](https://mediaassets.airbus.com/pm_38_900_900009-u9036dxoii.pdf?fileName=airbus-q1-2026-presentation.pdf#page=11)
 
-**From Airbus.** The company reports that it delivered **114** commercial
-aircraft in January, February and March 2026.
+**Local observations.** No comparable observation figure is reported on this
+page. That does not mean zero movements. A candidate outbound aircraft-day
+counts an eligible aircraft once per UTC day; the same aircraft can count again
+on another day. A departure might be a positioning or test flight, and an
+aircraft Airbus delivered might not appear in the archive at all. These counts
+do not establish production or deliveries and cannot be divided by the global
+delivery figure to estimate detection coverage.
 
-**From this project.** Our archive records **55** aircraft leaving {{< param "siteName" >}} for
-another airport in the same three months, on days that were processed.
+Other machine-readable reference files:
 
-These are two separate statements, not two halves of one figure. They come from
-different sources measuring different things, so this page keeps them apart and
-does not combine them.
-
-The observed figure covers 1 January – 31 March 2026, and the observation area is
-a 30 km circle around {{< param "airportName" >}}. Only movements inside that circle are
-visible.
-
-Some deliveries never leave {{< param "siteName" >}} at all. A ferry-out may instead be a
-positioning flight, a repaint, a customer demo or a test sortie. An aircraft that
-was delivered can simply never appear in this archive. The three months shown are
-the only ones where both sides are complete; partial months are excluded rather
-than counted as zero, because a partial month would look like a shortfall that
-is really just missing data.
-
-An observed movement is not a production event. Nothing here should be read as a
-build rate, and nothing here confirms or refutes any published figure.
-
-The full comparison, with its per-month detail and caveats, is published as
-machine-readable data:
-
-- [`delivery_reconciliation.json`]({{< relurl "/data/reference/delivery_reconciliation.json" >}}) — per-month
-  comparison and caveats
 - [`fy-2025.json`]({{< relurl "/data/reference/fy-2025.json" >}}) — the extracted
   audited figures, each with the sentence it came from
 - [`deliveries-annual.json`]({{< relurl "/data/reference/deliveries-annual.json" >}}) — annual totals by programme
