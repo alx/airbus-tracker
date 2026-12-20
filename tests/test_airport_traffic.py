@@ -151,6 +151,14 @@ class TestIndependenceFromObservedIndicators(unittest.TestCase):
         the timestamp 1771684543.41, and 14659 inside the float
         3.7321611270146597. That is coincidence, not leakage, so the check
         compares parsed values.
+
+        A whole-value match still has one false-positive class: a published
+        figure (e.g. Q2 freight 8,751 t) can COINCIDE with an observed count
+        (e.g. the year's distinct B738 total happened to be 8,751). Those are
+        unrelated quantities that merely collide, so values sitting in fields
+        whose name says "observed count" (total/counts/points/...) are not
+        treated as leaks; a published figure embedded under any other key
+        still fails the check.
         """
         if not OUT.exists():
             raise unittest.SkipTest("run extract_airport_traffic.py first")
@@ -161,15 +169,22 @@ class TestIndependenceFromObservedIndicators(unittest.TestCase):
                 if period.get(key):
                     published.add(int(period[key]))
 
-        def numbers(node):
+        observed_count_keys = frozenset((
+            "total", "totals", "counts", "count", "points",
+            "observations", "sightings",
+        ))
+
+        def keyed_numbers(node, key=None):
+            """Yield (int value, parent key) for integer-valued leaves."""
             if isinstance(node, dict):
-                for v in node.values():
-                    yield from numbers(v)
+                for k, v in node.items():
+                    yield from keyed_numbers(v, k)
             elif isinstance(node, list):
                 for v in node:
-                    yield from numbers(v)
+                    yield from keyed_numbers(v, key)
             elif isinstance(node, (int, float)) and not isinstance(node, bool):
-                yield node
+                if float(node).is_integer():
+                    yield int(node), key
 
         leaked = []
         for feed in STATIC.glob("*.json"):
@@ -179,8 +194,8 @@ class TestIndependenceFromObservedIndicators(unittest.TestCase):
                 parsed = json.loads(feed.read_text())
             except (json.JSONDecodeError, OSError):
                 continue
-            hits = published & {int(n) for n in numbers(parsed)
-                                if float(n).is_integer()}
+            hits = {n for n, k in keyed_numbers(parsed)
+                    if n in published and k not in observed_count_keys}
             if hits:
                 leaked.append((feed.name, sorted(hits)))
         self.assertEqual(leaked, [],

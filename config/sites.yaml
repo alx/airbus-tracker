@@ -57,8 +57,9 @@ sites:
     base_path: /airbus-tracker/mirabel/
     # Beluga freighters do not serve the A220 FALs - Toulouse only.
     beluga: false
-    # Not yet onboarded: the archive has not been backfilled for this site.
-    active: false
+    # Onboarded 2026-12-20: full-year archive backfilled and verified
+    # (350/350 days, O/D present; trk-c4y).
+    active: true
 
   # The A220 is assembled at exactly two sites: Mirabel and Mobile. Following
   # only one would give half the programme's production picture, so both are
@@ -81,4 +82,6 @@ sites:
     base_path: /airbus-tracker/mobile/
     # Beluga freighters do not serve the A220 FALs - Toulouse only.
     beluga: false
-    active: false
+    # Onboarded 2026-12-20: full-year archive backfilled and verified
+    # (350/350 days, O/D present; trk-duo).
+    active: true

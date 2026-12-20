@@ -83,7 +83,12 @@ class TestResolveCutoff(unittest.TestCase):
     def test_public_gets_computed_cutoff(self):
         cutoff = _t.resolve_cutoff(self._Args("public"))
         self.assertRegex(cutoff, r"^\d{4}-\d{2}-\d{2}$")
-        self.assertLess(cutoff, "2026-12-11")
+        # Relative to now, not a hardcoded date: the old assertLess(cutoff,
+        # "2026-12-11") went stale the moment the calendar passed it.
+        from datetime import timedelta
+        expected = (datetime.now(UTC).date()
+                    - timedelta(days=_t.RECENT_WINDOW_DAYS)).isoformat()
+        self.assertEqual(cutoff, expected)
 
     def test_explicit_override_wins(self):
         self.assertEqual(
