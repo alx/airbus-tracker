@@ -113,19 +113,20 @@ populations, and no ratio between them is a detection or completion rate.
 
 ## Coverage by site
 
-The three sites do not share a coverage history. As of 2026-12-19:
+The three sites do not share a coverage history. Current state:
 
 | Site | Observed span | Status |
 |---|---|---|
-| Toulouse (LFBO) | 2026-01-01 – 2026-12-16 | near-complete year |
-| Mirabel (CYMX) | 2026-01-01 into October, plus a few recent December days | gap in between; backfill in progress |
-| Mobile (KBFM) | 2026-01-01 into October, plus a few recent December days | gap in between; backfill in progress |
+| Toulouse (LFBO) | 2026-01-01 onward | near-complete year |
+| Mirabel (CYMX) | 2026-01-01 onward | full-year archive backfilled |
+| Mobile (KBFM) | 2026-01-01 onward | full-year archive backfilled |
 
 Toulouse is the worked example throughout this documentation because it has
-the longest continuous record. Mirabel and Mobile are younger series with a
-gap being filled by an in-progress backfill; **sparse or gapped periods at
-those sites must not be presented as comparable** to Toulouse, or to their
-own complete months. The daily feed's date list is the authoritative coverage
+the longest continuous record and the densest traffic. Mirabel and Mobile
+now cover the full 2026 archive, but they are younger, sparser series; the
+end date of each span moves with the daily feed and is not repeated here.
+**Sparse or gapped periods at those sites must not be presented as
+comparable** to Toulouse, or to their own complete months. The daily feed's date list is the authoritative coverage
 record on any given day; the table above is a snapshot, not a promise.
 
 ## Published figures are kept separate
