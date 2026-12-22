@@ -12,21 +12,32 @@
 # stale for 16 hours. So the dispatch is part of publishing, not a separate
 # step someone has to remember.
 #
+# TWO consumers read this asset and serve TWO Pages sites, so BOTH must be
+# dispatched: alx/girard-davila.net (deploy.yml -> public/airbus-tracker/)
+# and alx/airbus-tracker (pages.yml/build_pages.py -> GitHub Pages). The
+# tracker's own 05:37 schedule is a backstop, not a guarantee - a scheduled
+# run can be skipped by the provider, which left github.io a day behind
+# gd.net on 2026-12-22.
+#
 # Env overrides:
 #   GIRARD_REPO            repo slug (default alx/girard-davila.net)
 #   SRC_BUILD              build to publish (default $ROOT/dist/public)
 #   TOULOUSE_RELEASE_TAG   rolling release tag (default toulouse-build)
 #   DEPLOY_WORKFLOW        workflow name to dispatch (default "Deploy to GitHub Pages")
-#   NO_DEPLOY=1            upload only, skip the deploy dispatch
-#   DEPLOY_TIMEOUT         seconds to wait for the deploy (default 600)
+#   TRACKER_REPO           second consumer repo (default alx/airbus-tracker)
+#   TRACKER_WORKFLOW       its workflow name (default "Deploy LFBO tracker")
+#   NO_DEPLOY=1            upload only, skip the deploy dispatches
+#   DEPLOY_TIMEOUT         seconds to wait for each deploy (default 600)
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(dirname "$HERE")"
 REPO="${GIRARD_REPO:-alx/girard-davila.net}"
+TRACKER_REPO="${TRACKER_REPO:-alx/airbus-tracker}"
 SRC="${SRC_BUILD:-$ROOT/dist/public}"
 TAG="${TOULOUSE_RELEASE_TAG:-toulouse-build}"
 WORKFLOW="${DEPLOY_WORKFLOW:-Deploy to GitHub Pages}"
+TRACKER_WORKFLOW="${TRACKER_WORKFLOW:-Deploy LFBO tracker}"
 ASSET="toulouse-airbus-monitoring.tar.gz"
 STAGE="$(mktemp -d)"
 
@@ -48,42 +59,56 @@ echo "publish: $ASSET -> $REPO@$TAG ($(du -h "$STAGE/$ASSET" | cut -f1))"
 rm -rf "$STAGE"
 
 if [[ "${NO_DEPLOY:-0}" == "1" ]]; then
-    echo "publish: NO_DEPLOY=1; asset uploaded but the deploy was NOT dispatched."
-    echo "publish: the live site still serves the PREVIOUS build until deploy.yml runs."
+    echo "publish: NO_DEPLOY=1; asset uploaded but NO deploy was dispatched."
+    echo "publish: both live sites still serve the PREVIOUS build until their"
+    echo "publish: workflows run (dispatch each, or wait for the schedules)."
     exit 0
 fi
 
-# --- dispatch the deploy -----------------------------------------------------
-# Record the newest run id before dispatching, so the wait below cannot attach
-# to an older completed run and report success for the wrong build.
-previous="$(gh run list --repo "$REPO" --workflow "$WORKFLOW" --limit 1 \
-            --json databaseId --jq '.[0].databaseId // 0' 2>/dev/null || echo 0)"
+# --- dispatch the deploys -----------------------------------------------------
+# Record each repo's newest run id BEFORE dispatching, so the waits cannot
+# attach to an older completed run and report success for the wrong build.
+# Dispatch both first, then wait: a failure on one site must not prevent the
+# other site's dispatch.
+previous_gd="$(gh run list --repo "$REPO" --workflow "$WORKFLOW" --limit 1 \
+               --json databaseId --jq '.[0].databaseId // 0' 2>/dev/null || echo 0)"
+previous_tracker="$(gh run list --repo "$TRACKER_REPO" --workflow "$TRACKER_WORKFLOW" --limit 1 \
+               --json databaseId --jq '.[0].databaseId // 0' 2>/dev/null || echo 0)"
 
 echo "publish: dispatching '$WORKFLOW' on $REPO"
 gh workflow run "$WORKFLOW" --repo "$REPO" --ref main
 
-run_id=""
-for _ in $(seq 1 30); do
-    sleep 4
-    run_id="$(gh run list --repo "$REPO" --workflow "$WORKFLOW" --limit 1 \
-                --json databaseId --jq '.[0].databaseId // 0' 2>/dev/null || echo 0)"
-    [[ -n "$run_id" && "$run_id" != "0" && "$run_id" != "$previous" ]] && break
-    run_id=""
-done
+echo "publish: dispatching '$TRACKER_WORKFLOW' on $TRACKER_REPO"
+gh workflow run "$TRACKER_WORKFLOW" --repo "$TRACKER_REPO" --ref main
 
-if [[ -z "$run_id" ]]; then
-    echo "publish: asset uploaded, but could not confirm a new deploy run started." >&2
-    echo "publish: check: gh run list --repo $REPO --workflow '$WORKFLOW'" >&2
-    exit 1
-fi
+wait_deploy() {
+    local repo="$1" workflow="$2" previous="$3" label="$4"
+    local run_id="" _
+    for _ in $(seq 1 30); do
+        sleep 4
+        run_id="$(gh run list --repo "$repo" --workflow "$workflow" --limit 1 \
+                    --json databaseId --jq '.[0].databaseId // 0' 2>/dev/null || echo 0)"
+        [[ -n "$run_id" && "$run_id" != "0" && "$run_id" != "$previous" ]] && break
+        run_id=""
+    done
+    if [[ -z "$run_id" ]]; then
+        echo "publish: $label: could not confirm a new deploy run started." >&2
+        echo "publish: check: gh run list --repo $repo --workflow '$workflow'" >&2
+        return 1
+    fi
+    echo "publish: $label waiting for deploy run $run_id (up to ${DEPLOY_TIMEOUT:-600}s)"
+    if gh run watch "$run_id" --repo "$repo" --exit-status \
+            --interval 10 >/dev/null 2>&1; then
+        echo "publish: $label deploy $run_id succeeded; live site updated."
+        return 0
+    fi
+    echo "publish: $label deploy $run_id FAILED (or timed out). The asset is" >&2
+    echo "publish: uploaded but that site may still serve the previous build." >&2
+    echo "publish:   gh run view $run_id --repo $repo --log-failed" >&2
+    return 1
+}
 
-echo "publish: waiting for deploy run $run_id (up to ${DEPLOY_TIMEOUT:-600}s)"
-if gh run watch "$run_id" --repo "$REPO" --exit-status \
-        --interval 10 >/dev/null 2>&1; then
-    echo "publish: deploy $run_id succeeded; live site updated."
-else
-    echo "publish: deploy $run_id FAILED (or timed out). The asset is uploaded" >&2
-    echo "publish: but the live site may still serve the previous build. Inspect:" >&2
-    echo "publish:   gh run view $run_id --repo $REPO --log-failed" >&2
-    exit 1
-fi
+rc=0
+wait_deploy "$REPO" "$WORKFLOW" "$previous_gd" "girard-davila.net" || rc=1
+wait_deploy "$TRACKER_REPO" "$TRACKER_WORKFLOW" "$previous_tracker" "github.io" || rc=1
+exit "$rc"
