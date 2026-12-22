@@ -51,7 +51,8 @@
     {{ end }}
 
     <nav class="paths" aria-label="Explore {{ .name }}">
-      <a href="{{ .base_path }}">Open {{ .short_name }}</a>
+      {{/* Briefing is the primary destination; :first-child carries the
+           accent styling. The plain "Open" link was removed 2026-12-22. */}}
       <a href="{{ .base_path }}briefing/">Briefing</a>
       <a href="{{ .base_path }}programmes/">Programmes</a>
       <a href="{{ .base_path }}data/">Data</a>

@@ -3,7 +3,7 @@
   <div class="wrap">
     <p class="hero-kicker">{{ .Site.Params.airportName }} <span>{{ .Site.Params.icao }}</span></p>
     <h1>{{ .Site.Params.siteName }} industrial briefing</h1>
-    <p class="hero-sub">Compare test activity and Beluga logistics with the wider traffic around {{ .Site.Params.airportName }}.</p>
+    <p class="hero-sub">Compare test activity{{ if .Site.Params.beluga }} and Beluga logistics{{ end }} with the wider traffic around {{ .Site.Params.airportName }}.</p>
   </div>
 </section>
 {{ with hugo.Data.economy }}{{ partial "economic-brief.html" . }}{{ end }}
@@ -22,7 +22,8 @@
   <div class="chart-controls" id="chart-controls" role="group" aria-label="Chart series">
     <button class="chip is-active" data-series="airbus_candidates" aria-pressed="true">All industrial</button>
     <button class="chip" data-series="test_flight_candidates" aria-pressed="false">Test flights</button>
-    <button class="chip" data-series="beluga_movements" aria-pressed="false">Beluga</button>
+    {{/* Beluga freighters serve Toulouse only; the chip is hidden elsewhere. */}}
+    {{ if .Site.Params.beluga }}<button class="chip" data-series="beluga_movements" aria-pressed="false">Beluga</button>{{ end }}
     <button class="chip" data-series="new_aircraft" aria-pressed="false">New sightings</button>
     <span class="chart-gran" role="group" aria-label="Time interval">
       <label><input type="radio" name="gran" value="daily" checked>Daily</label>
@@ -87,11 +88,13 @@
         <div class="chart-box"><canvas id="chart-new-airframes" role="img" aria-label="Monthly aircraft first observed in {{ .Site.Params.siteName }}"></canvas></div>
         <p class="analytics-card-note">Aircraft first observed per month, after the baseline window. This is a first observation in our ADS-B archive — it does not prove an aircraft is newly built.</p>
       </div>
+      {{ if .Site.Params.beluga }}
       <div class="analytics-card">
         <h3 class="analytics-card-h">Beluga industrial activity</h3>
         <div class="chart-box"><canvas id="chart-beluga" role="img" aria-label="Monthly Beluga activity"></canvas></div>
         <p class="analytics-card-note">Beluga freighter observations per month — an industrial logistics indicator.</p>
       </div>
+      {{ end }}
       <div class="analytics-card">
         <h3 class="analytics-card-h">Test sorties by type</h3>
         <div class="chart-box"><canvas id="chart-sorties" role="img" aria-label="Local test sorties by aircraft type"></canvas></div>
@@ -104,7 +107,7 @@
 <section class="section" aria-labelledby="events-h">
   <div class="wrap">
     <h2 id="events-h" class="section-h">Recent events</h2>
-    <p class="section-note">First observations, candidate test flights, repeated activity and Beluga movements, newest first.</p>
+    <p class="section-note">First observations, candidate test flights, repeated activity{{ if .Site.Params.beluga }} and Beluga movements{{ end }}, newest first.</p>
     <ol class="event-feed" id="event-feed">
       <p class="loading">Loading events…</p>
     </ol>

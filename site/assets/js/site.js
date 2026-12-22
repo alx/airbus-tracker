@@ -414,7 +414,9 @@
       box.appendChild(canvas);
       host.appendChild(box);
       var controls = el("div", { class: "chart-controls", id: "chart-controls" });
-      ["airbus_candidates", "test_flight_candidates", "beluga_movements", "new_aircraft"].forEach(function (s, i) {
+      ["airbus_candidates", "test_flight_candidates", "beluga_movements", "new_aircraft"]
+        .filter(function (s) { return s !== "beluga_movements" || SITE.beluga; })
+        .forEach(function (s, i) {
         var b = el("button", { class: "chip" + (i === 0 ? " is-active" : ""), "data-series": s }, [seriesLabel(s)]);
         controls.appendChild(b);
       });
@@ -603,6 +605,14 @@
 
   function dashboardBeluga() {
     var host = document.getElementById("dashboard");
+    if (!SITE.beluga) {
+      // The /beluga/ page is unlinked on A220 sites; say so instead of
+      // rendering an empty zero-traffic dashboard.
+      host.appendChild(el("p", { class: "section-note" }, [
+        "Beluga logistics are tracked at Toulouse only; this site has no Beluga traffic."
+      ]));
+      return;
+    }
     fetchJSON("aircraft.json").then(function (res) {
       clear(host);
       var records = (res.aircraft || []).filter(function (r) { return r.category === "beluga"; });
@@ -726,13 +736,15 @@
   var HEATMAP_RAMP = ["#e1edff", "#bfd7fe", "#91b6f2", "#5686d5", "#2c59b3", "#163577"];
   var HEATMAP_EMPTY = "#e7e8eb";
   var HEATMAP_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  // Beluga freighters serve Toulouse only: hide the Beluga variable on sites
+  // whose SITE_META.beluga is false (Mirabel, Mobile).
   var HEATMAP_METRICS = [
     { key: "unique_aircraft", label: "Unique aircraft" },
     { key: "airbus_candidates", label: "Airbus candidates" },
     { key: "test_flight_candidates", label: "Test flights" },
     { key: "beluga_movements", label: "Beluga" },
     { key: "new_aircraft", label: "First observed" }
-  ];
+  ].filter(function (m) { return m.key !== "beluga_movements" || SITE.beluga; });
   var heatmapMetric = "unique_aircraft";
 
   // Quantile bucket: rank of v among sortedVals mapped to a ramp index. Equal

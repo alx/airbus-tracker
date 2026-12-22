@@ -77,12 +77,19 @@ import json
 import sys
 from pathlib import Path
 
-sys.path.insert(0, "scripts/processing")
-from siteconfig import site_ids, load_site
-
 optional_year, *years = sys.argv[1:]
 manifests = Path("data/manifests")
-site_daily = [load_site(sid).daily for sid in site_ids()]
+try:
+    sys.path.insert(0, "scripts/processing")
+    from siteconfig import site_ids, load_site
+    site_daily = [load_site(sid).daily for sid in site_ids()]
+except (ImportError, FileNotFoundError, ValueError):
+    # No site config in this tree (minimal fixture, or a broken checkout):
+    # fall back to the default site's daily dir - the pre-multisite check.
+    # Production always has config/sites.yaml, so this never fires there.
+    print("missing_list: site config unavailable; checking the default "
+          "site only", file=sys.stderr)
+    site_daily = [Path("data/derived/daily")]
 for year in years:
     suffix = "" if year == "2026" else f"-{year}"
     inv_path = manifests / f"release_inventory{suffix}.json"

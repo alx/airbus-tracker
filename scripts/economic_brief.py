@@ -115,7 +115,11 @@ def compare(rows, events, end, n, metrics):
     usable = sum(day in rows and None not in rows[day].values() for day in prior + now)
     out = dict(days=n, start=str(now[0]), end=str(end), previous=str(prior[0]),
                previous_end=str(prior[-1]), usable=usable, required=2*n, metrics=metrics)
-    test, beluga, area = metrics
+    # Key-based, not positional: sites without Beluga traffic omit that
+    # measure entirely (economic_brief.py: _tracks_beluga).
+    by_key = {m["key"]: m for m in metrics}
+    test, area = by_key[TEST], by_key[AREA]
+    beluga = by_key.get(BELUGA)
     if "delta" not in test:
         out["headline"] = "Test activity lacks two complete periods"
         return out
@@ -132,7 +136,7 @@ def compare(rows, events, end, n, metrics):
         out["fleet"]["sensitivity"] = dict(
             icao=driver["icao"], contribution=driver["delta"], residual=residual,
             persists=sign*residual > 0)
-    if "delta" in beluga:
+    if beluga is not None and "delta" in beluga:
         change = beluga["delta"]
         out["logistics"] = (f"Beluga activity {'rose' if change > 0 else 'fell'} by "
                             f"{abs(change)} aircraft-days." if change else
@@ -144,11 +148,12 @@ def compare(rows, events, end, n, metrics):
     return out
 
 
-def brief(rows, events):
+def brief(rows, events, beluga=True):
     end = max(rows)
+    keys = [k for k in MEASURES if beluga or k != BELUGA]
     windows = []
     for n in WINDOWS:
-        metrics = [metric(rows, end, n, k) for k in MEASURES]
+        metrics = [metric(rows, end, n, k) for k in keys]
         windows.append(compare(rows, events, end, n, metrics))
     default = 28 if windows[1]["usable"] == 56 else 7
     weeks = windows[0]["metrics"][0]["weeks"]
@@ -161,6 +166,18 @@ def brief(rows, events):
 
 
 _REPO_ROOT = Path(__file__).resolve().parents[1]
+
+
+def _tracks_beluga(site: Path) -> bool:
+    """Beluga freighters serve Toulouse only; the A220 sites omit the series
+    from the brief so no Beluga statistics render there. Test fixtures keep
+    the full three-series layout."""
+    if site.resolve() == (_REPO_ROOT / "site").resolve():
+        import sys
+        sys.path.insert(0, str(_REPO_ROOT / "scripts" / "processing"))
+        from siteconfig import active_site
+        return active_site().beluga
+    return True
 
 
 def _static_data(site: Path) -> Path:
@@ -197,7 +214,7 @@ def publish(site):
     rows = index_daily(json.loads((data / "daily.json").read_text()))
     with (data / "downloads/events.csv").open(encoding="utf-8-sig", newline="") as stream:
         events = event_index(csv.DictReader(stream))
-    report = brief(rows, events)
+    report = brief(rows, events, beluga=_tracks_beluga(site))
     payload = json.dumps(report, allow_nan=False)
     hugo_data = _hugo_data(site)
     hugo_data.mkdir(parents=True, exist_ok=True)
