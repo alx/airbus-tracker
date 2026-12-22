@@ -62,15 +62,27 @@ for archive_year in "${years[@]}"; do
 done
 
 # --- 2. missing days ---------------------------------------------------------
+# A day is missing when ANY configured site lacks its parquet: the adsb.lol
+# release is global and every site's circle is parsed from the same file.
+# The old check looked only at the default site's data/derived/daily, so once
+# the default caught up, secondary sites were silently stranded behind
+# (Mirabel/Mobile stuck at 2026-12-16 while Toulouse ran to 2026-12-19).
+# siteconfig needs yaml, so use the pipeline venv when present.
+SITE_PY="$ROOT/.venv/bin/python3"
+[[ -x "$SITE_PY" ]] || SITE_PY="$PY"
+
 missing_list() {
-    "$PY" - "$optional_year" "${years[@]}" <<'PYEOF'
+    "$SITE_PY" - "$optional_year" "${years[@]}" <<'PYEOF'
 import json
 import sys
 from pathlib import Path
 
+sys.path.insert(0, "scripts/processing")
+from siteconfig import site_ids, load_site
+
 optional_year, *years = sys.argv[1:]
 manifests = Path("data/manifests")
-daily = Path("data/derived/daily")
+site_daily = [load_site(sid).daily for sid in site_ids()]
 for year in years:
     suffix = "" if year == "2026" else f"-{year}"
     inv_path = manifests / f"release_inventory{suffix}.json"
@@ -82,7 +94,8 @@ for year in years:
         raise
     for ds, entry in sorted(inv["days"].items()):
         if (ds.startswith(f"{year}-") and "prod" in entry.get("pods", {})
-                and not (daily / f"{ds}.parquet").is_file()):
+                and not all((d / f"{ds}.parquet").is_file()
+                            for d in site_daily)):
             print(ds)
 PYEOF
 }
@@ -111,8 +124,11 @@ else
     fi
     # Pass exact eligible days. A range spanning the boundary could include
     # dates the provider hasn't released or days with only a staging pod.
+    # SITE=all: one download per day feeds every site's circle (the archive
+    # is global; only the 30 km filter differs). A site-only run would leave
+    # the secondary sites behind again even with the fix above.
     for ds in "${missing_days[@]}"; do
-        if ! BACKFILL_LOG="$LOG" "$HERE/backfill.sh" "$ds" "$ds" >>"$LOG" 2>&1; then
+        if ! SITE=all BACKFILL_LOG="$LOG" "$HERE/backfill.sh" "$ds" "$ds" >>"$LOG" 2>&1; then
             log "backfill for $ds returned non-zero; continuing"
         fi
     done
