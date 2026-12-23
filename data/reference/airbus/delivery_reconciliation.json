@@ -1,6 +1,6 @@
 {
   "description": "Comparison of Airbus published deliveries with observed ferry-outs from Toulouse. Aggregate consistency only.",
-  "generated_at": "2026-12-23T08:51:27Z",
+  "generated_at": "2026-12-23T09:34:47Z",
   "tier": "subscriber",
   "observed_window": {
     "from": "2026-12-10",
@@ -163,5 +163,31 @@
     "Months outside the observed window are reported as null, not zero: an absence there is a data gap, not a finding.",
     "Months are only compared when BOTH sides are complete: inside the observed window AND covered by the Airbus workbook. A partially reparsed month understates the observed count and its ratio is suppressed rather than published.",
     "The observed window is not contiguous: the reparse runs oldest-first, so it covers the early months plus the most recent days, with a gap between."
-  ]
+  ],
+  "phils_deliveries": {
+    "description": "FAL deliveries recorded by Phil's Airline Fleet News (trade press), by month and site. Trade-press context; not an ADS-B measurement, not Airbus published figures, and not comparable with the observed ferry-outs above.",
+    "source": "philsairlinefleetnews.co.uk",
+    "by_month": {
+      "2026-09": {
+        "mobile": 11,
+        "toulouse": 26,
+        "mirabel": 4
+      },
+      "2026-10": {
+        "mirabel": 7,
+        "mobile": 13,
+        "toulouse": 30
+      },
+      "2026-11": {
+        "mobile": 12,
+        "toulouse": 29,
+        "mirabel": 7
+      },
+      "2026-12": {
+        "toulouse": 18,
+        "mirabel": 5,
+        "mobile": 4
+      }
+    }
+  }
 }

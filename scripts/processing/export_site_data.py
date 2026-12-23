@@ -182,8 +182,14 @@ def build_series(daily: list[dict]) -> dict:
     return out
 
 
-def build_aircraft_directory(registry: list[dict]) -> dict:
-    """Searchable aircraft directory. Sorted by activity, most recent first."""
+def build_aircraft_directory(registry: list[dict],
+                             first_flights: dict | None = None) -> dict:
+    """Searchable aircraft directory. Sorted by activity, most recent first.
+
+    ``first_flights`` (from enrich_phils.py) adds a trade-press first-flight
+    date to matched aircraft: {icao: {date, site, evidence, source}}.
+    """
+    ff = first_flights or {}
     records = []
     for r in registry:
         records.append({
@@ -208,6 +214,17 @@ def build_aircraft_directory(registry: list[dict]) -> dict:
             if r.get("min_dist_km") is not None else None,
             "max_alt_ft": r.get("max_alt_ft"),
         })
+    # Attach the trade-press first-flight date where one is matched, so the
+    # aircraft page and the searchable directory can show it. Kept separate
+    # from the ADS-B fields: it is external context, not a measurement.
+    for rec, src in zip(records, registry, strict=True):
+        e = ff.get(rec.get("icao"))
+        if e:
+            rec["first_flight"] = {
+                "date": e.get("date"),
+                "site": e.get("site"),
+                "source": e.get("source"),
+            }
     records.sort(key=lambda r: -(r.get("points") or 0))
     return {"count": len(records), "aircraft": records}
 
@@ -286,6 +303,12 @@ def main() -> int:
     monthly = parquet_to_records(con, derived / "monthly_metrics.parquet")
     registry = parquet_to_records(con, derived / "aircraft/registry.parquet")
     events = parquet_to_records(con, derived / "events/events.parquet")
+    # Trade-press first-flight dates (enrich_phils.py), optional: the export
+    # works without them (no phils run yet) and simply omits the field.
+    first_flights = {}
+    ff_path = derived / "aircraft" / "first-flights.json"
+    if ff_path.exists():
+        first_flights = (read_json(ff_path) or {}).get("aircraft", {}) or {}
     quality = parquet_to_records(con, derived / "data_quality.parquet")
     inventory = read_json(Path(args.inventory)) or {}
     for year in {r["date"][:4] for r in daily} - {"2026"}:
@@ -321,7 +344,7 @@ def main() -> int:
     write_json(static / "daily.json", stamped(build_series(daily)))
     write_json(static / "monthly.json", stamped({"months": monthly}))
     write_json(static / "aircraft.json",
-               stamped(build_aircraft_directory(registry)))
+               stamped(build_aircraft_directory(registry, first_flights)))
     write_json(static / "events.json", stamped(build_events(events)))
     write_json(static / "coverage.json", stamped(coverage_payload))
     write_json(static / "quality.json",

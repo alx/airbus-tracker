@@ -86,6 +86,7 @@ export: venv trajectories
 	$(PY) scripts/processing/calculate_test_cadence.py --tier $(TIER)
 	$(PY) scripts/processing/calculate_new_airframes.py --tier $(TIER)
 	$(PY) scripts/processing/calculate_production.py --tier $(TIER)
+	-$(PY) scripts/reference/enrich_phils.py
 	$(PY) scripts/processing/calculate_beluga.py --tier $(TIER)
 	$(PY) scripts/processing/calculate_sortie_durations.py --tier $(TIER)
 	$(PY) scripts/processing/calculate_movements.py --tier $(TIER)

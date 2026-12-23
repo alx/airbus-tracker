@@ -64,6 +64,22 @@ _siteconfig = _load_sibling("siteconfig", "processing")
 _site = _siteconfig.active_site()
 HOME = _site.icao
 
+PHILS = ROOT / "data" / "reference" / "phils" / "deliveries.json"
+
+
+def _phils_deliveries():
+    """Phil's Airline Fleet News FAL deliveries, by month. Trade-press
+    context, kept apart from the ADS-B observed ferry-outs and the published
+    Airbus figures: a different source measuring a different event."""
+    if not PHILS.is_file():
+        return None
+    try:
+        import json as _json
+        doc = _json.loads(PHILS.read_text())
+    except (OSError, ValueError):
+        return None
+    return doc.get("deliveries_by_month")
+
 DAILY = _site.derived / "legs"
 AIRBUS = ROOT / "data" / "reference" / "airbus"
 REGISTRY = _site.derived / "aircraft" / "registry.parquet"
@@ -319,6 +335,19 @@ def main() -> int:
             "between.",
         ],
     }
+
+    pd = _phils_deliveries()
+    if pd:
+        payload["phils_deliveries"] = {
+            "description": (
+                "FAL deliveries recorded by Phil's Airline Fleet News (trade "
+                "press), by month and site. Trade-press context; not an ADS-B "
+                "measurement, not Airbus published figures, and not "
+                "comparable with the observed ferry-outs above."
+            ),
+            "source": "philsairlinefleetnews.co.uk",
+            "by_month": pd,
+        }
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(payload, indent=2) + "\n")
