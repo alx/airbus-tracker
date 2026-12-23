@@ -46,6 +46,12 @@
   </aside>
 </section>
 <div class="wrap"><a href="{{ "pipeline/" | relURL }}">View the industrial pipeline →</a></div>
+<section class="wrap totals" aria-labelledby="production-h">
+  <div class="chart-heading"><h2 id="production-h">Airframe production estimate ({{ .Site.Params.siteName }}, archive year)</h2><span id="production-period">—</span></div>
+  <p class="section-note">Distinct airframes first observed on a candidate test flight, by aircraft type. An observation-based proxy, not an Airbus production count. The estimate adds a pro-rata allowance for the degraded archive days (5–7 May).</p>
+  <div class="records" id="production-table"><p class="loading">Loading production estimate…</p></div>
+  <p class="section-note">Source: adsb.lol · <a href="{{ "methodology/" | relURL }}">How we count aircraft →</a></p>
+</section>
 <section class="section" aria-labelledby="heatmap-h">
   <div class="wrap">
     <h2 id="heatmap-h" class="section-h">Activity calendar</h2>

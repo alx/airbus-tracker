@@ -346,6 +346,44 @@
     });
   }
 
+  // ---------- briefing: airframe production estimate by type ----------
+  function renderProduction() {
+    var host = document.getElementById("production-table");
+    if (!host) return;
+    fetchJSON("production.json").then(function (d) {
+      clear(host);
+      var period = document.getElementById("production-period");
+      if (period) period.textContent = "Observed " + fmt(d.observed_total) +
+        " · estimate " + fmt(d.estimated_total) + " (+" + d.gap_estimate_total + " for the gap)";
+      var table = el("table", { class: "data-table" });
+      table.appendChild(el("thead", {}, [el("tr", {}, [
+        el("th", {}, ["Aircraft type"]), el("th", {}, ["Observed"]),
+        el("th", {}, ["Share"]), el("th", {}, ["Missing-day estimate"]),
+        el("th", {}, ["Estimated"]),
+      ])]));
+      var tbody = el("tbody", {});
+      (d.by_type || []).forEach(function (r) {
+        tbody.appendChild(el("tr", {}, [
+          el("th", { scope: "row" }, [r.actype]),
+          el("td", {}, [fmt(r.observed)]),
+          el("td", {}, [r.share_pct + "%"]),
+          el("td", {}, [r.gap_estimate ? "+" + r.gap_estimate : "—"]),
+          el("td", {}, [fmt(r.estimated)]),
+        ]));
+      });
+      tbody.appendChild(el("tr", {}, [
+        el("th", { scope: "row" }, ["Total"]),
+        el("td", {}, [fmt(d.observed_total)]), el("td", {}, ["100%"]),
+        el("td", {}, ["+" + d.gap_estimate_total]),
+        el("td", {}, [fmt(d.estimated_total)]),
+      ]));
+      table.appendChild(tbody);
+      host.appendChild(table);
+    }).catch(function (err) {
+      clear(host); host.appendChild(el("p", { class: "loading" }, ["Could not load production estimate: " + err.message]));
+    });
+  }
+
   // ---------- dashboard: aircraft table ----------
   function aircraftTable(records, opts) {
     opts = opts || {};
@@ -1109,6 +1147,7 @@
       renderHeroMeta(indicators);
       renderCoverageWarning();
       renderCards(indicators);
+      renderProduction();
       renderChart(daily, monthly);
       wireChartControls(daily, monthly);
       renderEvents(events);
