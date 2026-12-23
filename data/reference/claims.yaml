@@ -102,16 +102,19 @@ claims:
       there say nothing about Airbus activity.
 
   - id: site-mobile-a220
-    statement: "Airbus Mobile completes A220 family aircraft"
+    statement: "Airbus Mobile performs final assembly on the A320neo family and the A220 family"
     source: "Airbus network description"
     claim_type: CAPABILITY
     kind: site_linkage
-    # KBFM = Mobile Downtown (Brookley Aeroplex), where the FAL is. An earlier
-    # version of this claim pointed at KMEM, which is Memphis.
+    # KBFM = Mobile Downtown (Brookley Aeroplex), where the FALs are. An earlier
+    # version of this claim pointed at KMEM (Memphis) and then listed only the
+    # A220; the site runs TWO narrowbody programmes: A320neo family FAL since
+    # 2015 (a second A320 FAL opened Oct 2025) and A220 FAL since 2019.
+    # Observed: F-WZ* A321neo test flights at KBFM continue through 2026.
     params: {site: KBFM}
     observable: false
     observable_note: >
-      Mobile is outside this dataset's observation coverage.
+      Site-linked capability claim; counts as context, not a measurement.
 
   - id: site-cyrus-freighter
     statement: "A330-743L freighter completion is planned at Cyrus, Kansas"

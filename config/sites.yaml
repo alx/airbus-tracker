@@ -61,10 +61,13 @@ sites:
     # (350/350 days, O/D present; trk-c4y).
     active: true
 
-  # The A220 is assembled at exactly two sites: Mirabel and Mobile. Following
-  # only one would give half the programme's production picture, so both are
-  # tracked. Mobile is at Brookley Aeroplex (Mobile Downtown, KBFM) - NOT
-  # Mobile Regional (KMOB), which is ~20 km away.
+  # Mobile is at Brookley Aeroplex (Mobile Downtown, KBFM) - NOT
+  # Mobile Regional (KMOB), which is ~20 km away. The Mobile campus performs
+  # final assembly on TWO narrowbody programmes: the A320neo family (FAL since
+  # 2015; a second A320 FAL opened October 2025 to double capacity) and the
+  # A220 family (since 2019, alongside Mirabel). Observed: F-WZ* A321neo test
+  # flights at KBFM continue through Dec 2026 (25 airframes, 59 candidate
+  # events) - so the A320 family is NOT ended at Mobile.
   mobile:
     name: "Mobile, Alabama"
     short_name: "Mobile"
@@ -75,9 +78,10 @@ sites:
     timezone: America/Chicago
     utc_offset_standard: "-06:00"
     utc_offset_dst: "-05:00"
-    # A220 final assembly (FAL USA). The A320 family was assembled here too but
-    # that work has ended, so only A220 is tracked as current production.
-    programmes: [A220]
+    # Two narrowbody programmes (not A220-only): A320neo family FAL since 2015
+    # (second FAL Oct 2025) and A220 FAL since 2019. Tracked programmes follow
+    # the fleet observed at the site: both families.
+    programmes: [A220, A320]
     data_dir: data/sites/mobile
     base_path: /airbus-tracker/mobile/
     # Beluga freighters do not serve the A220 FALs - Toulouse only.
