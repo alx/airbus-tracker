@@ -166,6 +166,76 @@ def parse_post(raw: str) -> dict:
     return {"title": title, "date": date, "entries": entries}
 
 
+# FAL site names as they appear in the first-flight sentences.
+FAL_SITE_NAMES = {
+    "Toulouse (TLS)": "toulouse",
+    "Mirabel (YMX)": "mirabel",
+    "Mobile (BFM)": "mobile",
+}
+
+
+def summarise(posts: list[dict]) -> dict:
+    """FAL deliveries and first flights, aggregated from the parsed posts.
+
+    This is the 'more data about deliveries from FAL' layer: every delivery
+    that left a FAL airport (BFM/TLS/YMX) and every first flight made AT a
+    FAL site, by month and by site. Trade-press context, kept apart from the
+    ADS-B measurements.
+    """
+    from collections import Counter, defaultdict
+    deliveries = []
+    first_flights = []
+    by_month: dict[str, Counter] = defaultdict(Counter)
+    ff_by_month: dict[str, Counter] = defaultdict(Counter)
+    for p in posts:
+        date = p.get("date")
+        for e in p.get("entries", []):
+            txt = e.get("text", "")
+            if e.get("section") == "delivery" and e.get("from") in FAL_AIRPORTS:
+                site = FAL_AIRPORTS[e["from"]]
+                deliveries.append({
+                    "date": date, "site": site,
+                    "airline": e.get("airline"),
+                    "airline_code": e.get("airline_code"),
+                    "registration": e.get("registration"),
+                    "msn": e.get("msn"),
+                    "to": e.get("to"), "text": txt,
+                })
+                by_month[(date or "")[:7]][site] += 1
+            if e.get("kind") == "first_flight":
+                site = next((v for k, v in FAL_SITE_NAMES.items()
+                             if k in txt), None)
+                if site:
+                    first_flights.append({
+                        "date": date, "site": site,
+                        "registration": e.get("registration"),
+                        "airline": e.get("airline"),
+                        "msn": e.get("msn"), "text": txt,
+                    })
+                    ff_by_month[(date or "")[:7]][site] += 1
+    dates = [p.get("date") for p in posts if p.get("date")]
+    return {
+        "description": (
+            "FAL deliveries and first flights from Phil's Airline Fleet "
+            "News (trade press). Published context; not a measurement by "
+            "this project. Deliveries = New Deliveries rows whose origin "
+            "airport is a FAL (BFM/TLS/YMX); first flights = 'made its "
+            "first flight at <FAL>' sentences."
+        ),
+        "source": BASE,
+        "generated_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "coverage": {"from": min(dates) if dates else None,
+                     "to": max(dates) if dates else None},
+        "deliveries_total": len(deliveries),
+        "first_flights_total": len(first_flights),
+        "deliveries_by_month": {m: dict(c) for m, c in sorted(by_month.items())},
+        "first_flights_by_month": {m: dict(c)
+                                   for m, c in sorted(ff_by_month.items())},
+        "deliveries": deliveries,
+        "first_flights": first_flights,
+    }
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--max-posts", type=int, default=0,
@@ -206,7 +276,11 @@ def main() -> int:
     }
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(out, indent=1) + "\n")
+    summary = summarise(posts)
+    (OUT_DIR / "deliveries.json").write_text(json.dumps(summary, indent=1) + "\n")
     print(f"phils: {len(posts)} posts, coverage {out['coverage']} -> {OUT}")
+    print(f"phils deliveries: {summary['deliveries_total']} FAL deliveries, "
+          f"{summary['first_flights_total']} FAL first flights")
     return 0
 
 

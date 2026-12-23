@@ -138,6 +138,25 @@ portal holds no aviation-traffic datasets, and the DGAC traffic pages returned
 404. The source is French; the original sentence is retained with each extracted
 figure in the machine-readable file.
 
+## FAL deliveries and first flights (trade press)
+
+Phil's Airline Fleet News, a daily fleet bulletin, records customer
+deliveries ("New Deliveries": origin airport to customer base) and first
+flights ("made its first flight at Toulouse (TLS)") by date. Extracted for
+2026-09-01 to 2026-12-12 only — the site starts in September 2026, so there
+is no earlier coverage. **Trade-press context, not a measurement by this
+site, and not comparable with the ADS-B series above.**
+
+| Month | Toulouse deliveries | Mobile deliveries | Mirabel deliveries | FAL first flights |
+|---|---|---|---|---|
+| 2026-09 | 26 | 11 | 4 | 46 |
+| 2026-10 | 30 | 13 | 7 | 49 |
+| 2026-11 | 29 | 12 | 7 | 60 |
+| 2026-12 | 18 | 4 | 5 | 34 |
+
+- [`phils/deliveries.json`]({{< relurl "/data/reference/phils/deliveries.json" >}}) — FAL deliveries
+  and first flights, with date, airline, registration, MSN and destination
+
 ## Sources
 
 | Document | Used for | Retrieved |

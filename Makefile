@@ -97,6 +97,7 @@ export: venv trajectories
 	-$(PY) scripts/reference/reconcile_deliveries.py --tier $(TIER)
 	-$(PY) scripts/reference/validate_claims.py --tier $(TIER)
 	-$(PY) scripts/reference/extract_airport_traffic.py
+	-$(PY) scripts/reference/extract_phils_fleetnews.py
 	-$(PY) scripts/processing/calculate_cohorts.py --tier $(TIER)
 	-$(PY) scripts/processing/calculate_replay.py --tier $(TIER)
 	@# Publish the reference-layer JSON so the /reference/ page links resolve.
@@ -106,6 +107,8 @@ export: venv trajectories
 	-cp -f data/reference/airbus/fy-*.json $(SITE_STATIC_DATA)/reference/
 	-cp -f data/reference/airbus/sources.yaml $(SITE_STATIC_DATA)/reference/
 	-cp -f data/reference/toulouse-airport/traffic.json $(SITE_STATIC_DATA)/reference/
+	@mkdir -p $(SITE_STATIC_DATA)/reference/phils
+	-cp -f data/reference/phils/deliveries.json $(SITE_STATIC_DATA)/reference/phils/
 	-cp -f data/reference/airbus/deliveries-annual.json $(SITE_STATIC_DATA)/reference/
 	-cp -f data/reference/claims.yaml $(SITE_STATIC_DATA)/reference/
 	$(PY) scripts/processing/generate_aircraft_pages.py
