@@ -1431,7 +1431,15 @@ struct DailyAircraftFact {
     icao: String,
     registration: Option<String>,
     actype: Option<String>,
+    // First non-empty callsign of the day (kept for compatibility).
     callsign: Option<String>,
+    // ALL distinct non-empty callsigns seen that day, sorted and joined by
+    // '|'. `callsign` alone is first-wins: an aircraft can taxi under its
+    // registration (FWCGO) and then fly under a test callsign (AIB01GO), and
+    // first-wins drops the test callsign (MSN701, 2026-12-15). This column
+    // keeps everything the points saw, so the classifier can match any of
+    // them without re-downloading the archive.
+    callsigns: Vec<String>,
     first_ts: f64,
     last_ts: f64,
     points: u32,
@@ -1530,6 +1538,18 @@ fn collapse_daily(
                 .filter(|s| !s.is_empty())
                 .map(str::to_string);
         }
+        // Keep the full set too: an aircraft can change callsign mid-day
+        // (ground taxi under FW* then a test flight under AIB*), and the
+        // first-wins slot above would drop the test flight's callsign.
+        if let Some(cs) = f.callsign[i]
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+        {
+            if !rec.callsigns.iter().any(|c| c == cs) {
+                rec.callsigns.push(cs.to_string());
+            }
+        }
         rec.first_ts = rec.first_ts.min(ts);
         rec.last_ts = rec.last_ts.max(ts);
         rec.points += 1;
@@ -1589,6 +1609,8 @@ fn write_daily_parquet(
         Field::new("registration", DataType::Utf8, true),
         Field::new("actype", DataType::Utf8, true),
         Field::new("callsign", DataType::Utf8, true),
+        // All distinct callsigns of the day, sorted, '|'-joined.
+        Field::new("callsigns", DataType::Utf8, true),
         Field::new("first_ts", DataType::Float64, false),
         Field::new("last_ts", DataType::Float64, false),
         Field::new("points", DataType::Int32, false),
@@ -1634,6 +1656,20 @@ fn write_daily_parquet(
         )),
         std::sync::Arc::new(StringArray::from(
             facts.iter().map(|f| f.callsign.clone()).collect::<Vec<_>>(),
+        )),
+        std::sync::Arc::new(StringArray::from(
+            facts
+                .iter()
+                .map(|f| {
+                    if f.callsigns.is_empty() {
+                        None
+                    } else {
+                        let mut v = f.callsigns.clone();
+                        v.sort();
+                        Some(v.join("|"))
+                    }
+                })
+                .collect::<Vec<_>>(),
         )),
         std::sync::Arc::new(Float64Array::from(
             facts.iter().map(|f| f.first_ts).collect::<Vec<_>>(),

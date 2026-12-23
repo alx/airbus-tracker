@@ -36,7 +36,8 @@ ROOT = Path(__file__).resolve().parents[2]
 from siteconfig import active_site  # site-scoped derived paths
 _SITE = active_site()
 
-AREA_LABEL = "Toulouse-Blagnac observation area (30 km radius, LFBO centre)"
+AREA_LABEL = (f"{_SITE.name} observation area "
+              f"({_SITE.radius_km:g} km radius, {_SITE.icao} centre)")
 
 
 def daily_dates(daily_dir: Path, cutoff: str | None = None) -> list[str]:
@@ -143,7 +144,7 @@ def build_events(daily_dir: Path, registry: dict[str, dict],
             local = min_dist is not None and float(min_dist) <= 3.0
             if local:
                 emit(date, icao, rec, "test_flight_candidate",
-                     f"{cat} with local activity within 3 km of LFBO; {evidence}",
+                     f"{cat} with local activity within 3 km of {_SITE.icao}; {evidence}",
                      conf, method)
 
         # beluga_movement: a flying Beluga that day.

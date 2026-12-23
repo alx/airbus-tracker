@@ -1,0 +1,15 @@
+{
+  "description": "External civil aircraft identity entries, used ONLY to fill a missing registration or actype in the registry, with effective dates. Each entry requires a source and known_on; the classifier applies an entry only when the aircraft was observed inside [valid_from, valid_to]. Never overwrites a value that is already present (registration reuse is resolved by human review, not by guessing). Per the airbus_validation audit: external identity is evidence with effective dates; no blanket F-W/unknown-type broadening.",
+  "aircraft": [
+    {
+      "icao": "3977db",
+      "registration": "F-WCGO",
+      "actype": "A35K",
+      "valid_from": "2026-11-01",
+      "valid_to": "2026-12-31",
+      "known_on": "2026-12-15",
+      "source": "http://data.flightradar24.com/data/aircraft/f-wcgo (aircraft address record; audit airbus_validation 2026-12-22)",
+      "note": "A350F MSN701, first flight 2026-12-15 (Airbus newsroom + journal-aviation). ADS-B feed carried no registration/type for this transponder; the callsign AIB01GO appears in the point tier from 08:58Z."
+    }
+  ]
+}

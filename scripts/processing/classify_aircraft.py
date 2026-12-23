@@ -23,8 +23,10 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from collections import defaultdict
+from datetime import UTC, datetime
 from pathlib import Path
 
 # duckdb and polars are declared project dependencies installed in the
@@ -178,7 +180,8 @@ def classify(reg: dict, rules: dict) -> dict:
     points = reg.get("points") or 0
     local = min_dist is not None and float(min_dist) <= 3.0 and points >= 100
     if local:
-        evidence.append("repeated activity within 3 km of LFBO across the period")
+        evidence.append(
+            f"repeated activity within 3 km of {_SITE.icao} across the period")
 
     # --- confidence ------------------------------------------------------
     if strong >= 2:
@@ -266,7 +269,98 @@ def classify(reg: dict, rules: dict) -> dict:
     }
 
 
-def build_registry(files: list[Path], con: duckdb.DuckDBPyConnection) -> list[dict]:
+def points_files(files: list[Path]) -> list[Path]:
+    """The point-tier sibling of each daily tier file (if present).
+
+    The daily tier keeps only the FIRST non-empty callsign of the day (the
+    Rust parser's first-wins rule), so a callsign that appears later in the
+    day - e.g. AIB01GO after the morning taxi as FWCGO, as on 2026-12-15
+    (MSN701) - is dropped before the classifier sees it. The point tier keeps
+    the callsign of every point, so the true callsign set is recovered here
+    without any re-download. Same cutoff rule as the daily tier.
+    """
+    out: list[Path] = []
+    for f in files:
+        pf = f.with_name(f.stem + ".points.parquet")
+        if pf.is_file():
+            out.append(pf)
+    return out
+
+
+def points_callsigns(files: list[Path],
+                     con: duckdb.DuckDBPyConnection) -> dict[str, list[str]]:
+    """Per-icao distinct callsigns from the point tiers (non-empty only)."""
+    pfiles = points_files(files)
+    if not pfiles:
+        return {}
+    rows = con.execute("""
+        SELECT DISTINCT icao, callsign FROM read_parquet(?)
+        WHERE callsign IS NOT NULL AND callsign <> ''
+        ORDER BY icao, callsign
+    """, [[str(p) for p in pfiles]]).fetchall()
+    grouped: dict[str, list[str]] = defaultdict(list)
+    for icao, cs in rows:
+        grouped[icao].append(cs)
+    return grouped
+
+
+def load_identity_overlay(path: Path | None = None) -> list[dict]:
+    """External civil aircraft identity as evidence, with effective dates.
+
+    The audit (airbus_validation) asks for 'external civil aircraft identity as
+    evidence with effective dates; do not broaden all F-W or unknown-type
+    registrations to confirmed test flights'. So identity is only filled in
+    from an explicit, sourced entry, and only for dates inside its
+    [valid_from, valid_to] window. An entry without source or known_on is
+    rejected: it is evidence, never a guess.
+    """
+    p = path or (ROOT / "data/reference/identity.json")
+    if not p.is_file():
+        return []
+    try:
+        data = json.loads(p.read_text())
+    except (OSError, ValueError):
+        return []
+    entries = data.get("aircraft", data) if isinstance(data, dict) else data
+    out = []
+    for e in entries or []:
+        if not isinstance(e, dict):
+            continue
+        if not e.get("icao") or not e.get("source") or not e.get("known_on"):
+            raise ValueError("identity reference requires icao, source, known_on")
+        out.append(e)
+    return out
+
+
+def _apply_identity_overlay(rec: dict, overlay: list[dict],
+                            first_day: str, last_day: str) -> None:
+    """Fill missing registration/actype from a date-effective identity entry.
+
+    Only when the missing field would otherwise be None, and only when the
+    aircraft's observed span overlaps the entry's effective window. A
+    conflicting value already present is never overwritten: registration reuse
+    must be resolved by a human review, not by guessing.
+    """
+    for e in overlay:
+        if e["icao"] != rec["icao"]:
+            continue
+        vf = str(e.get("valid_from") or e["known_on"])
+        vt = str(e.get("valid_to") or "9999-12-31")
+        if not (vf <= last_day and first_day <= vt):
+            continue
+        for field in ("registration", "actype"):
+            if not rec.get(field) and e.get(field):
+                # Document where the field came from, so classification
+                # evidence stays traceable.
+                rec[field] = e[field]
+                rec.setdefault("_identity_sources", []).append(
+                    f"{field}={e[field]} from {e['source']} "
+                    f"(known {e['known_on']}, valid {vf}..{vt})")
+        return
+
+
+def build_registry(files: list[Path], con: duckdb.DuckDBPyConnection,
+                   overlay: list[dict] | None = None) -> list[dict]:
     """Aggregate every daily tier into one record per aircraft."""
     if not files:
         return []
@@ -290,12 +384,57 @@ def build_registry(files: list[Path], con: duckdb.DuckDBPyConnection) -> list[di
         GROUP BY icao ORDER BY icao
     """, [paths]).fetchall()
 
+    # The point tier still carries every callsign of every day; the daily tier
+    # kept only the first one per day. Union both so first-wins cannot hide a
+    # test callsign (e.g. AIB01GO / MSN701, 2026-12-15). Newer daily tiers also
+    # carry a `callsigns` column (full day set) from the Rust parser; union it
+    # too when present so the registry does not depend on the points tier for
+    # every new day.
+    point_cs = points_callsigns(files, con)
+    daily_set_cs = daily_callsigns_sets(files, con)
+
     out: list[dict] = []
     for row in rows:
         rec = dict(zip(AGG_COLS, row, strict=True))
         cs = rec["callsigns"]
-        rec["callsigns"] = [c for c in cs.split("|") if c] if cs else []
+        daily = [c for c in cs.split("|") if c] if cs else []
+        merged = sorted(set(daily)
+                        | set(point_cs.get(rec["icao"], []))
+                        | daily_set_cs.get(rec["icao"], set()))
+        rec["callsigns"] = merged
         out.append(rec)
+    if overlay:
+        for rec in out:
+            first_day = datetime.fromtimestamp(
+                rec["first_ts"], UTC).date().isoformat()
+            last_day = datetime.fromtimestamp(
+                rec["last_ts"], UTC).date().isoformat()
+            _apply_identity_overlay(rec, overlay, first_day, last_day)
+    return out
+
+
+def daily_callsigns_sets(files: list[Path],
+                         con: duckdb.DuckDBPyConnection) -> dict[str, set[str]]:
+    """All callsigns from the optional daily `callsigns` column (new parser).
+
+    Older daily tiers have no such column; return empty then. The column is
+    '|'-joined and sorted by the parser.
+    """
+    schemas = con.execute(
+        "SELECT column_name FROM (DESCRIBE SELECT * FROM read_parquet(?))",
+        [[str(f) for f in files[:1]]],
+    ).fetchall()
+    names = {r[0] for r in schemas}
+    if "callsigns" not in names:
+        return {}
+    rows = con.execute(
+        "SELECT icao, callsigns FROM read_parquet(?, union_by_name=true)"
+        " WHERE callsigns IS NOT NULL AND callsigns <> ''",
+        [[str(f) for f in files]],
+    ).fetchall()
+    out: dict[str, set[str]] = defaultdict(set)
+    for icao, joined in rows:
+        out[icao].update(c for c in joined.split("|") if c)
     return out
 
 
@@ -316,7 +455,10 @@ def main() -> int:
         return 1
 
     con = duckdb.connect()
-    registry = build_registry(files, con)
+    overlay = load_identity_overlay()
+    if overlay:
+        print(f"identity overlay: {len(overlay)} reference entr(y/ies)")
+    registry = build_registry(files, con, overlay)
     print(f"registry: {len(registry)} aircraft from {len(files)} daily files")
 
     records: list[dict] = []
