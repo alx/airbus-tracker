@@ -1,7 +1,7 @@
 {
  "description": "FAL deliveries and first flights from Phil's Airline Fleet News (trade press). Published context; not a measurement by this project. Deliveries = New Deliveries rows whose origin airport is a FAL (BFM/TLS/YMX); first flights = 'made its first flight at <FAL>' sentences.",
  "source": "https://philsairlinefleetnews.co.uk",
- "generated_at": "2026-12-23T08:30:13Z",
+ "generated_at": "2026-12-23T08:51:52Z",
  "coverage": {
   "from": "2026-09-01",
   "to": "2026-12-12"
