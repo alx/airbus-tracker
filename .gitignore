@@ -45,3 +45,7 @@ data/reference/industrial.json
 # Generated per build from config/sites.yaml (see make site-params).
 site/site-params.toml
 site/portal-params.toml
+
+# Phil's Airline Fleet News raw page cache (~15MB of HTML, re-fetchable).
+# Only the parsed fleetnews.json is committed.
+data/reference/phils/_cache/
