@@ -76,6 +76,15 @@
     header.appendChild(el("div", { class: "ad-hex" }, [
       "ICAO " + (a.icao || "?") + (calls ? " · " + calls : "")
     ]));
+    // Trade-press first flight (Phil's Airline Fleet News), when matched.
+    if (a.first_flight && a.first_flight.date) {
+      header.appendChild(el("div", { class: "ad-firstflight" }, [
+        "First flight ",
+        el("strong", {}, [a.first_flight.date]),
+        (a.first_flight.site ? " · " + a.first_flight.site : ""),
+        " (trade press: " + (a.first_flight.source || "") + ")"
+      ]));
+    }
     host.appendChild(header);
 
     // --- evidence ---
