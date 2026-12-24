@@ -1,33 +1,11 @@
 #!/usr/bin/env python3
-"""Airframe production estimate at Toulouse, by aircraft type.
+"""First-observed candidate test aircraft, by ICAO type.
 
-WHAT THIS IS
-------------
-An estimate of how many Airbus airframes came through Toulouse's flight line
-in the archive year, broken down by ICAO aircraft type, with an explicit
-pro-rata adjustment for the days the archive could not observe.
-
-It is an OBSERVATION-BASED proxy, not a production count:
-  * the unit is a distinct airframe first observed flying a candidate test
-    flight at Toulouse (registry activity == "candidate_test_flight") —
-    the briefing's "aircraft with industrial activity" definition, minus the
-    Beluga freighters (logistics, not production);
-  * an airframe is counted on its FIRST-SEEN day in the archive;
-  * airframes already present on day one cannot be dated here (there are
-    none for the candidate-test set: the archive started 2026-01-01 with
-    zero test candidates on that day).
-
-MISSING-DAY ADJUSTMENT
-----------------------
-The archive has a known hole: 2026-05-05 and 2026-05-06 ingested zero
-observations (anomalous upstream release) and 2026-05-07 is heavily partial
-(154 aircraft vs ~620 typical). The gap is estimated in DAY-EQUIVALENTS:
-  * 2 full days (zero observations),
-  * 1 partial day counted as (1 - observed/typical) ≈ 0.75 lost.
-The lost airframes are estimated pro-rata with that month's daily rate,
-per type. The point estimate is an expectation, not a count; the interval is
-shown to make that honest: [observed, observed + gap estimate] and the gap
-itself is reported separately so nobody mistakes it for measurement.
+Count distinct addresses classified as candidate test aircraft (not physical
+airframes or production), on their first archive sighting, which need not be
+a test day. Existing aircraft, testbeds and development aircraft can appear.
+Legacy gap-estimate fields remain for compatibility, but are not production
+estimates or displayed as measured counts.
 
 Output: ``<site>/site-static/data/production.json``
 
@@ -86,7 +64,7 @@ def main() -> int:
         return 0
 
     con = duckdb.connect()
-    # Production airframes = distinct aircraft whose activity is a candidate
+    # Candidate addresses = distinct ICAO addresses whose activity is a candidate
     # test flight (the briefing's "industrial activity" definition, without
     # Beluga logistics aircraft). The registry carries the classification.
     prod_rows = con.execute(
@@ -100,7 +78,7 @@ def main() -> int:
         return 0
     prod = {r[0]: r[2] or "?" for r in prod_rows}
 
-    # First-seen day per production airframe.
+    # First archive sighting per candidate address.
     first_seen = con.execute(
         "SELECT icao, min(date) AS first_seen FROM read_parquet(?)"
         " GROUP BY icao",
@@ -165,21 +143,18 @@ def main() -> int:
 
     out = {
         "description": (
-            "Airframe production estimate at Toulouse, based on distinct "
-            "airframes first observed flying a candidate test flight "
-            "(industrial activity). An observation-based proxy, not an "
-            "Airbus production count. Includes a pro-rata adjustment for "
-            "the known degraded archive days (2026-05-05..07)."
+            "First-observed candidate test aircraft: distinct ICAO addresses "
+            "classified as candidate test aircraft, grouped by first archive sighting. "
+            "Includes existing and development aircraft. Not first flights or production. "
+            "Legacy missing-day estimate fields are exploratory and not observed counts."
         ),
         "generated_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "tier": "public" if cutoff else "subscriber",
         "methodology": {
-            "definition": "distinct airframe first observed on a candidate "
-                          "test flight at Toulouse (activity="
-                          "candidate_test_flight, Beluga excluded)",
-            "first_seen_rule": "first date the airframe appears in the "
-                               "archive (archive starts 2026-01-01; no "
-                               "production airframe was present on day one)",
+            "definition": "distinct ICAO addresses with registry activity="
+                          "candidate_test_flight (Beluga excluded)",
+            "first_seen_rule": "first date the address appears in the archive; "
+                               "not necessarily a test date or a maiden flight",
             "degraded_days": {d: w for d, w in deg.items()},
             "degraded_day_equivalents": round(degraded_total, 2),
             "gap_rate_basis": "May 2026 observed daily rate (per type)",

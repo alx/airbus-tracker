@@ -79,6 +79,7 @@ aggregate: venv
 	$(PY) scripts/processing/calculate_metrics.py --tier $(TIER)
 
 export: venv trajectories
+	-$(PY) scripts/reference/extract_phils_fleetnews.py
 	$(PY) scripts/processing/publish_industrial.py --tier $(TIER)
 	$(PY) scripts/processing/export_site_data.py --tier $(TIER)
 	$(PY) scripts/processing/calculate_test_durations.py --tier $(TIER)
@@ -98,7 +99,6 @@ export: venv trajectories
 	-$(PY) scripts/reference/reconcile_deliveries.py --tier $(TIER)
 	-$(PY) scripts/reference/validate_claims.py --tier $(TIER)
 	-$(PY) scripts/reference/extract_airport_traffic.py
-	-$(PY) scripts/reference/extract_phils_fleetnews.py
 	-$(PY) scripts/processing/calculate_cohorts.py --tier $(TIER)
 	-$(PY) scripts/processing/calculate_replay.py --tier $(TIER)
 	@# Publish the reference-layer JSON so the /reference/ page links resolve.

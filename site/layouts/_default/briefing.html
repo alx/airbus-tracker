@@ -47,10 +47,16 @@
 </section>
 <div class="wrap"><a href="{{ "pipeline/" | relURL }}">View the industrial pipeline →</a></div>
 <section class="wrap totals" aria-labelledby="production-h">
-  <div class="chart-heading"><h2 id="production-h">Airframe production estimate ({{ .Site.Params.siteName }}, archive year)</h2><span id="production-period">—</span></div>
-  <p class="section-note">Distinct airframes first observed on a candidate test flight, by aircraft type. An observation-based proxy, not an Airbus production count. The estimate adds a pro-rata allowance for the degraded archive days (5–7 May).</p>
-  <div class="records" id="production-table"><p class="loading">Loading production estimate…</p></div>
+  <div class="chart-heading"><h2 id="production-h">First-observed candidate test aircraft</h2><span id="production-period">—</span></div>
+  <p class="section-note">Distinct ICAO addresses classified as candidate test aircraft, grouped by type and first archive sighting. Includes existing and development aircraft; a first sighting need not be a test flight. Not a count of newly built aircraft, first flights or deliveries.</p>
+  <div class="records" id="production-table"><p class="loading">Loading first-observed candidates…</p></div>
   <p class="section-note">Source: adsb.lol · <a href="{{ "methodology/" | relURL }}">How we count aircraft →</a></p>
+</section>
+<section class="wrap totals" aria-labelledby="conversion-h">
+  <div class="chart-heading"><h2 id="conversion-h">Test-to-delivery evidence</h2><span id="conversion-period">—</span></div>
+  <p class="section-note">Observed local test cohorts matched to independently reported first flights and customer deliveries. Unmatched cases are unknown, not failed deliveries. Reported deliveries are trade-press evidence, not official Airbus handovers.</p>
+  <div class="records" id="conversion-table"><p class="loading">Loading evidence…</p></div>
+  <p class="section-note"><a href="{{ "api/v1/indicators/delivery-conversion.json" | relURL }}">Machine-readable evidence</a> · <a href="{{ "pipeline/" | relURL }}">Industrial pipeline</a> · <a href="{{ "data/" | relURL }}">Data and limitations</a></p>
 </section>
 <section class="section" aria-labelledby="heatmap-h">
   <div class="wrap">
