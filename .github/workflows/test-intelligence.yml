@@ -1,0 +1,27 @@
+name: Test industrial intelligence
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  intelligence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install pipeline test dependencies
+        run: python -m pip install duckdb polars pyarrow pyyaml requests fastexcel
+      - name: Check conversion linkage, censorship, and pipeline fixtures
+        run: |
+          python -m unittest discover -s tests -p test_delivery_conversion.py -v
+          python -m unittest discover -s tests -p test_industrial_pipeline.py -v
+          node --check site/assets/js/site.js
