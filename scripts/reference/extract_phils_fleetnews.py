@@ -254,7 +254,7 @@ def summarise(posts: list[dict]) -> dict:
             if e.get("section") == "delivery" and e.get("from") in FAL_AIRPORTS:
                 site = FAL_AIRPORTS[e["from"]]
                 deliveries.append({
-                    "date": date, "site": site,
+                    "date": date, "site": site, "source_url": p.get("url"),
                     "airline": e.get("airline"),
                     "airline_code": e.get("airline_code"),
                     "registration": e.get("registration"),

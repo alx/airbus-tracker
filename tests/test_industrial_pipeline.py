@@ -160,6 +160,33 @@ class TestIndustrial(unittest.TestCase):
                 )
             )
 
+    def test_delivery_conversion_feed_and_public_cutoff(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            fixture(root)
+            ref = root / "data/reference/phils/deliveries.json"
+            ref.parent.mkdir(parents=True)
+            ref.write_text(json.dumps({
+                "coverage": {"from": DAY, "to": shift(DAY, 2)},
+                "first_flights": [{
+                    "site": "toulouse", "date": DAY, "registration": "D-ABCD",
+                    "msn": "800",
+                    "text": "Airline A350-941 D-ABCD (800) made its first flight at Toulouse (TLS) as F-WWAA.",
+                }],
+                "deliveries": [{
+                    "site": "toulouse", "date": shift(DAY, 2),
+                    "registration": "D-ABCD", "msn": "800", "to": "FRA",
+                    "text": "Airline A350-941 D-ABCD (800) TLS to FRA",
+                }],
+            }))
+            full = publish("subscriber", None, root)
+            self.assertEqual(full["delivery_conversion"]["reported_deliveries"], 1)
+            feed = root / "site/static/api/v1/indicators/delivery-conversion.json"
+            self.assertEqual(json.loads(feed.read_text()), full["delivery_conversion"])
+            public = publish("public", shift(DAY, 2), root)
+            self.assertEqual(public["delivery_conversion"]["reported_deliveries"], 0)
+            self.assertNotIn(shift(DAY, 2), feed.read_text())
+
     def test_logistics_separation(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

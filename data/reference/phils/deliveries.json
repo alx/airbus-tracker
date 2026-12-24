@@ -1,7 +1,7 @@
 {
  "description": "FAL deliveries and first flights from Phil's Airline Fleet News (trade press). Published context; not a measurement by this project. Deliveries = New Deliveries rows whose origin airport is a FAL (BFM/TLS/YMX); first flights = 'made its first flight at <FAL>' sentences.",
  "source": "https://philsairlinefleetnews.co.uk",
- "generated_at": "2026-12-23T08:51:52Z",
+ "generated_at": "2026-12-24T08:18:37Z",
  "coverage": {
   "from": "2026-09-01",
   "to": "2026-12-12"
@@ -56,6 +56,7 @@
   {
    "date": "2026-09-01",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-1st-september-2026",
    "airline": "Delta Air Lines",
    "airline_code": "DAL",
    "registration": "N346DU",
@@ -66,6 +67,7 @@
   {
    "date": "2026-09-01",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-1st-september-2026",
    "airline": "Philippine Airlines",
    "airline_code": "PAL",
    "registration": "RP-C3513",
@@ -76,6 +78,7 @@
   {
    "date": "2026-09-02",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-2nd-september-2026",
    "airline": "AJet",
    "airline_code": "TKJ",
    "registration": "TC-NDV",
@@ -86,6 +89,7 @@
   {
    "date": "2026-09-02",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-2nd-september-2026",
    "airline": "Breeze Airways",
    "airline_code": "MXY",
    "registration": "N272BZ",
@@ -96,6 +100,7 @@
   {
    "date": "2026-09-02",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-2nd-september-2026",
    "airline": "IndiGo",
    "airline_code": "IGO",
    "registration": "VT-NOP",
@@ -106,6 +111,7 @@
   {
    "date": "2026-09-02",
    "site": "mirabel",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-2nd-september-2026",
    "airline": "National Jet Systems",
    "airline_code": "NJE",
    "registration": "VH-X4O",
@@ -116,6 +122,7 @@
   {
    "date": "2026-09-02",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-2nd-september-2026",
    "airline": "United Airlines",
    "airline_code": "UAL",
    "registration": "N64572",
@@ -126,6 +133,7 @@
   {
    "date": "2026-09-04",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-3rd-september-2026",
    "airline": "Delta Air Lines",
    "airline_code": "DAL",
    "registration": "N619DN",
@@ -136,6 +144,7 @@
   {
    "date": "2026-09-04",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-3rd-september-2026",
    "airline": "Wizz Air",
    "airline_code": "WZZ",
    "registration": "HA-LDX",
@@ -146,6 +155,7 @@
   {
    "date": "2026-09-08",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-8th-september-2026",
    "airline": "Frontier Airlines",
    "airline_code": "FFT",
    "registration": "N688FR",
@@ -156,6 +166,7 @@
   {
    "date": "2026-09-09",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-9th-september-2026",
    "airline": "IndiGo",
    "airline_code": "IGO",
    "registration": "VT-NOT",
@@ -166,6 +177,7 @@
   {
    "date": "2026-09-10",
    "site": "mirabel",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-10th-september-2026",
    "airline": "Air Canada",
    "airline_code": "ACA",
    "registration": "C-FHFV",
@@ -176,6 +188,7 @@
   {
    "date": "2026-09-10",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-10th-september-2026",
    "airline": "flynas",
    "airline_code": "KNE",
    "registration": "HZ-NS98",
@@ -186,6 +199,7 @@
   {
    "date": "2026-09-11",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-11th-september-2026",
    "airline": "easyJet",
    "airline_code": "EZY",
    "registration": "G-ZONB",
@@ -196,6 +210,7 @@
   {
    "date": "2026-09-12",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-12th-september-2026",
    "airline": "Avianca",
    "airline_code": "AVA",
    "registration": "N922AV",
@@ -206,6 +221,7 @@
   {
    "date": "2026-09-12",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-12th-september-2026",
    "airline": "Kuwait Airways",
    "airline_code": "KAC",
    "registration": "9K-APO",
@@ -216,6 +232,7 @@
   {
    "date": "2026-09-12",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-12th-september-2026",
    "airline": "Swiss",
    "airline_code": "SWR",
    "registration": "HB-IFC",
@@ -226,6 +243,7 @@
   {
    "date": "2026-09-16",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-16th-september-2026",
    "airline": "Jet2",
    "airline_code": "EXS",
    "registration": "G-JZED",
@@ -236,6 +254,7 @@
   {
    "date": "2026-09-16",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-16th-september-2026",
    "airline": "Sichuan Airlines",
    "airline_code": "CSC",
    "registration": "B-32SV",
@@ -246,6 +265,7 @@
   {
    "date": "2026-09-18",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-18th-september-2026",
    "airline": "Breeze Airways",
    "airline_code": "MXY",
    "registration": "N274BZ",
@@ -256,6 +276,7 @@
   {
    "date": "2026-09-18",
    "site": "mirabel",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-18th-september-2026",
    "airline": "JetBlue Airways",
    "airline_code": "JBU",
    "registration": "N3310J",
@@ -266,6 +287,7 @@
   {
    "date": "2026-09-19",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-19th-september-2026",
    "airline": "Jetstar Airways",
    "airline_code": "JST",
    "registration": "VH-A5F",
@@ -276,6 +298,7 @@
   {
    "date": "2026-09-21",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-21st-september-2026",
    "airline": "Hydro-Quebec",
    "airline_code": "HYD",
    "registration": "C-GHYQ",
@@ -286,6 +309,7 @@
   {
    "date": "2026-09-21",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-21st-september-2026",
    "airline": "Saudia",
    "airline_code": "SVA",
    "registration": "HZ-ASBE",
@@ -296,6 +320,7 @@
   {
    "date": "2026-09-22",
    "site": "mirabel",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-22nd-september-2026",
    "airline": "Air Canada",
    "airline_code": "ACA",
    "registration": "C-FHFY",
@@ -306,6 +331,7 @@
   {
    "date": "2026-09-22",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-22nd-september-2026",
    "airline": "IndiGo",
    "airline_code": "IGO",
    "registration": "VT-NOU",
@@ -316,6 +342,7 @@
   {
    "date": "2026-09-22",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-22nd-september-2026",
    "airline": "Loong Air",
    "airline_code": "CDC",
    "registration": "B-32TY",
@@ -326,6 +353,7 @@
   {
    "date": "2026-09-23",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-23rd-september-2026",
    "airline": "Delta Air Lines",
    "airline_code": "DAL",
    "registration": "N347DU",
@@ -336,6 +364,7 @@
   {
    "date": "2026-09-23",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-23rd-september-2026",
    "airline": "IndiGo",
    "airline_code": "IGO",
    "registration": "VT-IOX",
@@ -346,6 +375,7 @@
   {
    "date": "2026-09-24",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-24th-september-2026",
    "airline": "Jet2",
    "airline_code": "EXS",
    "registration": "G-JZEE",
@@ -356,6 +386,7 @@
   {
    "date": "2026-09-25",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-25th-september-2026",
    "airline": "Breeze Airways",
    "airline_code": "MXY",
    "registration": "N273BZ",
@@ -366,6 +397,7 @@
   {
    "date": "2026-09-26",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-26th-september-2026",
    "airline": "Air Arabia",
    "airline_code": "ABY",
    "registration": "A6-ARN",
@@ -376,6 +408,7 @@
   {
    "date": "2026-09-26",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-26th-september-2026",
    "airline": "Hong Kong Express",
    "airline_code": "HKE",
    "registration": "B-KKR",
@@ -386,6 +419,7 @@
   {
    "date": "2026-09-28",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-28th-september-2026",
    "airline": "Air Astra",
    "airline_code": "AWA",
    "registration": "S2-STF",
@@ -396,6 +430,7 @@
   {
    "date": "2026-09-28",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-28th-september-2026",
    "airline": "China Southern Airlines",
    "airline_code": "CSN",
    "registration": "B-32R1",
@@ -406,6 +441,7 @@
   {
    "date": "2026-09-29",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-29th-september-2026",
    "airline": "Pegasus",
    "airline_code": "PGT",
    "registration": "TC-RGC",
@@ -416,6 +452,7 @@
   {
    "date": "2026-09-30",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-30th-september-2026",
    "airline": "Delta Air Lines",
    "airline_code": "DAL",
    "registration": "N620DN",
@@ -426,6 +463,7 @@
   {
    "date": "2026-09-30",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-30th-september-2026",
    "airline": "Delta Air Lines",
    "airline_code": "DAL",
    "registration": "N533DN",
@@ -436,6 +474,7 @@
   {
    "date": "2026-09-30",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-30th-september-2026",
    "airline": "Hong Kong Express",
    "airline_code": "HKE",
    "registration": "B-KNA",
@@ -446,6 +485,7 @@
   {
    "date": "2026-09-30",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-30th-september-2026",
    "airline": "IndiGo",
    "airline_code": "IGO",
    "registration": "VT-NOZ",
@@ -456,6 +496,7 @@
   {
    "date": "2026-09-30",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-30th-september-2026",
    "airline": "Tigerair Taiwan",
    "airline_code": "TTW",
    "registration": "B-50031",
@@ -466,6 +507,7 @@
   {
    "date": "2026-10-01",
    "site": "mirabel",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-1st-october-2026",
    "airline": "Croatia Airlines",
    "airline_code": "CTN",
    "registration": "9A-CAW",
@@ -476,6 +518,7 @@
   {
    "date": "2026-10-01",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-1st-october-2026",
    "airline": "Delta Air Lines",
    "airline_code": "DAL",
    "registration": "N618DN",
@@ -486,6 +529,7 @@
   {
    "date": "2026-10-01",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-1st-october-2026",
    "airline": "Emirates",
    "airline_code": "UAE",
    "registration": "A6-JHB",
@@ -496,6 +540,7 @@
   {
    "date": "2026-10-01",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-1st-october-2026",
    "airline": "Hainan Airlines",
    "airline_code": "CHH",
    "registration": "B-32T7",
@@ -506,6 +551,7 @@
   {
    "date": "2026-10-01",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-1st-october-2026",
    "airline": "IndiGo",
    "airline_code": "IGO",
    "registration": "VT-NOV",
@@ -516,6 +562,7 @@
   {
    "date": "2026-10-01",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-1st-october-2026",
    "airline": "Starlux Airlines",
    "airline_code": "SJX",
    "registration": "B-58310",
@@ -526,6 +573,7 @@
   {
    "date": "2026-10-02",
    "site": "mirabel",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-2nd-october-2026",
    "airline": "Croatia Airlines",
    "airline_code": "CTN",
    "registration": "9A-CAX",
@@ -536,6 +584,7 @@
   {
    "date": "2026-10-02",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-2nd-october-2026",
    "airline": "Delta Air Lines",
    "airline_code": "DAL",
    "registration": "N617DN",
@@ -546,6 +595,7 @@
   {
    "date": "2026-10-02",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-2nd-october-2026",
    "airline": "flynas",
    "airline_code": "KNE",
    "registration": "HZ-NS99",
@@ -556,6 +606,7 @@
   {
    "date": "2026-10-02",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-2nd-october-2026",
    "airline": "KLM Royal Dutch Airlines",
    "airline_code": "KLM",
    "registration": "PH-ZNA",
@@ -566,6 +617,7 @@
   {
    "date": "2026-10-05",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/07/airline-fleet-news-5th-october-2026",
    "airline": "Saudia",
    "airline_code": "SVA",
    "registration": "HZ-ASBC",
@@ -576,6 +628,7 @@
   {
    "date": "2026-10-07",
    "site": "mirabel",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/07/airline-fleet-news-7th-october-2026",
    "airline": "Air Canada",
    "airline_code": "ACA",
    "registration": "C-FHGE",
@@ -586,6 +639,7 @@
   {
    "date": "2026-10-08",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/08/airline-fleet-news-8th-october-2026",
    "airline": "Delta Air Lines",
    "airline_code": "DAL",
    "registration": "N621DN",
@@ -596,6 +650,7 @@
   {
    "date": "2026-10-09",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/10/airline-fleet-news-10th-october-2026",
    "airline": "Cebu Pacific",
    "airline_code": "CEB",
    "registration": "RP-C3914",
@@ -606,6 +661,7 @@
   {
    "date": "2026-10-09",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/10/airline-fleet-news-10th-october-2026",
    "airline": "IndiGo",
    "airline_code": "IGO",
    "registration": "VT-NOY",
@@ -616,6 +672,7 @@
   {
    "date": "2026-10-13",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/18/airline-fleet-news-13th-october-2026",
    "airline": "Etihad Airways",
    "airline_code": "ETD",
    "registration": "A6-XWP",
@@ -626,6 +683,7 @@
   {
    "date": "2026-10-13",
    "site": "mirabel",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/18/airline-fleet-news-13th-october-2026",
    "airline": "JetBlue Airways",
    "airline_code": "JBU",
    "registration": "N3324J",
@@ -636,6 +694,7 @@
   {
    "date": "2026-10-13",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/18/airline-fleet-news-13th-october-2026",
    "airline": "LATAM Airlines Brasil",
    "airline_code": "TAM",
    "registration": "PS-LBT",
@@ -646,6 +705,7 @@
   {
    "date": "2026-10-13",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/18/airline-fleet-news-13th-october-2026",
    "airline": "Wizz Air",
    "airline_code": "WZZ",
    "registration": "HA-LNB",
@@ -656,6 +716,7 @@
   {
    "date": "2026-10-14",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/18/airline-fleet-news-14th-october-2026",
    "airline": "AJet",
    "airline_code": "TKJ",
    "registration": "TC-NDY",
@@ -666,6 +727,7 @@
   {
    "date": "2026-10-14",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/18/airline-fleet-news-14th-october-2026",
    "airline": "Emirates",
    "airline_code": "UAE",
    "registration": "A6-JHC",
@@ -676,6 +738,7 @@
   {
    "date": "2026-10-14",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/18/airline-fleet-news-14th-october-2026",
    "airline": "Virgin Atlantic Airways",
    "airline_code": "VIR",
    "registration": "G-VMAN",
@@ -686,6 +749,7 @@
   {
    "date": "2026-10-15",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/18/airline-fleet-news-15th-october-2026",
    "airline": "Chengdu Airlines",
    "airline_code": "UEA",
    "registration": "B-32SM",
@@ -696,6 +760,7 @@
   {
    "date": "2026-10-15",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/18/airline-fleet-news-15th-october-2026",
    "airline": "Jazeera Airways",
    "airline_code": "JZR",
    "registration": "9K-CBL",
@@ -706,6 +771,7 @@
   {
    "date": "2026-10-15",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/18/airline-fleet-news-15th-october-2026",
    "airline": "United Airlines",
    "airline_code": "UAL",
    "registration": "N34571",
@@ -716,6 +782,7 @@
   {
    "date": "2026-10-16",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/18/airline-fleet-news-16th-october-2026",
    "airline": "Air Algerie",
    "airline_code": "DAH",
    "registration": "7T-VJG",
@@ -726,6 +793,7 @@
   {
    "date": "2026-10-16",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/18/airline-fleet-news-16th-october-2026",
    "airline": "IndiGo",
    "airline_code": "IGO",
    "registration": "VT-NOK",
@@ -736,6 +804,7 @@
   {
    "date": "2026-10-16",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/18/airline-fleet-news-16th-october-2026",
    "airline": "Starlux",
    "airline_code": "SJX",
    "registration": "B-58555",
@@ -746,6 +815,7 @@
   {
    "date": "2026-10-19",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/19/airline-fleet-news-19th-october-2026",
    "airline": "Transavia",
    "airline_code": "TRA",
    "registration": "PH-YHI",
@@ -756,6 +826,7 @@
   {
    "date": "2026-10-20",
    "site": "mirabel",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/20/airline-fleet-news-20th-october-2026",
    "airline": "JetBlue Airways",
    "airline_code": "JBU",
    "registration": "N3325J",
@@ -766,6 +837,7 @@
   {
    "date": "2026-10-20",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/20/airline-fleet-news-20th-october-2026",
    "airline": "Volaris",
    "airline_code": "VOI",
    "registration": "XA-TVF",
@@ -776,6 +848,7 @@
   {
    "date": "2026-10-21",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/21/airline-fleet-news-21st-october-2026",
    "airline": "IndiGo",
    "airline_code": "IGO",
    "registration": "VT-IOY",
@@ -786,6 +859,7 @@
   {
    "date": "2026-10-21",
    "site": "mirabel",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/21/airline-fleet-news-21st-october-2026",
    "airline": "JetBlue Airways",
    "airline_code": "JBU",
    "registration": "N3314J",
@@ -796,6 +870,7 @@
   {
    "date": "2026-10-22",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/22/airline-fleet-news-22nd-october-2026",
    "airline": "Pegasus Airlines",
    "airline_code": "PGT",
    "registration": "TC-RGD",
@@ -806,6 +881,7 @@
   {
    "date": "2026-10-23",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/23/airline-fleet-news-23rd-october-2026",
    "airline": "Emirates",
    "airline_code": "UAE",
    "registration": "A6-JHD",
@@ -816,6 +892,7 @@
   {
    "date": "2026-10-26",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/01/airline-fleet-news-26th-october-2026",
    "airline": "Air Arabia",
    "airline_code": "ABY",
    "registration": "A6-ARO",
@@ -826,6 +903,7 @@
   {
    "date": "2026-10-26",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/01/airline-fleet-news-26th-october-2026",
    "airline": "Etihad Airways",
    "airline_code": "ETD",
    "registration": "A6-EJC",
@@ -836,6 +914,7 @@
   {
    "date": "2026-10-26",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/01/airline-fleet-news-26th-october-2026",
    "airline": "Saudia",
    "airline_code": "SVA",
    "registration": "HZ-ASBF",
@@ -846,6 +925,7 @@
   {
    "date": "2026-10-27",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/01/airline-fleet-news-27th-october-2026",
    "airline": "Delta Air Lines",
    "airline_code": "DAL",
    "registration": "N349DU",
@@ -856,6 +936,7 @@
   {
    "date": "2026-10-27",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/01/airline-fleet-news-27th-october-2026",
    "airline": "ITA Airways",
    "airline_code": "ITY",
    "registration": "I-ITYL",
@@ -866,6 +947,7 @@
   {
    "date": "2026-10-28",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/01/airline-fleet-news-28th-october-2026",
    "airline": "Delta Air Lines",
    "airline_code": "DAL",
    "registration": "N348DU",
@@ -876,6 +958,7 @@
   {
    "date": "2026-10-28",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/01/airline-fleet-news-28th-october-2026",
    "airline": "Starlux Airlines",
    "airline_code": "SJX",
    "registration": "B-58556",
@@ -886,6 +969,7 @@
   {
    "date": "2026-10-29",
    "site": "mirabel",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/01/airline-fleet-news-29th-october-2026",
    "airline": "Air France",
    "airline_code": "AFR",
    "registration": "F-HOZI",
@@ -896,6 +980,7 @@
   {
    "date": "2026-10-29",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/01/airline-fleet-news-29th-october-2026",
    "airline": "Etihad Airways",
    "airline_code": "ETD",
    "registration": "A6-EJD",
@@ -906,6 +991,7 @@
   {
    "date": "2026-10-29",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/01/airline-fleet-news-29th-october-2026",
    "airline": "IndiGo",
    "airline_code": "IGO",
    "registration": "VT-NQB",
@@ -916,6 +1002,7 @@
   {
    "date": "2026-10-29",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/01/airline-fleet-news-29th-october-2026",
    "airline": "JetSMART",
    "airline_code": "JAT",
    "registration": "CC-DOB",
@@ -926,6 +1013,7 @@
   {
    "date": "2026-10-30",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/01/airline-fleet-news-30th-october-2026",
    "airline": "Air Canada",
    "airline_code": "ACA",
    "registration": "C-GXCG",
@@ -936,6 +1024,7 @@
   {
    "date": "2026-10-31",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/01/airline-fleet-news-31st-october-2026",
    "airline": "Frontier Airlines",
    "airline_code": "FFT",
    "registration": "N682FR",
@@ -946,6 +1035,7 @@
   {
    "date": "2026-10-31",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/01/airline-fleet-news-31st-october-2026",
    "airline": "JetSMART",
    "airline_code": "JAT",
    "registration": "CC-DOC",
@@ -956,6 +1046,7 @@
   {
    "date": "2026-10-31",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/01/airline-fleet-news-31st-october-2026",
    "airline": "JetSMART",
    "airline_code": "JAT",
    "registration": "CC-DOD",
@@ -966,6 +1057,7 @@
   {
    "date": "2026-11-03",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/03/airline-fleet-news-3rd-november-2026",
    "airline": "Breeze Airways",
    "airline_code": "MXY",
    "registration": "N275BZ",
@@ -976,6 +1068,7 @@
   {
    "date": "2026-11-04",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/04/airline-fleet-news-4th-november-2026",
    "airline": "IndiGo",
    "airline_code": "IGO",
    "registration": "VT-NZA",
@@ -986,6 +1079,7 @@
   {
    "date": "2026-11-04",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/04/airline-fleet-news-4th-november-2026",
    "airline": "Royal Jet",
    "airline_code": "ROJ",
    "registration": "T7-L340",
@@ -996,6 +1090,7 @@
   {
    "date": "2026-11-05",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/05/airline-fleet-news-5th-november-2026",
    "airline": "IndiGo",
    "airline_code": "IGO",
    "registration": "VT-NOW",
@@ -1006,6 +1101,7 @@
   {
    "date": "2026-11-05",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/05/airline-fleet-news-5th-november-2026",
    "airline": "Tigerair Taiwan",
    "airline_code": "TTW",
    "registration": "B-50033",
@@ -1016,6 +1112,7 @@
   {
    "date": "2026-11-06",
    "site": "mirabel",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/06/airline-fleet-news-6th-november-2026",
    "airline": "Air France",
    "airline_code": "AFR",
    "registration": "F-HOZJ",
@@ -1026,6 +1123,7 @@
   {
    "date": "2026-11-06",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/06/airline-fleet-news-6th-november-2026",
    "airline": "Delta Air Lines",
    "airline_code": "DAL",
    "registration": "N534DN",
@@ -1036,6 +1134,7 @@
   {
    "date": "2026-11-06",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/06/airline-fleet-news-6th-november-2026",
    "airline": "Hainan Airlines",
    "airline_code": "CHH",
    "registration": "B-32RJ",
@@ -1046,6 +1145,7 @@
   {
    "date": "2026-11-06",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/06/airline-fleet-news-6th-november-2026",
    "airline": "IndiGo",
    "airline_code": "IGO",
    "registration": "VT-NQA",
@@ -1056,6 +1156,7 @@
   {
    "date": "2026-11-07",
    "site": "mirabel",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/07/airline-fleet-news-7th-november-2026",
    "airline": "TAAG \u2013 Angola Airlines",
    "airline_code": "DTA",
    "registration": "D2-TAQ",
@@ -1066,6 +1167,7 @@
   {
    "date": "2026-11-08",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/08/airline-fleet-news-8th-november-2026",
    "airline": "EgyptAir",
    "airline_code": "MSR",
    "registration": "SU-GGK",
@@ -1076,6 +1178,7 @@
   {
    "date": "2026-11-09",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/09/airline-fleet-news-9th-november-2026",
    "airline": "FlyArystan",
    "airline_code": "AYN",
    "registration": "EI-KFJ",
@@ -1086,6 +1189,7 @@
   {
    "date": "2026-11-10",
    "site": "mirabel",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/10/airline-fleet-news-10th-november-2026",
    "airline": "Air Canada",
    "airline_code": "ACA",
    "registration": "C-FHGY",
@@ -1096,6 +1200,7 @@
   {
    "date": "2026-11-10",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/10/airline-fleet-news-10th-november-2026",
    "airline": "United Airlines",
    "airline_code": "UAL",
    "registration": "N14575",
@@ -1106,6 +1211,7 @@
   {
    "date": "2026-11-10",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/10/airline-fleet-news-10th-november-2026",
    "airline": "Wizz Air",
    "airline_code": "WZZ",
    "registration": "HA-LDZ",
@@ -1116,6 +1222,7 @@
   {
    "date": "2026-11-11",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/11/airline-fleet-news-11th-november-2026",
    "airline": "Hong Kong Express",
    "airline_code": "HKE",
    "registration": "B-KNB",
@@ -1126,6 +1233,7 @@
   {
    "date": "2026-11-11",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/11/airline-fleet-news-11th-november-2026",
    "airline": "Lufthansa",
    "airline_code": "DLH",
    "registration": "D-AIFA",
@@ -1136,6 +1244,7 @@
   {
    "date": "2026-11-11",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/11/airline-fleet-news-11th-november-2026",
    "airline": "Malaysia Airlines",
    "airline_code": "MAS",
    "registration": "9M-MNQ",
@@ -1146,6 +1255,7 @@
   {
    "date": "2026-11-11",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/11/airline-fleet-news-11th-november-2026",
    "airline": "Wizz Air",
    "airline_code": "WZZ",
    "registration": "HA-LNE",
@@ -1156,6 +1266,7 @@
   {
    "date": "2026-11-13",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/13/airline-fleet-news-13th-november-2026",
    "airline": "Fly Jinnah",
    "airline_code": "FJL",
    "registration": "AP-BQA",
@@ -1166,6 +1277,7 @@
   {
    "date": "2026-11-13",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/13/airline-fleet-news-13th-november-2026",
    "airline": "IndiGo",
    "airline_code": "IGO",
    "registration": "VT-NQE",
@@ -1176,6 +1288,7 @@
   {
    "date": "2026-11-16",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/16/airline-fleet-news-16th-november-2026",
    "airline": "Frontier Airlines",
    "airline_code": "FFT",
    "registration": "N687FR",
@@ -1186,6 +1299,7 @@
   {
    "date": "2026-11-17",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/17/airline-fleet-news-17th-november-2026",
    "airline": "Jetstar Airways",
    "airline_code": "JST",
    "registration": "VH-A5G",
@@ -1196,6 +1310,7 @@
   {
    "date": "2026-11-18",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/18/airline-fleet-news-18th-november-2026",
    "airline": "Delta Air Lines",
    "airline_code": "DAL",
    "registration": "N350DU",
@@ -1206,6 +1321,7 @@
   {
    "date": "2026-11-18",
    "site": "mirabel",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/18/airline-fleet-news-18th-november-2026",
    "airline": "National Jet Systems",
    "airline_code": "NJS",
    "registration": "VH-X4R",
@@ -1216,6 +1332,7 @@
   {
    "date": "2026-11-19",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/19/airline-fleet-news-19th-november-2026",
    "airline": "Avianca",
    "airline_code": "AVA",
    "registration": "N923AV",
@@ -1226,6 +1343,7 @@
   {
    "date": "2026-11-19",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/19/airline-fleet-news-19th-november-2026",
    "airline": "Condor",
    "airline_code": "CFG",
    "registration": "D-ANRR",
@@ -1236,6 +1354,7 @@
   {
    "date": "2026-11-20",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/20/airline-fleet-news-20th-november-2026",
    "airline": "AJet",
    "airline_code": "TKJ",
    "registration": "TC-NDZ",
@@ -1246,6 +1365,7 @@
   {
    "date": "2026-11-20",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/20/airline-fleet-news-20th-november-2026",
    "airline": "Breeze Airways",
    "airline_code": "MXY",
    "registration": "N276BZ",
@@ -1256,6 +1376,7 @@
   {
    "date": "2026-11-20",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/20/airline-fleet-news-20th-november-2026",
    "airline": "IndiGo",
    "airline_code": "IGO",
    "registration": "VT-NQC",
@@ -1266,6 +1387,7 @@
   {
    "date": "2026-11-20",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/20/airline-fleet-news-20th-november-2026",
    "airline": "Sichuan Airlines",
    "airline_code": "CSC",
    "registration": "B-32TD",
@@ -1276,6 +1398,7 @@
   {
    "date": "2026-11-20",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/20/airline-fleet-news-20th-november-2026",
    "airline": "Transavia Airlines",
    "airline_code": "TRA",
    "registration": "PH-YHO",
@@ -1286,6 +1409,7 @@
   {
    "date": "2026-11-21",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/21/airline-fleet-news-21st-november-2026",
    "airline": "Emirates",
    "airline_code": "UAE",
    "registration": "A6-JHE",
@@ -1296,6 +1420,7 @@
   {
    "date": "2026-11-23",
    "site": "mirabel",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/23/airline-fleet-news-23rd-november-2026",
    "airline": "Delta Air Lines",
    "airline_code": "DAL",
    "registration": "N352DU",
@@ -1306,6 +1431,7 @@
   {
    "date": "2026-11-23",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/23/airline-fleet-news-23rd-november-2026",
    "airline": "LATAM Airlines Brasil",
    "airline_code": "TAM",
    "registration": "PS-LBU",
@@ -1316,6 +1442,7 @@
   {
    "date": "2026-11-24",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/24/airline-fleet-news-24th-november-2026",
    "airline": "American Airlines",
    "airline_code": "AAL",
    "registration": "N480AN",
@@ -1326,6 +1453,7 @@
   {
    "date": "2026-11-24",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/24/airline-fleet-news-24th-november-2026",
    "airline": "LATAM Airlines Brasil",
    "airline_code": "TAM",
    "registration": "PS-LBW",
@@ -1336,6 +1464,7 @@
   {
    "date": "2026-11-24",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/24/airline-fleet-news-24th-november-2026",
    "airline": "Sichuan Airlines",
    "airline_code": "CSC",
    "registration": "B-32TQ",
@@ -1346,6 +1475,7 @@
   {
    "date": "2026-11-26",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/26/airline-fleet-news-26th-november-2026",
    "airline": "Air France",
    "airline_code": "AFR",
    "registration": "F-HUVY",
@@ -1356,6 +1486,7 @@
   {
    "date": "2026-11-26",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/26/airline-fleet-news-26th-november-2026",
    "airline": "Sichuan Airlines",
    "airline_code": "CSC",
    "registration": "B-32TN",
@@ -1366,6 +1497,7 @@
   {
    "date": "2026-11-26",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/26/airline-fleet-news-26th-november-2026",
    "airline": "Sichuan Airlines",
    "airline_code": "CSC",
    "registration": "B-32TE",
@@ -1376,6 +1508,7 @@
   {
    "date": "2026-11-27",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/27/airline-fleet-news-27th-november-2026",
    "airline": "Air Cairo",
    "airline_code": "MSC",
    "registration": "SU-BWP",
@@ -1386,6 +1519,7 @@
   {
    "date": "2026-11-27",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/27/airline-fleet-news-27th-november-2026",
    "airline": "Etihad Airways",
    "airline_code": "ETD",
    "registration": "A6-EJE",
@@ -1396,6 +1530,7 @@
   {
    "date": "2026-11-28",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/28/airline-fleet-news-28th-november-2026",
    "airline": "Spring Airlines",
    "airline_code": "CQH",
    "registration": "B-32TL",
@@ -1406,6 +1541,7 @@
   {
    "date": "2026-11-28",
    "site": "mirabel",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/28/airline-fleet-news-28th-november-2026",
    "airline": "TAAG \u2013 Angola Airlines",
    "airline_code": "DTA",
    "registration": "D2-TAP",
@@ -1416,6 +1552,7 @@
   {
    "date": "2026-11-30",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/30/airline-fleet-news-30th-november-2026",
    "airline": null,
    "airline_code": null,
    "registration": "OE-LOU",
@@ -1426,6 +1563,7 @@
   {
    "date": "2026-11-30",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/30/airline-fleet-news-30th-november-2026",
    "airline": "Chengdu Airlines",
    "airline_code": "UEA",
    "registration": "B-32T6",
@@ -1436,6 +1574,7 @@
   {
    "date": "2026-11-30",
    "site": "mirabel",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/30/airline-fleet-news-30th-november-2026",
    "airline": "National Jet Systems",
    "airline_code": "NJE",
    "registration": "VH-X4S",
@@ -1446,6 +1585,7 @@
   {
    "date": "2026-12-01",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/01/airline-fleet-news-1st-december-2026",
    "airline": "China Express Airlines",
    "airline_code": "HXA",
    "registration": "B-32UC",
@@ -1456,6 +1596,7 @@
   {
    "date": "2026-12-01",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/01/airline-fleet-news-1st-december-2026",
    "airline": "China West Air",
    "airline_code": "CHB",
    "registration": "B-32UE",
@@ -1466,6 +1607,7 @@
   {
    "date": "2026-12-01",
    "site": "mirabel",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/01/airline-fleet-news-1st-december-2026",
    "airline": "Croatia Airlines",
    "airline_code": "CTN",
    "registration": "9A-CAY",
@@ -1476,6 +1618,7 @@
   {
    "date": "2026-12-01",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/01/airline-fleet-news-1st-december-2026",
    "airline": "easyJet Europe",
    "airline_code": "EJU",
    "registration": "OE-LUJ",
@@ -1486,6 +1629,7 @@
   {
    "date": "2026-12-01",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/01/airline-fleet-news-1st-december-2026",
    "airline": "Gulf Air",
    "airline_code": "GFA",
    "registration": "A9C-TJ",
@@ -1496,6 +1640,7 @@
   {
    "date": "2026-12-01",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/01/airline-fleet-news-1st-december-2026",
    "airline": "JetSMART",
    "airline_code": "JAT",
    "registration": "CC-DOF",
@@ -1506,6 +1651,7 @@
   {
    "date": "2026-12-01",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/01/airline-fleet-news-1st-december-2026",
    "airline": "Turkish Airlines",
    "airline_code": "THY",
    "registration": "TC-LHM",
@@ -1516,6 +1662,7 @@
   {
    "date": "2026-12-02",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/02/airline-fleet-news-2nd-december-2026",
    "airline": "Breeze Airways",
    "airline_code": "MXY",
    "registration": "N277BZ",
@@ -1526,6 +1673,7 @@
   {
    "date": "2026-12-03",
    "site": "mirabel",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/03/airline-fleet-news-3rd-december-2026",
    "airline": "Air Canada",
    "airline_code": "ACA",
    "registration": "C-FHLG",
@@ -1536,6 +1684,7 @@
   {
    "date": "2026-12-03",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/03/airline-fleet-news-3rd-december-2026",
    "airline": "Iberia",
    "airline_code": "IBE",
    "registration": "EC-OYE",
@@ -1546,6 +1695,7 @@
   {
    "date": "2026-12-04",
    "site": "mirabel",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/04/airline-fleet-news-4th-december-2026",
    "airline": "Air Canada",
    "airline_code": "ACA",
    "registration": "C-FHPE",
@@ -1556,6 +1706,7 @@
   {
    "date": "2026-12-04",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/04/airline-fleet-news-4th-december-2026",
    "airline": "American Airlines",
    "airline_code": "AAL",
    "registration": "N481AN",
@@ -1566,6 +1717,7 @@
   {
    "date": "2026-12-04",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/04/airline-fleet-news-4th-december-2026",
    "airline": "Domestic Airlines",
    "airline_code": "DTH",
    "registration": "7T-VUB",
@@ -1576,6 +1728,7 @@
   {
    "date": "2026-12-07",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/11/airline-fleet-news-7th-december-2026",
    "airline": "airblue",
    "airline_code": "ABQ",
    "registration": "AP-PAU",
@@ -1586,6 +1739,7 @@
   {
    "date": "2026-12-08",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/11/airline-fleet-news-8th-december-2026",
    "airline": "Air India",
    "airline_code": "AIC",
    "registration": "VT-JRP",
@@ -1596,6 +1750,7 @@
   {
    "date": "2026-12-09",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/11/airline-fleet-news-9th-december-2026",
    "airline": "IndiGo",
    "airline_code": "IGO",
    "registration": "VT-NZD",
@@ -1606,6 +1761,7 @@
   {
    "date": "2026-12-09",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/11/airline-fleet-news-9th-december-2026",
    "airline": "Jin Air",
    "airline_code": "JNA",
    "registration": "HL8777",
@@ -1616,6 +1772,7 @@
   {
    "date": "2026-12-09",
    "site": "mirabel",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/11/airline-fleet-news-9th-december-2026",
    "airline": "National Jet Systems",
    "airline_code": "NJS",
    "registration": "VH-X4T",
@@ -1626,6 +1783,7 @@
   {
    "date": "2026-12-09",
    "site": "mirabel",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/11/airline-fleet-news-9th-december-2026",
    "airline": "TAAG \u2013 Angola Airlines",
    "airline_code": "DTA",
    "registration": "D2-TAP",
@@ -1636,6 +1794,7 @@
   {
    "date": "2026-12-10",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/11/airline-fleet-news-10th-december-2026",
    "airline": "Iberia",
    "airline_code": "IBE",
    "registration": "EC-OYD",
@@ -1646,6 +1805,7 @@
   {
    "date": "2026-12-11",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/11/airline-fleet-news-11th-december-2026",
    "airline": "Colorful Guizhou Airlines",
    "airline_code": "CGZ",
    "registration": "B-32UH",
@@ -1656,6 +1816,7 @@
   {
    "date": "2026-12-11",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/11/airline-fleet-news-11th-december-2026",
    "airline": "Finnair",
    "airline_code": "FIN",
    "registration": "OH-LWU",
@@ -1666,6 +1827,7 @@
   {
    "date": "2026-12-11",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/11/airline-fleet-news-11th-december-2026",
    "airline": "Jazeera Airways",
    "airline_code": "JZR",
    "registration": "9K-CBM",
@@ -1676,6 +1838,7 @@
   {
    "date": "2026-12-11",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/11/airline-fleet-news-11th-december-2026",
    "airline": "JetBlue Airways",
    "airline_code": "JBU",
    "registration": "N3327J",
@@ -1686,6 +1849,7 @@
   {
    "date": "2026-12-11",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/11/airline-fleet-news-11th-december-2026",
    "airline": "MEA \u2013 Middle East Airlines",
    "airline_code": "MEA",
    "registration": "OD-MEH",
@@ -1696,6 +1860,7 @@
   {
    "date": "2026-12-11",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/11/airline-fleet-news-11th-december-2026",
    "airline": "United Airlines",
    "airline_code": "UAL",
    "registration": "N74755",
@@ -1706,6 +1871,7 @@
   {
    "date": "2026-12-12",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/12/airline-fleet-news-12th-december-2026",
    "airline": "Azul Linhas Aereas",
    "airline_code": "AZU",
    "registration": "PR-ANR",

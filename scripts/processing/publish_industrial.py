@@ -11,6 +11,7 @@ from statistics import mean
 import polars as pl
 from flight_legs import ROOT, build
 from industrial import analyze, parse, shift
+from delivery_conversion import conversion
 from siteconfig import active_site
 from tiering import add_tier_args, resolve_cutoff
 
@@ -126,6 +127,12 @@ def publish(tier, cutoff, root=ROOT):
         )
     result["tier"] = tier
     result["methodology"] = "lfbo-1"
+    delivery_ref = root / "data/reference/phils/deliveries.json"
+    reference = json.loads(delivery_ref.read_text()) if delivery_ref.exists() else {}
+    result["delivery_conversion"] = conversion(
+        result["aircraft"], reference, result["as_of"],
+        _SITE.id if root == ROOT else "toulouse",
+    )
     result["attribution"] = "Derived from adsb.lol historical archives, ODbL 1.0"
     end = result["as_of"]
     # Same rule: the repo root follows the active site; a test fixture root
@@ -170,6 +177,7 @@ def publish(tier, cutoff, root=ROOT):
         )
         frame.write_csv(api / "indicators" / (key + ".csv"))
     dump(api / "coverage.json", coverage)
+    dump(api / "indicators/delivery-conversion.json", result["delivery_conversion"])
     dump(
         api / "methodology.json",
         {
