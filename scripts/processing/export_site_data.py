@@ -219,11 +219,13 @@ def build_aircraft_directory(registry: list[dict],
     # from the ADS-B fields: it is external context, not a measurement.
     for rec, src in zip(records, registry, strict=True):
         e = ff.get(rec.get("icao"))
-        if e:
+        if e and e.get("source_url") and e.get("msn"):
             rec["first_flight"] = {
                 "date": e.get("date"),
                 "site": e.get("site"),
                 "source": e.get("source"),
+                "source_url": e.get("source_url"),
+                "msn": e.get("msn"),
             }
     records.sort(key=lambda r: -(r.get("points") or 0))
     return {"count": len(records), "aircraft": records}

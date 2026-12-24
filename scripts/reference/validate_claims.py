@@ -118,7 +118,10 @@ def load_od(files: list[str]) -> pl.DataFrame:
         missing = [c for c in cols if c not in have]
         if missing:
             frame = frame.with_columns([pl.lit(None).alias(c) for c in missing])
-        frames.append(frame.select(cols))
+        # Do not let a row from another date bypass the file-date tier gate.
+        frames.append(frame.select(cols).filter(
+            pl.col("date").cast(pl.String) == Path(path).name[:10]
+        ))
     if not frames:
         return pl.DataFrame()
     return pl.concat(frames, how="diagonal_relaxed")
@@ -129,7 +132,10 @@ def test_icause(files: list[str]) -> set[str]:
     return set(reg.filter(pl.col("identity") == TEST_IDENTITY)["icao"].to_list())
 
 
-def evidence_for(claim: dict, od: pl.DataFrame, tests: set[str]) -> dict:
+def evidence_for(
+    claim: dict, od: pl.DataFrame, tests: set[str], *, tier: str = "subscriber",
+    cutoff: str | None = None,
+) -> dict:
     """Collect the numbers behind one claim. Never infers a verdict here."""
     params = claim.get("params") or {}
     site = (params.get("site") or "").upper()
@@ -188,7 +194,7 @@ def evidence_for(claim: dict, od: pl.DataFrame, tests: set[str]) -> dict:
                 100.0 * touching.height / legs.height, 2)
 
     elif kind == "delivery_reconciliation":
-        recon = ROOT / "data" / "reference" / "airbus" / "delivery_reconciliation.json"
+        recon = _site.static_data / "reference" / "delivery_reconciliation.json"
         if recon.exists():
             try:
                 doc = json.loads(recon.read_text())
@@ -199,7 +205,22 @@ def evidence_for(claim: dict, od: pl.DataFrame, tests: set[str]) -> dict:
                       file=sys.stderr)
                 ev["reconciliation_error"] = str(exc)
                 return ev
-            tot = doc.get("totals_in_window", {})
+            if not isinstance(doc, dict):
+                return ev
+            window = doc.get("observed_window")
+            if (
+                doc.get("site") != _site.id
+                or doc.get("tier") != tier
+                or "cutoff" not in doc
+                or doc["cutoff"] != cutoff
+                or not isinstance(window, dict)
+                or not isinstance(window.get("to"), str)
+                or not is_public_date(window["to"], cutoff)
+            ):
+                return ev
+            tot = doc.get("totals_in_window")
+            if not isinstance(tot, dict) or tot.get("ratio") is None:
+                return ev
             ev.update({
                 "observed_count": tot.get("observed_ferry_outs"),
                 "published_deliveries": tot.get("published_deliveries"),
@@ -215,6 +236,7 @@ def main() -> int:
     add_tier_args(ap)
     args = ap.parse_args()
     cutoff = resolve_cutoff(args)
+    OUT.unlink(missing_ok=True)
 
     files = od_files(cutoff)
     od = load_od(files)
@@ -225,7 +247,7 @@ def main() -> int:
 
     results = []
     for claim in claims:
-        ev = evidence_for(claim, od, tests)
+        ev = evidence_for(claim, od, tests, tier=args.tier, cutoff=cutoff)
         out = cv.evaluate(claim, ev, covered=HOME)
         results.append({
             "id": claim["id"],
