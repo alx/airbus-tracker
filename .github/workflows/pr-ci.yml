@@ -28,6 +28,27 @@ jobs:
           python -m venv .venv
           .venv/bin/python -m pip install duckdb polars pyarrow pyyaml requests fastexcel hugo
           echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
+      - name: Generate offline fixtures for link and UTC rendering tests
+        run: |
+          make site-params SITE=toulouse
+          python - <<'PY'
+          import json
+          from datetime import date, timedelta
+          from scripts.economic_brief import MEASURES, brief, event_index
+          from scripts.processing.siteconfig import active_site
+
+          site = active_site()
+          site.hugo_data.mkdir(parents=True, exist_ok=True)
+          rows = {date(2026, 1, 1) + timedelta(days=i): dict.fromkeys(MEASURES, 1)
+                  for i in range(182)}
+          report = brief(rows, event_index([]))
+          (site.hugo_data / "economy.json").write_text(json.dumps(report))
+
+          site.static_data.mkdir(parents=True, exist_ok=True)
+          aircraft = [{"icao": f"{i:06x}", "actype": "A359"} for i in range(1, 101)]
+          (site.static_data / "aircraft.json").write_text(json.dumps({"aircraft": aircraft}))
+          PY
+          make aircraft-pages SITE=toulouse
       - name: Run unit and integration tests
         run: make test
       - name: Check JavaScript syntax
