@@ -152,6 +152,10 @@ requires of you, are in [`LICENSE-DATA.md`](LICENSE-DATA.md).
 This is an independent research project, not affiliated with or endorsed by
 Airbus or Toulouse-Blagnac Airport.
 
+## Weekly downloads
+
+See [weekly archives and the paid-access rollout](docs/weekly-archives.md) for separate subscriber and seven-day-delayed public ZIPs. Run `python3 scripts/weekly_archives.py` after `make tiers`. Publication mode is opt-in.
+
 ## Daily archive rollover
 
 The publisher's `scripts/daily_update.sh` (or `make daily-update`) refreshes
