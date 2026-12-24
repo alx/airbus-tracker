@@ -41,6 +41,7 @@
       <p class="note">The last two bars show the previous week and the latest week. Each aircraft counts once per day. <a href="{{ "methodology/" | relURL }}">How we count</a></p>
     </section>
   {{ end }}
+  {{ if eq .Site.Params.icao "LFBO" }}{{ partial "lfbo-inventory.html" . }}{{ end }}
   <nav aria-label="Explore the tracker" class="paths">
     <a href="{{ "briefing/" | relURL }}">Read the full briefing →</a>
     <a href="{{ "programmes/" | relURL }}">Compare aircraft programmes</a>
