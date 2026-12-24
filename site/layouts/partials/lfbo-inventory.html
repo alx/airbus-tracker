@@ -1,0 +1,45 @@
+{{ with hugo.Data.inventory }}
+{{ $stock := . }}
+<section aria-labelledby="stock">
+  <div class="period"><h2 id="stock">Toulouse flight line · candidate aircraft</h2>
+    <span>{{ .as_of }} UTC</span>
+  </div>
+  <div class="signals">
+    <article>
+      <h3>Preparing · Testing · Holding</h3>
+      <div class="value">
+        {{ range $i, $key := slice "preparing" "testing" "holding" }}
+          {{ if $i }} / {{ end }}
+          {{ $n := index $stock $key }}
+          <strong>{{ if eq $n nil }}—{{ else }}{{ $n }}{{ end }}</strong>
+        {{ end }}
+      </div>
+      <p>{{ .unresolved }} unresolved. Over 14 days we have {{ .point_days }} days of position data and {{ .leg_days }} days of flight records.</p>
+    </article>
+    <article>
+      <h3>30-day delivery scenario</h3>
+      {{ with .outlook }}
+        {{ if ne .expected nil }}
+          <div class="value"><strong>{{ .expected }}</strong> expected delivery reports</div>
+        {{ else }}<p>Too few comparable reports for an estimate.</p>{{ end }}
+        <p>From {{ .as_of }} through {{ .through }}. Model covers {{ .scored }} of {{ .pending }} unmatched first-flight reports.</p>
+      {{ else }}<p>No eligible trade-press snapshot for this build.</p>{{ end }}
+    </article>
+  </div>
+  <details>
+    <summary>Inventory age and counting rules</summary>
+    {{ with .ages }}
+    <p>Days since first observed local test for testing and holding candidates</p>
+    <table>
+      <thead><tr><th>Family</th>{{ range slice "0–7" "8–14" "15–30" "31+" }}<th>{{ . }}</th>{{ end }}</tr></thead>
+      <tbody>{{ range $name, $ages := . }}<tr><th scope="row">{{ $name }}</th>
+        {{ range slice "0–7" "8–14" "15–30" "31+" }}<td>{{ index $ages . }}</td>{{ end }}
+      </tr>{{ end }}</tbody>
+    </table>
+    {{ end }}
+    <p>Preparing requires a west-side ground visit and no reconstructed flight. Testing requires a local test within seven days. Holding requires a later ground visit within 14 days after the last flight, with no test in the last seven UTC days. Missing signals can hide aircraft. A dash means unavailable.</p>
+    <p>The separate scenario uses <a href="https://philsairlinefleetnews.co.uk/">Phil’s Airline Fleet News</a>. It applies historical delivery rates for aircraft of the same family still unmatched at the same age, with at least ten comparisons. This experimental estimate covers only scored reports. It cannot establish total Airbus deliveries.</p>
+    <a href="{{ "api/v1/aircraft/inventory.json" | relURL }}">Inspect evidence and coverage (JSON)</a>
+  </details>
+</section>
+{{ end }}
