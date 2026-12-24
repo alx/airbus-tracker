@@ -232,6 +232,7 @@ def build(cutoff, root=ROOT):
                         "actype",
                         "callsign",
                         "identity",
+                        "family",
                         "was_on_ground",
                         "min_dist_km",
                     )
