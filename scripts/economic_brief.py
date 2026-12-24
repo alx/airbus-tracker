@@ -7,6 +7,7 @@ from collections import Counter, defaultdict
 from datetime import date, timedelta
 from pathlib import Path
 from statistics import median
+from typing import Any
 
 if __package__:
     from .programmes import publish_programmes
@@ -61,7 +62,7 @@ def counts(rows, days, key):
     return values if None not in values else None
 
 
-def attribution(rows, events, previous, current):
+def attribution(rows, events, previous, current) -> dict[str, Any] | None:
     groups = []
     by_type = []
     for period in (previous, current):
@@ -100,7 +101,7 @@ def metric(rows, end, n, key):
         finish = end - DAY * (7*i)
         values = counts(rows, dates(finish, 7), key)
         weeks.append(dict(end=str(finish), total=sum(values) if values else None))
-    result = dict(key=key, label=MEASURES[key], weeks=weeks,
+    result: dict[str, Any] = dict(key=key, label=MEASURES[key], weeks=weeks,
                   peak=max([1] + [w["total"] or 0 for w in weeks]),
                   current=sum(a) if a else None, prior=sum(b) if b else None,
                   active=sum(v > 0 for v in a) if a else None)
@@ -113,7 +114,7 @@ def metric(rows, end, n, key):
 def compare(rows, events, end, n, metrics):
     now, prior = dates(end, n), dates(end - DAY*n, n)
     usable = sum(day in rows and None not in rows[day].values() for day in prior + now)
-    out = dict(days=n, start=str(now[0]), end=str(end), previous=str(prior[0]),
+    out: dict[str, Any] = dict(days=n, start=str(now[0]), end=str(end), previous=str(prior[0]),
                previous_end=str(prior[-1]), usable=usable, required=2*n, metrics=metrics)
     # Key-based, not positional: sites without Beluga traffic omit that
     # measure entirely (economic_brief.py: _tracks_beluga).
