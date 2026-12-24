@@ -165,20 +165,25 @@ if ! make validate >>"$LOG" 2>&1; then
 fi
 log "validate passed"
 
-# --- 6. publish the FULL-data (subscriber) tier as the rolling release asset
-#         that deploy.yml fetches at Pages-deploy time. Gating (the lag public
-#         tier) is deferred per user 2026-12-11, so the live site serves all
-#         data; the public tier is still built + no-leak-gated in step 5 but is
-#         not published. Gated by PUBLISH_RELEASE (default 1).
+# --- 6. Optional delayed public release. Never fall back on failure.
+case "${WEEKLY_ARCHIVES:-0}" in
+    0) edition=subscriber ;; # legacy full-data publication
+    1)
+        edition=public
+        "$PY" scripts/weekly_archives.py >>"$LOG" 2>&1 || {
+            log "weekly archives FAILED; publication stopped"; exit 1;
+        }
+        ;;
+    *) log "WEEKLY_ARCHIVES must be 0 or 1"; exit 2 ;;
+esac
 if [[ "${PUBLISH_RELEASE:-1}" == "1" ]]; then
-    if ! SRC_BUILD="$ROOT/dist/subscriber" "$HERE/publish_release.sh" >>"$LOG" 2>&1; then
+    if ! SRC_BUILD="$ROOT/dist/$edition" WEEKLY_ARCHIVES="${WEEKLY_ARCHIVES:-0}" "$HERE/publish_release.sh" >>"$LOG" 2>&1; then
         log "publish release FAILED"
         exit 1
     fi
-    log "published FULL-data release asset AND dispatched the Pages deploy"
+    log "published $edition release asset and dispatched Pages deploys"
 else
     log "PUBLISH_RELEASE=0; builds remain in dist/"
 fi
 
 log "daily-update done"
-exit 0
