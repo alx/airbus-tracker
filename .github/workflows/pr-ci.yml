@@ -1,0 +1,46 @@
+name: Pull request CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  tracker:
+    name: Python tests and site build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+      - name: Install tracker and Hugo dependencies
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install duckdb polars pyarrow pyyaml requests fastexcel hugo
+          echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
+      - name: Run unit and integration tests
+        run: make test
+      - name: Check JavaScript syntax
+        run: find site/assets/js -type f -name '*.js' -print0 | xargs -0 -r -n 1 node --check
+      - name: Build Toulouse site without production data
+        run: make site SITE=toulouse
+
+  parser:
+    name: Rust trace parser
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - run: cargo test --locked --manifest-path rust/trace_parser/Cargo.toml
