@@ -494,6 +494,8 @@ impl.Bind(ref.component("industrial")) {
         impl.glob("scripts/processing/calculate_*.py"),
         impl.glob("scripts/processing/industrial.py"),
         impl.glob("scripts/processing/flight_legs.py"),
+        impl.glob("scripts/processing/delivery_conversion.py"),
+        impl.glob("scripts/processing/lfbo_inventory.py"),
     ]
 }
 
@@ -508,6 +510,7 @@ impl.Bind(ref.component("site_export")) {
         impl.glob("scripts/processing/generate_aircraft_pages.py"),
         impl.glob("scripts/processing/write_site_params.py"),
         impl.glob("scripts/processing/build_release_manifest.py"),
+        impl.glob("scripts/weekly_archives.py"),
     ]
 }
 
