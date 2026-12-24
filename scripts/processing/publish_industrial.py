@@ -11,6 +11,7 @@ from statistics import mean
 import polars as pl
 from flight_legs import ROOT, build
 from industrial import analyze, parse, shift
+from lfbo_inventory import inventory_snapshot, outlook
 from siteconfig import active_site
 from tiering import add_tier_args, resolve_cutoff
 
@@ -192,6 +193,24 @@ def publish(tier, cutoff, root=ROOT):
     else:
         (api / "aircraft/lifecycle.parquet").unlink(missing_ok=True)
     dump(api / "aircraft/lifecycle.json", result["aircraft"])
+    if _SITE.icao == "LFBO":
+        stock = inventory_snapshot(
+            result, coverage, legs, history, cfg.get("aircraft", []), derived / "daily"
+        )
+        news = root / "data/reference/phils/deliveries.json"
+        stock["outlook"] = (
+            outlook(json.loads(news.read_text()), end, cutoff)
+            if news.exists()
+            else None
+        )
+        stock["tier"] = tier
+        stock["attribution"] = result["attribution"]
+        dump(api / "aircraft/inventory.json", stock)
+        if root == ROOT:
+            dump(
+                _SITE.hugo_data / "inventory.json",
+                {k: v for k, v in stock.items() if k != "aircraft"},
+            )
     dump(api / "alerts.json", result["alerts"])
     dump(api / "briefing.json", result["briefing"])
     dump(static / "data/industrial.json", result)
