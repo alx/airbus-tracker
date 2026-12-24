@@ -346,41 +346,96 @@
     });
   }
 
-  // ---------- briefing: airframe production estimate by type ----------
+  // Historical production.json filename is retained for API compatibility.
   function renderProduction() {
     var host = document.getElementById("production-table");
     if (!host) return;
     fetchJSON("production.json").then(function (d) {
       clear(host);
       var period = document.getElementById("production-period");
-      if (period) period.textContent = "Observed " + fmt(d.observed_total) +
-        " · estimate " + fmt(d.estimated_total) + " (+" + d.gap_estimate_total + " for the gap)";
+      if (period) period.textContent = fmt(d.observed_total) + " observed addresses";
       var table = el("table", { class: "data-table" });
       table.appendChild(el("thead", {}, [el("tr", {}, [
-        el("th", {}, ["Aircraft type"]), el("th", {}, ["Observed"]),
-        el("th", {}, ["Share"]), el("th", {}, ["Missing-day estimate"]),
-        el("th", {}, ["Estimated"]),
+        el("th", {}, ["Aircraft type"]), el("th", {}, ["Observed addresses"]), el("th", {}, ["Share"])
       ])]));
       var tbody = el("tbody", {});
       (d.by_type || []).forEach(function (r) {
         tbody.appendChild(el("tr", {}, [
           el("th", { scope: "row" }, [r.actype]),
-          el("td", {}, [fmt(r.observed)]),
-          el("td", {}, [r.share_pct + "%"]),
-          el("td", {}, [r.gap_estimate ? "+" + r.gap_estimate : "—"]),
-          el("td", {}, [fmt(r.estimated)]),
+          el("td", {}, [fmt(r.observed)]), el("td", {}, [r.share_pct + "%"])
         ]));
       });
       tbody.appendChild(el("tr", {}, [
         el("th", { scope: "row" }, ["Total"]),
-        el("td", {}, [fmt(d.observed_total)]), el("td", {}, ["100%"]),
-        el("td", {}, ["+" + d.gap_estimate_total]),
-        el("td", {}, [fmt(d.estimated_total)]),
+        el("td", {}, [fmt(d.observed_total)]), el("td", {}, [d.observed_total ? "100%" : "—"])
       ]));
       table.appendChild(tbody);
       host.appendChild(table);
-    }).catch(function (err) {
-      clear(host); host.appendChild(el("p", { class: "loading" }, ["Could not load production estimate: " + err.message]));
+    }).catch(function () {
+      clear(host); host.appendChild(el("p", { class: "loading" }, ["First-observed candidate data unavailable."]));
+    });
+  }
+
+  function renderDeliveryConversion() {
+    var host = document.getElementById("conversion-table");
+    if (!host) return;
+    fetchJSON("industrial.json").then(function (d) {
+      clear(host);
+      var c = d.delivery_conversion;
+      if (!c || !c.available) {
+        host.appendChild(el("p", {}, ["No overlapping test and independent delivery evidence is available."]));
+        return;
+      }
+      var period = document.getElementById("conversion-period");
+      if (period) period.textContent = c.coverage.from + " – " + c.coverage.to + " UTC";
+      host.appendChild(el("p", {}, [
+        c.candidates + " observed cohort cases · " + c.identity_matched +
+        " matched first-flight identities · " + c.reported_deliveries +
+        " independently reported deliveries · " + c.unmatched +
+        " without a reported delivery match. Median time to reported delivery among matched deliveries: " +
+        (c.median_days === null ? "—" : c.median_days + " days") + "."
+      ]));
+      host.appendChild(el("p", { class: "section-note" }, [
+        "Reference source: ", el("a", {href: c.source}, ["Phil’s Airline Fleet News"]),
+        ". Reference reporting ends " + c.coverage.to +
+        "; ADS-B archive ends " + c.archive_as_of +
+        ". Retrospective evidence, not a real-time forecast."
+      ]));
+      function makeTable(headers, rows) {
+        var table = el("table", {class: "data-table"});
+        table.appendChild(el("thead", {}, [el("tr", {}, headers.map(function (h) {return el("th", {}, [h]);}))]));
+        var body = el("tbody", {});
+        rows.forEach(function (row) {body.appendChild(el("tr", {}, row.map(function (v, i) {
+          return el(i ? "td" : "th", i ? {} : {scope: "row"}, [v === null ? "—" : (typeof v === "object" ? v : String(v))]);
+        })));});
+        table.appendChild(body);
+        return table;
+      }
+      host.appendChild(makeTable(["Follow-up", "Mature cases", "Reported within window", "Documented share (lower bound)"],
+        c.windows.map(function (w) {
+          return [w.days + " days", w.eligible, w.reported, w.share_pct === null ? null : w.share_pct + "%"];
+        })));
+      host.appendChild(el("p", {class: "section-note"}, ["Only cases old enough for the full follow-up enter each denominator. Incomplete source coverage can depress the documented share; the remainder is not evidence of failure."]));
+      host.appendChild(makeTable(["Programme", "Cases", "Identity matches", "Reported deliveries", "Median days (matched only)"],
+        c.programmes.map(function (p) {return [p.family, p.candidates, p.identity_matched, p.reported_deliveries, p.median_days];})));
+      if (c.weeks.length) {
+        var cohorts = el("details", {}, [el("summary", {}, ["Weekly cohorts and 30-day documented conversion"])]);
+        cohorts.appendChild(makeTable(["Week starting", "Cases", "Mature (30d)", "Reported within 30d", "Documented share"],
+          c.weeks.slice().reverse().map(function (w) {
+            var m = w.windows.find(function (x) {return x.days === 30;});
+            return [w.week_start, w.candidates, m.eligible, m.reported, m.share_pct === null ? null : m.share_pct + "%"];
+          })));
+        host.appendChild(cohorts);
+      }
+      if (c.matches.length) {
+        var details = el("details", {}, [el("summary", {}, ["Inspect matched aircraft and reported deliveries"])]);
+        details.appendChild(makeTable(["Programme", "MSN", "Registration", "Observed test", "Reported delivery", "Days", "Evidence"],
+          c.matches.map(function (m) {return [m.family, m.msn, m.registration, m.first, m.delivery, m.days,
+            el("span", {}, [el("a", {href: m.first_source}, ["First flight"]), " · ", el("a", {href: m.delivery_source}, ["Delivery"])])];})));
+        host.appendChild(details);
+      }
+    }).catch(function () {
+      clear(host); host.appendChild(el("p", {}, ["Test-to-delivery evidence unavailable."]));
     });
   }
 
@@ -1148,6 +1203,7 @@
       renderCoverageWarning();
       renderCards(indicators);
       renderProduction();
+      renderDeliveryConversion();
       renderChart(daily, monthly);
       wireChartControls(daily, monthly);
       renderEvents(events);

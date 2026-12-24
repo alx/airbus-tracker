@@ -47,6 +47,13 @@ command -v gh >/dev/null || { echo "publish: gh CLI required" >&2; exit 1; }
 echo "publish: tarring $SRC"
 tar -czf "$STAGE/$ASSET" -C "$SRC" .
 
+# Verify the actual upload before either public host can consume it.
+if [[ "${WEEKLY_ARCHIVES:-0}" == "1" ]]; then
+    cutoff="$(date -u -d '7 days ago' +%F)"
+    "${PYTHON:-$ROOT/.venv/bin/python3}" "$HERE/validation/validate_public_bundle.py" \
+        "$STAGE/$ASSET" --tier public --cutoff "$cutoff"
+fi
+
 # Rolling release: create once (tag anchored at main), then replace the asset.
 if ! gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
     gh release create "$TAG" --repo "$REPO" --target main \

@@ -167,11 +167,71 @@ def parse_post(raw: str) -> dict:
 
 
 # FAL site names as they appear in the first-flight sentences.
-FAL_SITE_NAMES = {
-    "Toulouse (TLS)": "toulouse",
-    "Mirabel (YMX)": "mirabel",
-    "Mobile (BFM)": "mobile",
-}
+# Match event-local airport, not a site mentioned elsewhere in the paragraph.
+# Iterate *all* airports, including non-FAL events, so the next clause cannot
+# inherit their airframe or registration.
+FLIGHT_RE = re.compile(
+    r"\bmade (its|their) first flights? at ([^(),.;]+?) \(([A-Z]{3,4})\)"
+)
+AIRFRAME_RE = re.compile(
+    r"(?<![A-Z0-9*-])([A-Z0-9*][A-Z0-9*-]+) \((\d+)\)"
+    r"(?: as ([A-Z0-9-]+))?"
+)
+AFTER_SITE_REG_RE = re.compile(r"^\s+(?:as ([A-Z0-9-]+)|"
+                               r"(F-W[A-Z0-9]{3})(?=[\s.,;]|$))")
+
+
+def first_flight_rows(post: dict, entry: dict) -> list[dict]:
+    """Parse each explicit first-flight clause; abstain on ambiguous subjects."""
+    text = entry.get("text", "")
+    rows = []
+    cursor = 0
+    for event in FLIGHT_RE.finditer(text):
+        segment = text[cursor:event.start()]
+        subjects = list(AIRFRAME_RE.finditer(segment))
+        cursor = event.end()
+        suffix = AFTER_SITE_REG_RE.match(text[cursor:])
+        if suffix:
+            cursor += suffix.end()
+        site = FAL_AIRPORTS.get(event.group(3))
+        if not site or not subjects:
+            continue
+        if event.group(1) == "its":
+            # The subject must immediately precede the event verb.
+            subject = subjects[-1]
+            if segment[subject.end():].strip():
+                continue
+            subjects = [subject]
+        else:
+            # Work backwards through the contiguous list of subjects only.
+            # Unrelated aircraft in an earlier ferry clause must not join it.
+            if suffix or segment[subjects[-1].end():].strip():
+                continue
+            group = [subjects[-1]]
+            for previous in reversed(subjects[:-1]):
+                connector = segment[previous.end():group[0].start()]
+                if not re.fullmatch(r"\s*(?:,|and)\s+(?:[A-Z0-9-]+\s+)?", connector):
+                    break
+                group.insert(0, previous)
+            if len(group) < 2:
+                continue
+            subjects = group
+        for subject in subjects:
+            reg, msn, alias = subject.groups()
+            if suffix and event.group(1) == "its":
+                trailing = suffix.group(1) or suffix.group(2)
+                if alias and alias != trailing:
+                    continue
+                alias = trailing
+            rows.append({
+                "date": post.get("date"), "site": site,
+                "registration": None if "*" in reg else reg,
+                "test_registration": alias,
+                "airline": entry.get("airline"), "msn": msn,
+                "text": text,
+                "source_url": post.get("url"),
+            })
+    return rows
 
 
 def summarise(posts: list[dict]) -> dict:
@@ -194,7 +254,7 @@ def summarise(posts: list[dict]) -> dict:
             if e.get("section") == "delivery" and e.get("from") in FAL_AIRPORTS:
                 site = FAL_AIRPORTS[e["from"]]
                 deliveries.append({
-                    "date": date, "site": site,
+                    "date": date, "site": site, "source_url": p.get("url"),
                     "airline": e.get("airline"),
                     "airline_code": e.get("airline_code"),
                     "registration": e.get("registration"),
@@ -203,16 +263,9 @@ def summarise(posts: list[dict]) -> dict:
                 })
                 by_month[(date or "")[:7]][site] += 1
             if e.get("kind") == "first_flight":
-                site = next((v for k, v in FAL_SITE_NAMES.items()
-                             if k in txt), None)
-                if site:
-                    first_flights.append({
-                        "date": date, "site": site,
-                        "registration": e.get("registration"),
-                        "airline": e.get("airline"),
-                        "msn": e.get("msn"), "text": txt,
-                    })
-                    ff_by_month[(date or "")[:7]][site] += 1
+                for row in first_flight_rows(p, e):
+                    first_flights.append(row)
+                    ff_by_month[(date or "")[:7]][row["site"]] += 1
     dates = [p.get("date") for p in posts if p.get("date")]
     return {
         "description": (

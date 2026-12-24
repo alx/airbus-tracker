@@ -1,13 +1,13 @@
 {
  "description": "FAL deliveries and first flights from Phil's Airline Fleet News (trade press). Published context; not a measurement by this project. Deliveries = New Deliveries rows whose origin airport is a FAL (BFM/TLS/YMX); first flights = 'made its first flight at <FAL>' sentences.",
  "source": "https://philsairlinefleetnews.co.uk",
- "generated_at": "2026-12-23T08:51:52Z",
+ "generated_at": "2026-12-24T08:18:37Z",
  "coverage": {
   "from": "2026-09-01",
   "to": "2026-12-12"
  },
  "deliveries_total": 166,
- "first_flights_total": 189,
+ "first_flights_total": 193,
  "deliveries_by_month": {
   "2026-09": {
    "mobile": 11,
@@ -33,13 +33,13 @@
  "first_flights_by_month": {
   "2026-09": {
    "toulouse": 31,
-   "mirabel": 7,
+   "mirabel": 8,
    "mobile": 8
   },
   "2026-10": {
-   "toulouse": 34,
-   "mobile": 11,
-   "mirabel": 4
+   "toulouse": 32,
+   "mirabel": 5,
+   "mobile": 13
   },
   "2026-11": {
    "toulouse": 40,
@@ -47,15 +47,16 @@
    "mirabel": 7
   },
   "2026-12": {
-   "mirabel": 3,
+   "mirabel": 4,
    "toulouse": 25,
-   "mobile": 6
+   "mobile": 7
   }
  },
  "deliveries": [
   {
    "date": "2026-09-01",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-1st-september-2026",
    "airline": "Delta Air Lines",
    "airline_code": "DAL",
    "registration": "N346DU",
@@ -66,6 +67,7 @@
   {
    "date": "2026-09-01",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-1st-september-2026",
    "airline": "Philippine Airlines",
    "airline_code": "PAL",
    "registration": "RP-C3513",
@@ -76,6 +78,7 @@
   {
    "date": "2026-09-02",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-2nd-september-2026",
    "airline": "AJet",
    "airline_code": "TKJ",
    "registration": "TC-NDV",
@@ -86,6 +89,7 @@
   {
    "date": "2026-09-02",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-2nd-september-2026",
    "airline": "Breeze Airways",
    "airline_code": "MXY",
    "registration": "N272BZ",
@@ -96,6 +100,7 @@
   {
    "date": "2026-09-02",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-2nd-september-2026",
    "airline": "IndiGo",
    "airline_code": "IGO",
    "registration": "VT-NOP",
@@ -106,6 +111,7 @@
   {
    "date": "2026-09-02",
    "site": "mirabel",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-2nd-september-2026",
    "airline": "National Jet Systems",
    "airline_code": "NJE",
    "registration": "VH-X4O",
@@ -116,6 +122,7 @@
   {
    "date": "2026-09-02",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-2nd-september-2026",
    "airline": "United Airlines",
    "airline_code": "UAL",
    "registration": "N64572",
@@ -126,6 +133,7 @@
   {
    "date": "2026-09-04",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-3rd-september-2026",
    "airline": "Delta Air Lines",
    "airline_code": "DAL",
    "registration": "N619DN",
@@ -136,6 +144,7 @@
   {
    "date": "2026-09-04",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-3rd-september-2026",
    "airline": "Wizz Air",
    "airline_code": "WZZ",
    "registration": "HA-LDX",
@@ -146,6 +155,7 @@
   {
    "date": "2026-09-08",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-8th-september-2026",
    "airline": "Frontier Airlines",
    "airline_code": "FFT",
    "registration": "N688FR",
@@ -156,6 +166,7 @@
   {
    "date": "2026-09-09",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-9th-september-2026",
    "airline": "IndiGo",
    "airline_code": "IGO",
    "registration": "VT-NOT",
@@ -166,6 +177,7 @@
   {
    "date": "2026-09-10",
    "site": "mirabel",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-10th-september-2026",
    "airline": "Air Canada",
    "airline_code": "ACA",
    "registration": "C-FHFV",
@@ -176,6 +188,7 @@
   {
    "date": "2026-09-10",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-10th-september-2026",
    "airline": "flynas",
    "airline_code": "KNE",
    "registration": "HZ-NS98",
@@ -186,6 +199,7 @@
   {
    "date": "2026-09-11",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-11th-september-2026",
    "airline": "easyJet",
    "airline_code": "EZY",
    "registration": "G-ZONB",
@@ -196,6 +210,7 @@
   {
    "date": "2026-09-12",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-12th-september-2026",
    "airline": "Avianca",
    "airline_code": "AVA",
    "registration": "N922AV",
@@ -206,6 +221,7 @@
   {
    "date": "2026-09-12",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-12th-september-2026",
    "airline": "Kuwait Airways",
    "airline_code": "KAC",
    "registration": "9K-APO",
@@ -216,6 +232,7 @@
   {
    "date": "2026-09-12",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-12th-september-2026",
    "airline": "Swiss",
    "airline_code": "SWR",
    "registration": "HB-IFC",
@@ -226,6 +243,7 @@
   {
    "date": "2026-09-16",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-16th-september-2026",
    "airline": "Jet2",
    "airline_code": "EXS",
    "registration": "G-JZED",
@@ -236,6 +254,7 @@
   {
    "date": "2026-09-16",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-16th-september-2026",
    "airline": "Sichuan Airlines",
    "airline_code": "CSC",
    "registration": "B-32SV",
@@ -246,6 +265,7 @@
   {
    "date": "2026-09-18",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-18th-september-2026",
    "airline": "Breeze Airways",
    "airline_code": "MXY",
    "registration": "N274BZ",
@@ -256,6 +276,7 @@
   {
    "date": "2026-09-18",
    "site": "mirabel",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-18th-september-2026",
    "airline": "JetBlue Airways",
    "airline_code": "JBU",
    "registration": "N3310J",
@@ -266,6 +287,7 @@
   {
    "date": "2026-09-19",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-19th-september-2026",
    "airline": "Jetstar Airways",
    "airline_code": "JST",
    "registration": "VH-A5F",
@@ -276,6 +298,7 @@
   {
    "date": "2026-09-21",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-21st-september-2026",
    "airline": "Hydro-Quebec",
    "airline_code": "HYD",
    "registration": "C-GHYQ",
@@ -286,6 +309,7 @@
   {
    "date": "2026-09-21",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-21st-september-2026",
    "airline": "Saudia",
    "airline_code": "SVA",
    "registration": "HZ-ASBE",
@@ -296,6 +320,7 @@
   {
    "date": "2026-09-22",
    "site": "mirabel",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-22nd-september-2026",
    "airline": "Air Canada",
    "airline_code": "ACA",
    "registration": "C-FHFY",
@@ -306,6 +331,7 @@
   {
    "date": "2026-09-22",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-22nd-september-2026",
    "airline": "IndiGo",
    "airline_code": "IGO",
    "registration": "VT-NOU",
@@ -316,6 +342,7 @@
   {
    "date": "2026-09-22",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-22nd-september-2026",
    "airline": "Loong Air",
    "airline_code": "CDC",
    "registration": "B-32TY",
@@ -326,6 +353,7 @@
   {
    "date": "2026-09-23",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-23rd-september-2026",
    "airline": "Delta Air Lines",
    "airline_code": "DAL",
    "registration": "N347DU",
@@ -336,6 +364,7 @@
   {
    "date": "2026-09-23",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-23rd-september-2026",
    "airline": "IndiGo",
    "airline_code": "IGO",
    "registration": "VT-IOX",
@@ -346,6 +375,7 @@
   {
    "date": "2026-09-24",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-24th-september-2026",
    "airline": "Jet2",
    "airline_code": "EXS",
    "registration": "G-JZEE",
@@ -356,6 +386,7 @@
   {
    "date": "2026-09-25",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-25th-september-2026",
    "airline": "Breeze Airways",
    "airline_code": "MXY",
    "registration": "N273BZ",
@@ -366,6 +397,7 @@
   {
    "date": "2026-09-26",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-26th-september-2026",
    "airline": "Air Arabia",
    "airline_code": "ABY",
    "registration": "A6-ARN",
@@ -376,6 +408,7 @@
   {
    "date": "2026-09-26",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-26th-september-2026",
    "airline": "Hong Kong Express",
    "airline_code": "HKE",
    "registration": "B-KKR",
@@ -386,6 +419,7 @@
   {
    "date": "2026-09-28",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-28th-september-2026",
    "airline": "Air Astra",
    "airline_code": "AWA",
    "registration": "S2-STF",
@@ -396,6 +430,7 @@
   {
    "date": "2026-09-28",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-28th-september-2026",
    "airline": "China Southern Airlines",
    "airline_code": "CSN",
    "registration": "B-32R1",
@@ -406,6 +441,7 @@
   {
    "date": "2026-09-29",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-29th-september-2026",
    "airline": "Pegasus",
    "airline_code": "PGT",
    "registration": "TC-RGC",
@@ -416,6 +452,7 @@
   {
    "date": "2026-09-30",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-30th-september-2026",
    "airline": "Delta Air Lines",
    "airline_code": "DAL",
    "registration": "N620DN",
@@ -426,6 +463,7 @@
   {
    "date": "2026-09-30",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-30th-september-2026",
    "airline": "Delta Air Lines",
    "airline_code": "DAL",
    "registration": "N533DN",
@@ -436,6 +474,7 @@
   {
    "date": "2026-09-30",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-30th-september-2026",
    "airline": "Hong Kong Express",
    "airline_code": "HKE",
    "registration": "B-KNA",
@@ -446,6 +485,7 @@
   {
    "date": "2026-09-30",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-30th-september-2026",
    "airline": "IndiGo",
    "airline_code": "IGO",
    "registration": "VT-NOZ",
@@ -456,6 +496,7 @@
   {
    "date": "2026-09-30",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-30th-september-2026",
    "airline": "Tigerair Taiwan",
    "airline_code": "TTW",
    "registration": "B-50031",
@@ -466,6 +507,7 @@
   {
    "date": "2026-10-01",
    "site": "mirabel",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-1st-october-2026",
    "airline": "Croatia Airlines",
    "airline_code": "CTN",
    "registration": "9A-CAW",
@@ -476,6 +518,7 @@
   {
    "date": "2026-10-01",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-1st-october-2026",
    "airline": "Delta Air Lines",
    "airline_code": "DAL",
    "registration": "N618DN",
@@ -486,6 +529,7 @@
   {
    "date": "2026-10-01",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-1st-october-2026",
    "airline": "Emirates",
    "airline_code": "UAE",
    "registration": "A6-JHB",
@@ -496,6 +540,7 @@
   {
    "date": "2026-10-01",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-1st-october-2026",
    "airline": "Hainan Airlines",
    "airline_code": "CHH",
    "registration": "B-32T7",
@@ -506,6 +551,7 @@
   {
    "date": "2026-10-01",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-1st-october-2026",
    "airline": "IndiGo",
    "airline_code": "IGO",
    "registration": "VT-NOV",
@@ -516,6 +562,7 @@
   {
    "date": "2026-10-01",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-1st-october-2026",
    "airline": "Starlux Airlines",
    "airline_code": "SJX",
    "registration": "B-58310",
@@ -526,6 +573,7 @@
   {
    "date": "2026-10-02",
    "site": "mirabel",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-2nd-october-2026",
    "airline": "Croatia Airlines",
    "airline_code": "CTN",
    "registration": "9A-CAX",
@@ -536,6 +584,7 @@
   {
    "date": "2026-10-02",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-2nd-october-2026",
    "airline": "Delta Air Lines",
    "airline_code": "DAL",
    "registration": "N617DN",
@@ -546,6 +595,7 @@
   {
    "date": "2026-10-02",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-2nd-october-2026",
    "airline": "flynas",
    "airline_code": "KNE",
    "registration": "HZ-NS99",
@@ -556,6 +606,7 @@
   {
    "date": "2026-10-02",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-2nd-october-2026",
    "airline": "KLM Royal Dutch Airlines",
    "airline_code": "KLM",
    "registration": "PH-ZNA",
@@ -566,6 +617,7 @@
   {
    "date": "2026-10-05",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/07/airline-fleet-news-5th-october-2026",
    "airline": "Saudia",
    "airline_code": "SVA",
    "registration": "HZ-ASBC",
@@ -576,6 +628,7 @@
   {
    "date": "2026-10-07",
    "site": "mirabel",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/07/airline-fleet-news-7th-october-2026",
    "airline": "Air Canada",
    "airline_code": "ACA",
    "registration": "C-FHGE",
@@ -586,6 +639,7 @@
   {
    "date": "2026-10-08",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/08/airline-fleet-news-8th-october-2026",
    "airline": "Delta Air Lines",
    "airline_code": "DAL",
    "registration": "N621DN",
@@ -596,6 +650,7 @@
   {
    "date": "2026-10-09",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/10/airline-fleet-news-10th-october-2026",
    "airline": "Cebu Pacific",
    "airline_code": "CEB",
    "registration": "RP-C3914",
@@ -606,6 +661,7 @@
   {
    "date": "2026-10-09",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/10/airline-fleet-news-10th-october-2026",
    "airline": "IndiGo",
    "airline_code": "IGO",
    "registration": "VT-NOY",
@@ -616,6 +672,7 @@
   {
    "date": "2026-10-13",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/18/airline-fleet-news-13th-october-2026",
    "airline": "Etihad Airways",
    "airline_code": "ETD",
    "registration": "A6-XWP",
@@ -626,6 +683,7 @@
   {
    "date": "2026-10-13",
    "site": "mirabel",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/18/airline-fleet-news-13th-october-2026",
    "airline": "JetBlue Airways",
    "airline_code": "JBU",
    "registration": "N3324J",
@@ -636,6 +694,7 @@
   {
    "date": "2026-10-13",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/18/airline-fleet-news-13th-october-2026",
    "airline": "LATAM Airlines Brasil",
    "airline_code": "TAM",
    "registration": "PS-LBT",
@@ -646,6 +705,7 @@
   {
    "date": "2026-10-13",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/18/airline-fleet-news-13th-october-2026",
    "airline": "Wizz Air",
    "airline_code": "WZZ",
    "registration": "HA-LNB",
@@ -656,6 +716,7 @@
   {
    "date": "2026-10-14",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/18/airline-fleet-news-14th-october-2026",
    "airline": "AJet",
    "airline_code": "TKJ",
    "registration": "TC-NDY",
@@ -666,6 +727,7 @@
   {
    "date": "2026-10-14",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/18/airline-fleet-news-14th-october-2026",
    "airline": "Emirates",
    "airline_code": "UAE",
    "registration": "A6-JHC",
@@ -676,6 +738,7 @@
   {
    "date": "2026-10-14",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/18/airline-fleet-news-14th-october-2026",
    "airline": "Virgin Atlantic Airways",
    "airline_code": "VIR",
    "registration": "G-VMAN",
@@ -686,6 +749,7 @@
   {
    "date": "2026-10-15",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/18/airline-fleet-news-15th-october-2026",
    "airline": "Chengdu Airlines",
    "airline_code": "UEA",
    "registration": "B-32SM",
@@ -696,6 +760,7 @@
   {
    "date": "2026-10-15",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/18/airline-fleet-news-15th-october-2026",
    "airline": "Jazeera Airways",
    "airline_code": "JZR",
    "registration": "9K-CBL",
@@ -706,6 +771,7 @@
   {
    "date": "2026-10-15",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/18/airline-fleet-news-15th-october-2026",
    "airline": "United Airlines",
    "airline_code": "UAL",
    "registration": "N34571",
@@ -716,6 +782,7 @@
   {
    "date": "2026-10-16",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/18/airline-fleet-news-16th-october-2026",
    "airline": "Air Algerie",
    "airline_code": "DAH",
    "registration": "7T-VJG",
@@ -726,6 +793,7 @@
   {
    "date": "2026-10-16",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/18/airline-fleet-news-16th-october-2026",
    "airline": "IndiGo",
    "airline_code": "IGO",
    "registration": "VT-NOK",
@@ -736,6 +804,7 @@
   {
    "date": "2026-10-16",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/18/airline-fleet-news-16th-october-2026",
    "airline": "Starlux",
    "airline_code": "SJX",
    "registration": "B-58555",
@@ -746,6 +815,7 @@
   {
    "date": "2026-10-19",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/19/airline-fleet-news-19th-october-2026",
    "airline": "Transavia",
    "airline_code": "TRA",
    "registration": "PH-YHI",
@@ -756,6 +826,7 @@
   {
    "date": "2026-10-20",
    "site": "mirabel",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/20/airline-fleet-news-20th-october-2026",
    "airline": "JetBlue Airways",
    "airline_code": "JBU",
    "registration": "N3325J",
@@ -766,6 +837,7 @@
   {
    "date": "2026-10-20",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/20/airline-fleet-news-20th-october-2026",
    "airline": "Volaris",
    "airline_code": "VOI",
    "registration": "XA-TVF",
@@ -776,6 +848,7 @@
   {
    "date": "2026-10-21",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/21/airline-fleet-news-21st-october-2026",
    "airline": "IndiGo",
    "airline_code": "IGO",
    "registration": "VT-IOY",
@@ -786,6 +859,7 @@
   {
    "date": "2026-10-21",
    "site": "mirabel",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/21/airline-fleet-news-21st-october-2026",
    "airline": "JetBlue Airways",
    "airline_code": "JBU",
    "registration": "N3314J",
@@ -796,6 +870,7 @@
   {
    "date": "2026-10-22",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/22/airline-fleet-news-22nd-october-2026",
    "airline": "Pegasus Airlines",
    "airline_code": "PGT",
    "registration": "TC-RGD",
@@ -806,6 +881,7 @@
   {
    "date": "2026-10-23",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/23/airline-fleet-news-23rd-october-2026",
    "airline": "Emirates",
    "airline_code": "UAE",
    "registration": "A6-JHD",
@@ -816,6 +892,7 @@
   {
    "date": "2026-10-26",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/01/airline-fleet-news-26th-october-2026",
    "airline": "Air Arabia",
    "airline_code": "ABY",
    "registration": "A6-ARO",
@@ -826,6 +903,7 @@
   {
    "date": "2026-10-26",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/01/airline-fleet-news-26th-october-2026",
    "airline": "Etihad Airways",
    "airline_code": "ETD",
    "registration": "A6-EJC",
@@ -836,6 +914,7 @@
   {
    "date": "2026-10-26",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/01/airline-fleet-news-26th-october-2026",
    "airline": "Saudia",
    "airline_code": "SVA",
    "registration": "HZ-ASBF",
@@ -846,6 +925,7 @@
   {
    "date": "2026-10-27",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/01/airline-fleet-news-27th-october-2026",
    "airline": "Delta Air Lines",
    "airline_code": "DAL",
    "registration": "N349DU",
@@ -856,6 +936,7 @@
   {
    "date": "2026-10-27",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/01/airline-fleet-news-27th-october-2026",
    "airline": "ITA Airways",
    "airline_code": "ITY",
    "registration": "I-ITYL",
@@ -866,6 +947,7 @@
   {
    "date": "2026-10-28",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/01/airline-fleet-news-28th-october-2026",
    "airline": "Delta Air Lines",
    "airline_code": "DAL",
    "registration": "N348DU",
@@ -876,6 +958,7 @@
   {
    "date": "2026-10-28",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/01/airline-fleet-news-28th-october-2026",
    "airline": "Starlux Airlines",
    "airline_code": "SJX",
    "registration": "B-58556",
@@ -886,6 +969,7 @@
   {
    "date": "2026-10-29",
    "site": "mirabel",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/01/airline-fleet-news-29th-october-2026",
    "airline": "Air France",
    "airline_code": "AFR",
    "registration": "F-HOZI",
@@ -896,6 +980,7 @@
   {
    "date": "2026-10-29",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/01/airline-fleet-news-29th-october-2026",
    "airline": "Etihad Airways",
    "airline_code": "ETD",
    "registration": "A6-EJD",
@@ -906,6 +991,7 @@
   {
    "date": "2026-10-29",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/01/airline-fleet-news-29th-october-2026",
    "airline": "IndiGo",
    "airline_code": "IGO",
    "registration": "VT-NQB",
@@ -916,6 +1002,7 @@
   {
    "date": "2026-10-29",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/01/airline-fleet-news-29th-october-2026",
    "airline": "JetSMART",
    "airline_code": "JAT",
    "registration": "CC-DOB",
@@ -926,6 +1013,7 @@
   {
    "date": "2026-10-30",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/01/airline-fleet-news-30th-october-2026",
    "airline": "Air Canada",
    "airline_code": "ACA",
    "registration": "C-GXCG",
@@ -936,6 +1024,7 @@
   {
    "date": "2026-10-31",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/01/airline-fleet-news-31st-october-2026",
    "airline": "Frontier Airlines",
    "airline_code": "FFT",
    "registration": "N682FR",
@@ -946,6 +1035,7 @@
   {
    "date": "2026-10-31",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/01/airline-fleet-news-31st-october-2026",
    "airline": "JetSMART",
    "airline_code": "JAT",
    "registration": "CC-DOC",
@@ -956,6 +1046,7 @@
   {
    "date": "2026-10-31",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/01/airline-fleet-news-31st-october-2026",
    "airline": "JetSMART",
    "airline_code": "JAT",
    "registration": "CC-DOD",
@@ -966,6 +1057,7 @@
   {
    "date": "2026-11-03",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/03/airline-fleet-news-3rd-november-2026",
    "airline": "Breeze Airways",
    "airline_code": "MXY",
    "registration": "N275BZ",
@@ -976,6 +1068,7 @@
   {
    "date": "2026-11-04",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/04/airline-fleet-news-4th-november-2026",
    "airline": "IndiGo",
    "airline_code": "IGO",
    "registration": "VT-NZA",
@@ -986,6 +1079,7 @@
   {
    "date": "2026-11-04",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/04/airline-fleet-news-4th-november-2026",
    "airline": "Royal Jet",
    "airline_code": "ROJ",
    "registration": "T7-L340",
@@ -996,6 +1090,7 @@
   {
    "date": "2026-11-05",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/05/airline-fleet-news-5th-november-2026",
    "airline": "IndiGo",
    "airline_code": "IGO",
    "registration": "VT-NOW",
@@ -1006,6 +1101,7 @@
   {
    "date": "2026-11-05",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/05/airline-fleet-news-5th-november-2026",
    "airline": "Tigerair Taiwan",
    "airline_code": "TTW",
    "registration": "B-50033",
@@ -1016,6 +1112,7 @@
   {
    "date": "2026-11-06",
    "site": "mirabel",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/06/airline-fleet-news-6th-november-2026",
    "airline": "Air France",
    "airline_code": "AFR",
    "registration": "F-HOZJ",
@@ -1026,6 +1123,7 @@
   {
    "date": "2026-11-06",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/06/airline-fleet-news-6th-november-2026",
    "airline": "Delta Air Lines",
    "airline_code": "DAL",
    "registration": "N534DN",
@@ -1036,6 +1134,7 @@
   {
    "date": "2026-11-06",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/06/airline-fleet-news-6th-november-2026",
    "airline": "Hainan Airlines",
    "airline_code": "CHH",
    "registration": "B-32RJ",
@@ -1046,6 +1145,7 @@
   {
    "date": "2026-11-06",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/06/airline-fleet-news-6th-november-2026",
    "airline": "IndiGo",
    "airline_code": "IGO",
    "registration": "VT-NQA",
@@ -1056,6 +1156,7 @@
   {
    "date": "2026-11-07",
    "site": "mirabel",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/07/airline-fleet-news-7th-november-2026",
    "airline": "TAAG \u2013 Angola Airlines",
    "airline_code": "DTA",
    "registration": "D2-TAQ",
@@ -1066,6 +1167,7 @@
   {
    "date": "2026-11-08",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/08/airline-fleet-news-8th-november-2026",
    "airline": "EgyptAir",
    "airline_code": "MSR",
    "registration": "SU-GGK",
@@ -1076,6 +1178,7 @@
   {
    "date": "2026-11-09",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/09/airline-fleet-news-9th-november-2026",
    "airline": "FlyArystan",
    "airline_code": "AYN",
    "registration": "EI-KFJ",
@@ -1086,6 +1189,7 @@
   {
    "date": "2026-11-10",
    "site": "mirabel",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/10/airline-fleet-news-10th-november-2026",
    "airline": "Air Canada",
    "airline_code": "ACA",
    "registration": "C-FHGY",
@@ -1096,6 +1200,7 @@
   {
    "date": "2026-11-10",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/10/airline-fleet-news-10th-november-2026",
    "airline": "United Airlines",
    "airline_code": "UAL",
    "registration": "N14575",
@@ -1106,6 +1211,7 @@
   {
    "date": "2026-11-10",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/10/airline-fleet-news-10th-november-2026",
    "airline": "Wizz Air",
    "airline_code": "WZZ",
    "registration": "HA-LDZ",
@@ -1116,6 +1222,7 @@
   {
    "date": "2026-11-11",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/11/airline-fleet-news-11th-november-2026",
    "airline": "Hong Kong Express",
    "airline_code": "HKE",
    "registration": "B-KNB",
@@ -1126,6 +1233,7 @@
   {
    "date": "2026-11-11",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/11/airline-fleet-news-11th-november-2026",
    "airline": "Lufthansa",
    "airline_code": "DLH",
    "registration": "D-AIFA",
@@ -1136,6 +1244,7 @@
   {
    "date": "2026-11-11",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/11/airline-fleet-news-11th-november-2026",
    "airline": "Malaysia Airlines",
    "airline_code": "MAS",
    "registration": "9M-MNQ",
@@ -1146,6 +1255,7 @@
   {
    "date": "2026-11-11",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/11/airline-fleet-news-11th-november-2026",
    "airline": "Wizz Air",
    "airline_code": "WZZ",
    "registration": "HA-LNE",
@@ -1156,6 +1266,7 @@
   {
    "date": "2026-11-13",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/13/airline-fleet-news-13th-november-2026",
    "airline": "Fly Jinnah",
    "airline_code": "FJL",
    "registration": "AP-BQA",
@@ -1166,6 +1277,7 @@
   {
    "date": "2026-11-13",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/13/airline-fleet-news-13th-november-2026",
    "airline": "IndiGo",
    "airline_code": "IGO",
    "registration": "VT-NQE",
@@ -1176,6 +1288,7 @@
   {
    "date": "2026-11-16",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/16/airline-fleet-news-16th-november-2026",
    "airline": "Frontier Airlines",
    "airline_code": "FFT",
    "registration": "N687FR",
@@ -1186,6 +1299,7 @@
   {
    "date": "2026-11-17",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/17/airline-fleet-news-17th-november-2026",
    "airline": "Jetstar Airways",
    "airline_code": "JST",
    "registration": "VH-A5G",
@@ -1196,6 +1310,7 @@
   {
    "date": "2026-11-18",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/18/airline-fleet-news-18th-november-2026",
    "airline": "Delta Air Lines",
    "airline_code": "DAL",
    "registration": "N350DU",
@@ -1206,6 +1321,7 @@
   {
    "date": "2026-11-18",
    "site": "mirabel",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/18/airline-fleet-news-18th-november-2026",
    "airline": "National Jet Systems",
    "airline_code": "NJS",
    "registration": "VH-X4R",
@@ -1216,6 +1332,7 @@
   {
    "date": "2026-11-19",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/19/airline-fleet-news-19th-november-2026",
    "airline": "Avianca",
    "airline_code": "AVA",
    "registration": "N923AV",
@@ -1226,6 +1343,7 @@
   {
    "date": "2026-11-19",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/19/airline-fleet-news-19th-november-2026",
    "airline": "Condor",
    "airline_code": "CFG",
    "registration": "D-ANRR",
@@ -1236,6 +1354,7 @@
   {
    "date": "2026-11-20",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/20/airline-fleet-news-20th-november-2026",
    "airline": "AJet",
    "airline_code": "TKJ",
    "registration": "TC-NDZ",
@@ -1246,6 +1365,7 @@
   {
    "date": "2026-11-20",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/20/airline-fleet-news-20th-november-2026",
    "airline": "Breeze Airways",
    "airline_code": "MXY",
    "registration": "N276BZ",
@@ -1256,6 +1376,7 @@
   {
    "date": "2026-11-20",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/20/airline-fleet-news-20th-november-2026",
    "airline": "IndiGo",
    "airline_code": "IGO",
    "registration": "VT-NQC",
@@ -1266,6 +1387,7 @@
   {
    "date": "2026-11-20",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/20/airline-fleet-news-20th-november-2026",
    "airline": "Sichuan Airlines",
    "airline_code": "CSC",
    "registration": "B-32TD",
@@ -1276,6 +1398,7 @@
   {
    "date": "2026-11-20",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/20/airline-fleet-news-20th-november-2026",
    "airline": "Transavia Airlines",
    "airline_code": "TRA",
    "registration": "PH-YHO",
@@ -1286,6 +1409,7 @@
   {
    "date": "2026-11-21",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/21/airline-fleet-news-21st-november-2026",
    "airline": "Emirates",
    "airline_code": "UAE",
    "registration": "A6-JHE",
@@ -1296,6 +1420,7 @@
   {
    "date": "2026-11-23",
    "site": "mirabel",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/23/airline-fleet-news-23rd-november-2026",
    "airline": "Delta Air Lines",
    "airline_code": "DAL",
    "registration": "N352DU",
@@ -1306,6 +1431,7 @@
   {
    "date": "2026-11-23",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/23/airline-fleet-news-23rd-november-2026",
    "airline": "LATAM Airlines Brasil",
    "airline_code": "TAM",
    "registration": "PS-LBU",
@@ -1316,6 +1442,7 @@
   {
    "date": "2026-11-24",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/24/airline-fleet-news-24th-november-2026",
    "airline": "American Airlines",
    "airline_code": "AAL",
    "registration": "N480AN",
@@ -1326,6 +1453,7 @@
   {
    "date": "2026-11-24",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/24/airline-fleet-news-24th-november-2026",
    "airline": "LATAM Airlines Brasil",
    "airline_code": "TAM",
    "registration": "PS-LBW",
@@ -1336,6 +1464,7 @@
   {
    "date": "2026-11-24",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/24/airline-fleet-news-24th-november-2026",
    "airline": "Sichuan Airlines",
    "airline_code": "CSC",
    "registration": "B-32TQ",
@@ -1346,6 +1475,7 @@
   {
    "date": "2026-11-26",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/26/airline-fleet-news-26th-november-2026",
    "airline": "Air France",
    "airline_code": "AFR",
    "registration": "F-HUVY",
@@ -1356,6 +1486,7 @@
   {
    "date": "2026-11-26",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/26/airline-fleet-news-26th-november-2026",
    "airline": "Sichuan Airlines",
    "airline_code": "CSC",
    "registration": "B-32TN",
@@ -1366,6 +1497,7 @@
   {
    "date": "2026-11-26",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/26/airline-fleet-news-26th-november-2026",
    "airline": "Sichuan Airlines",
    "airline_code": "CSC",
    "registration": "B-32TE",
@@ -1376,6 +1508,7 @@
   {
    "date": "2026-11-27",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/27/airline-fleet-news-27th-november-2026",
    "airline": "Air Cairo",
    "airline_code": "MSC",
    "registration": "SU-BWP",
@@ -1386,6 +1519,7 @@
   {
    "date": "2026-11-27",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/27/airline-fleet-news-27th-november-2026",
    "airline": "Etihad Airways",
    "airline_code": "ETD",
    "registration": "A6-EJE",
@@ -1396,6 +1530,7 @@
   {
    "date": "2026-11-28",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/28/airline-fleet-news-28th-november-2026",
    "airline": "Spring Airlines",
    "airline_code": "CQH",
    "registration": "B-32TL",
@@ -1406,6 +1541,7 @@
   {
    "date": "2026-11-28",
    "site": "mirabel",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/28/airline-fleet-news-28th-november-2026",
    "airline": "TAAG \u2013 Angola Airlines",
    "airline_code": "DTA",
    "registration": "D2-TAP",
@@ -1416,6 +1552,7 @@
   {
    "date": "2026-11-30",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/30/airline-fleet-news-30th-november-2026",
    "airline": null,
    "airline_code": null,
    "registration": "OE-LOU",
@@ -1426,6 +1563,7 @@
   {
    "date": "2026-11-30",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/30/airline-fleet-news-30th-november-2026",
    "airline": "Chengdu Airlines",
    "airline_code": "UEA",
    "registration": "B-32T6",
@@ -1436,6 +1574,7 @@
   {
    "date": "2026-11-30",
    "site": "mirabel",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/30/airline-fleet-news-30th-november-2026",
    "airline": "National Jet Systems",
    "airline_code": "NJE",
    "registration": "VH-X4S",
@@ -1446,6 +1585,7 @@
   {
    "date": "2026-12-01",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/01/airline-fleet-news-1st-december-2026",
    "airline": "China Express Airlines",
    "airline_code": "HXA",
    "registration": "B-32UC",
@@ -1456,6 +1596,7 @@
   {
    "date": "2026-12-01",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/01/airline-fleet-news-1st-december-2026",
    "airline": "China West Air",
    "airline_code": "CHB",
    "registration": "B-32UE",
@@ -1466,6 +1607,7 @@
   {
    "date": "2026-12-01",
    "site": "mirabel",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/01/airline-fleet-news-1st-december-2026",
    "airline": "Croatia Airlines",
    "airline_code": "CTN",
    "registration": "9A-CAY",
@@ -1476,6 +1618,7 @@
   {
    "date": "2026-12-01",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/01/airline-fleet-news-1st-december-2026",
    "airline": "easyJet Europe",
    "airline_code": "EJU",
    "registration": "OE-LUJ",
@@ -1486,6 +1629,7 @@
   {
    "date": "2026-12-01",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/01/airline-fleet-news-1st-december-2026",
    "airline": "Gulf Air",
    "airline_code": "GFA",
    "registration": "A9C-TJ",
@@ -1496,6 +1640,7 @@
   {
    "date": "2026-12-01",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/01/airline-fleet-news-1st-december-2026",
    "airline": "JetSMART",
    "airline_code": "JAT",
    "registration": "CC-DOF",
@@ -1506,6 +1651,7 @@
   {
    "date": "2026-12-01",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/01/airline-fleet-news-1st-december-2026",
    "airline": "Turkish Airlines",
    "airline_code": "THY",
    "registration": "TC-LHM",
@@ -1516,6 +1662,7 @@
   {
    "date": "2026-12-02",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/02/airline-fleet-news-2nd-december-2026",
    "airline": "Breeze Airways",
    "airline_code": "MXY",
    "registration": "N277BZ",
@@ -1526,6 +1673,7 @@
   {
    "date": "2026-12-03",
    "site": "mirabel",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/03/airline-fleet-news-3rd-december-2026",
    "airline": "Air Canada",
    "airline_code": "ACA",
    "registration": "C-FHLG",
@@ -1536,6 +1684,7 @@
   {
    "date": "2026-12-03",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/03/airline-fleet-news-3rd-december-2026",
    "airline": "Iberia",
    "airline_code": "IBE",
    "registration": "EC-OYE",
@@ -1546,6 +1695,7 @@
   {
    "date": "2026-12-04",
    "site": "mirabel",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/04/airline-fleet-news-4th-december-2026",
    "airline": "Air Canada",
    "airline_code": "ACA",
    "registration": "C-FHPE",
@@ -1556,6 +1706,7 @@
   {
    "date": "2026-12-04",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/04/airline-fleet-news-4th-december-2026",
    "airline": "American Airlines",
    "airline_code": "AAL",
    "registration": "N481AN",
@@ -1566,6 +1717,7 @@
   {
    "date": "2026-12-04",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/04/airline-fleet-news-4th-december-2026",
    "airline": "Domestic Airlines",
    "airline_code": "DTH",
    "registration": "7T-VUB",
@@ -1576,6 +1728,7 @@
   {
    "date": "2026-12-07",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/11/airline-fleet-news-7th-december-2026",
    "airline": "airblue",
    "airline_code": "ABQ",
    "registration": "AP-PAU",
@@ -1586,6 +1739,7 @@
   {
    "date": "2026-12-08",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/11/airline-fleet-news-8th-december-2026",
    "airline": "Air India",
    "airline_code": "AIC",
    "registration": "VT-JRP",
@@ -1596,6 +1750,7 @@
   {
    "date": "2026-12-09",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/11/airline-fleet-news-9th-december-2026",
    "airline": "IndiGo",
    "airline_code": "IGO",
    "registration": "VT-NZD",
@@ -1606,6 +1761,7 @@
   {
    "date": "2026-12-09",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/11/airline-fleet-news-9th-december-2026",
    "airline": "Jin Air",
    "airline_code": "JNA",
    "registration": "HL8777",
@@ -1616,6 +1772,7 @@
   {
    "date": "2026-12-09",
    "site": "mirabel",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/11/airline-fleet-news-9th-december-2026",
    "airline": "National Jet Systems",
    "airline_code": "NJS",
    "registration": "VH-X4T",
@@ -1626,6 +1783,7 @@
   {
    "date": "2026-12-09",
    "site": "mirabel",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/11/airline-fleet-news-9th-december-2026",
    "airline": "TAAG \u2013 Angola Airlines",
    "airline_code": "DTA",
    "registration": "D2-TAP",
@@ -1636,6 +1794,7 @@
   {
    "date": "2026-12-10",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/11/airline-fleet-news-10th-december-2026",
    "airline": "Iberia",
    "airline_code": "IBE",
    "registration": "EC-OYD",
@@ -1646,6 +1805,7 @@
   {
    "date": "2026-12-11",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/11/airline-fleet-news-11th-december-2026",
    "airline": "Colorful Guizhou Airlines",
    "airline_code": "CGZ",
    "registration": "B-32UH",
@@ -1656,6 +1816,7 @@
   {
    "date": "2026-12-11",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/11/airline-fleet-news-11th-december-2026",
    "airline": "Finnair",
    "airline_code": "FIN",
    "registration": "OH-LWU",
@@ -1666,6 +1827,7 @@
   {
    "date": "2026-12-11",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/11/airline-fleet-news-11th-december-2026",
    "airline": "Jazeera Airways",
    "airline_code": "JZR",
    "registration": "9K-CBM",
@@ -1676,6 +1838,7 @@
   {
    "date": "2026-12-11",
    "site": "mobile",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/11/airline-fleet-news-11th-december-2026",
    "airline": "JetBlue Airways",
    "airline_code": "JBU",
    "registration": "N3327J",
@@ -1686,6 +1849,7 @@
   {
    "date": "2026-12-11",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/11/airline-fleet-news-11th-december-2026",
    "airline": "MEA \u2013 Middle East Airlines",
    "airline_code": "MEA",
    "registration": "OD-MEH",
@@ -1696,6 +1860,7 @@
   {
    "date": "2026-12-11",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/11/airline-fleet-news-11th-december-2026",
    "airline": "United Airlines",
    "airline_code": "UAL",
    "registration": "N74755",
@@ -1706,6 +1871,7 @@
   {
    "date": "2026-12-12",
    "site": "toulouse",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/12/airline-fleet-news-12th-december-2026",
    "airline": "Azul Linhas Aereas",
    "airline_code": "AZU",
    "registration": "PR-ANR",
@@ -1719,1513 +1885,1931 @@
    "date": "2026-09-01",
    "site": "toulouse",
    "registration": "G-ZONB",
+   "test_registration": "F-WWIG",
    "airline": "easyJet",
    "msn": "13493",
-   "text": "easyJet (EZY) A320-251N G-ZONB (13493) made its first flight at Toulouse (TLS) as F-WWIG."
+   "text": "easyJet (EZY) A320-251N G-ZONB (13493) made its first flight at Toulouse (TLS) as F-WWIG.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-1st-september-2026"
   },
   {
    "date": "2026-09-01",
    "site": "mirabel",
    "registration": "N3310J",
+   "test_registration": "C-FPBD",
    "airline": "JetBlue Airways",
    "msn": "55464",
-   "text": "JetBlue Airways (JBU) A220-371 N3310J (55464) made its first flight at Mirabel (YMX) as C-FPBD."
+   "text": "JetBlue Airways (JBU) A220-371 N3310J (55464) made its first flight at Mirabel (YMX) as C-FPBD.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-1st-september-2026"
   },
   {
    "date": "2026-09-04",
    "site": "toulouse",
    "registration": "A6-ARN",
+   "test_registration": "F-WWIU",
    "airline": "Air Arabia",
    "msn": "13518",
-   "text": "Air Arabia (ABY) A320-251N A6-ARN (13518) made its first flight at Toulouse (TLS) as F-WWIU."
+   "text": "Air Arabia (ABY) A320-251N A6-ARN (13518) made its first flight at Toulouse (TLS) as F-WWIU.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-3rd-september-2026"
   },
   {
    "date": "2026-09-04",
    "site": "toulouse",
    "registration": "B-32SM",
+   "test_registration": "F-WWDL",
    "airline": "Chengdu Airlines",
    "msn": "13483",
-   "text": "Chengdu Airlines (UEA) A320-251N B-32SM (13483) made its first flight at Toulouse (TLS) as F-WWDL."
+   "text": "Chengdu Airlines (UEA) A320-251N B-32SM (13483) made its first flight at Toulouse (TLS) as F-WWDL.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-3rd-september-2026"
   },
   {
    "date": "2026-09-04",
    "site": "mobile",
    "registration": "G-JZED",
+   "test_registration": "F-WZLA",
    "airline": "Jet2",
    "msn": "13359",
-   "text": "Jet2 (EXS) A321-251NX G-JZED (13359) made its first flight at Mobile (BFM) as F-WZLA."
+   "text": "Jet2 (EXS) A321-251NX G-JZED (13359) made its first flight at Mobile (BFM) as F-WZLA.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-3rd-september-2026"
   },
   {
    "date": "2026-09-04",
    "site": "toulouse",
    "registration": "PH-ZNA",
+   "test_registration": "F-WZNM",
    "airline": "KLM Royal Dutch Airlines",
    "msn": "809",
-   "text": "KLM Royal Dutch Airlines (KLM) A350-941 PH-ZNA (809) made its first flight at Toulouse (TLS) as F-WZNM."
+   "text": "KLM Royal Dutch Airlines (KLM) A350-941 PH-ZNA (809) made its first flight at Toulouse (TLS) as F-WZNM.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-3rd-september-2026"
   },
   {
    "date": "2026-09-08",
    "site": "mobile",
    "registration": "N617DN",
+   "test_registration": "F-WZMP",
    "airline": "Delta Air Lines",
    "msn": "13312",
-   "text": "Delta Air Lines (DAL) A321-271NX N617DN (13312) made its first flight at Mobile (BFM) as F-WZMP and B737 MAX 8 B-229K (43581 / 9836) made its first flight at Renton (RNT) and ferried to Boeing Field (BFI)."
+   "text": "Delta Air Lines (DAL) A321-271NX N617DN (13312) made its first flight at Mobile (BFM) as F-WZMP and B737 MAX 8 B-229K (43581 / 9836) made its first flight at Renton (RNT) and ferried to Boeing Field (BFI).",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-8th-september-2026"
   },
   {
    "date": "2026-09-08",
    "site": "toulouse",
    "registration": "VT-NOZ",
+   "test_registration": "F-WXXM",
    "airline": "IndiGo",
    "msn": "13479",
-   "text": "IndiGo (IGO) A321-251NX VT-NOZ (13479) made its first flight at Toulouse (TLS) as F-WXXM."
+   "text": "IndiGo (IGO) A321-251NX VT-NOZ (13479) made its first flight at Toulouse (TLS) as F-WXXM.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-8th-september-2026"
   },
   {
    "date": "2026-09-09",
    "site": "mirabel",
    "registration": "C-FHFY",
+   "test_registration": null,
    "airline": "Air Canada",
    "msn": "55466",
-   "text": "Air Canada (ACA) A220-371 C-FHFY (55466) made its first flight at Mirabel (YMX)."
+   "text": "Air Canada (ACA) A220-371 C-FHFY (55466) made its first flight at Mirabel (YMX).",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-9th-september-2026"
   },
   {
    "date": "2026-09-09",
    "site": "toulouse",
    "registration": "N533DN",
+   "test_registration": "F-WZGE",
    "airline": "Delta Air Lines",
    "msn": "803",
-   "text": "Delta Air Lines (DAL) A350-941 N533DN (803) made its first flight at Toulouse (TLS) as F-WZGE."
+   "text": "Delta Air Lines (DAL) A350-941 N533DN (803) made its first flight at Toulouse (TLS) as F-WZGE.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-9th-september-2026"
   },
   {
    "date": "2026-09-09",
    "site": "toulouse",
-   "registration": "B-32U0",
+   "registration": null,
+   "test_registration": "F-WWBU",
    "airline": "Loong Air",
-   "msn": "13531",
-   "text": "Loong Air (CDC) A320-251N\u2019s B-**** (13460) made its first flight at Toulouse (TLS) as F-WWBU and B-32U0 (13531) made its first flight at Tianjin (TSN) as B-000S."
+   "msn": "13460",
+   "text": "Loong Air (CDC) A320-251N\u2019s B-**** (13460) made its first flight at Toulouse (TLS) as F-WWBU and B-32U0 (13531) made its first flight at Tianjin (TSN) as B-000S.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-9th-september-2026"
   },
   {
    "date": "2026-09-10",
    "site": "toulouse",
    "registration": "HA-LDZ",
+   "test_registration": "F-WWSF",
    "airline": "Wizz Air",
    "msn": "13280",
-   "text": "Wizz Air (WZZ) A321-271NX HA-LDZ (13280) made its first flight at Toulouse (TLS) as F-WWSF."
+   "text": "Wizz Air (WZZ) A321-271NX HA-LDZ (13280) made its first flight at Toulouse (TLS) as F-WWSF.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-10th-september-2026"
   },
   {
    "date": "2026-09-11",
    "site": "toulouse",
    "registration": "B-32T7",
+   "test_registration": "F-WWBE",
    "airline": "Hainan Airlines",
    "msn": "13499",
-   "text": "Hainan Airlines (CHH) A320-251N B-32T7 (13499) made its first flight at Toulouse (TLS) as F-WWBE."
+   "text": "Hainan Airlines (CHH) A320-251N B-32T7 (13499) made its first flight at Toulouse (TLS) as F-WWBE.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-11th-september-2026"
   },
   {
    "date": "2026-09-11",
    "site": "mobile",
    "registration": "G-JZEE",
+   "test_registration": "F-WZMS",
    "airline": "Jet2",
    "msn": "13362",
-   "text": "Jet2 (EXS) A321-251NX G-JZEE (13362) made its first flight at Mobile (BFM) as F-WZMS."
+   "text": "Jet2 (EXS) A321-251NX G-JZEE (13362) made its first flight at Mobile (BFM) as F-WZMS.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-11th-september-2026"
   },
   {
    "date": "2026-09-12",
    "site": "mirabel",
    "registration": "N3314J",
+   "test_registration": "C-FOWV",
    "airline": "JetBlue Airways",
    "msn": "55475",
-   "text": "JetBlue Airways (JBU) A220-371 N3314J (55475) made its first flight at Mirabel (YMX) as C-FOWV."
+   "text": "JetBlue Airways (JBU) A220-371 N3314J (55475) made its first flight at Mirabel (YMX) as C-FOWV.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-12th-september-2026"
   },
   {
    "date": "2026-09-14",
    "site": "toulouse",
    "registration": "F-WWES",
+   "test_registration": null,
    "airline": "ATR",
    "msn": "1829",
-   "text": "ATR (EVX) ATR 72-600 F-WWES (1829) made its first flight at Toulouse (TLS)."
+   "text": "ATR (EVX) ATR 72-600 F-WWES (1829) made its first flight at Toulouse (TLS).",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-14th-september-2026"
   },
   {
    "date": "2026-09-14",
    "site": "toulouse",
    "registration": "A6-JHC",
+   "test_registration": "F-WLXV",
    "airline": "Emirates",
    "msn": "801",
-   "text": "Emirates (UAE) A350-941 A6-JHC (801) made its first flight at Toulouse (TLS) as F-WLXV."
+   "text": "Emirates (UAE) A350-941 A6-JHC (801) made its first flight at Toulouse (TLS) as F-WLXV.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-14th-september-2026"
   },
   {
    "date": "2026-09-14",
    "site": "toulouse",
    "registration": "A6-EJC",
+   "test_registration": "F-WWBB",
    "airline": "Etihad Airways",
    "msn": "13449",
-   "text": "Etihad Airways (ETD) A320-251N A6-EJC (13449) made its first flight at Toulouse (TLS) as F-WWBB."
+   "text": "Etihad Airways (ETD) A320-251N A6-EJC (13449) made its first flight at Toulouse (TLS) as F-WWBB.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-14th-september-2026"
   },
   {
    "date": "2026-09-14",
    "site": "mobile",
    "registration": "VT-NOV",
+   "test_registration": "F-WZLC",
    "airline": "IndiGo",
    "msn": "13441",
-   "text": "IndiGo (IGO) A321-251NX VT-NOV (13441) made its first flight at Mobile (BFM) as F-WZLC."
+   "text": "IndiGo (IGO) A321-251NX VT-NOV (13441) made its first flight at Mobile (BFM) as F-WZLC.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-14th-september-2026"
   },
   {
    "date": "2026-09-14",
    "site": "toulouse",
    "registration": "9K-CBL",
+   "test_registration": "F-WWDZ",
    "airline": "Jazeera Airways",
    "msn": "13514",
-   "text": "Jazeera Airways (JZR) A320-251N 9K-CBL (13514) made its first flight at Toulouse (TLS) as F-WWDZ."
+   "text": "Jazeera Airways (JZR) A320-251N 9K-CBL (13514) made its first flight at Toulouse (TLS) as F-WWDZ.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-14th-september-2026"
   },
   {
    "date": "2026-09-15",
    "site": "toulouse",
    "registration": "B-50031",
+   "test_registration": "F-WWDG",
    "airline": "Tigerair Taiwan",
    "msn": "13167",
-   "text": "Tigerair Taiwan (TTW) A320-271N B-50031 (13167) made its first flight at Toulouse (TLS) as F-WWDG."
+   "text": "Tigerair Taiwan (TTW) A320-271N B-50031 (13167) made its first flight at Toulouse (TLS) as F-WWDG.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-15th-september-2026"
   },
   {
    "date": "2026-09-16",
    "site": "toulouse",
    "registration": "7T-VJG",
+   "test_registration": "F-WWYF",
    "airline": "Air Algerie",
    "msn": "2137",
-   "text": "Air Algerie (DAH) A330-941 7T-VJG (2137) made its first flight at Toulouse (TLS) as F-WWYF."
+   "text": "Air Algerie (DAH) A330-941 7T-VJG (2137) made its first flight at Toulouse (TLS) as F-WWYF.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-16th-september-2026"
   },
   {
    "date": "2026-09-16",
    "site": "toulouse",
    "registration": "VT-NOY",
+   "test_registration": "F-WWSP",
    "airline": "IndiGo",
    "msn": "13532",
-   "text": "IndiGo (IGO) A321-251NX VT-NOY (13532) made its first flight at Toulouse (TLS) as F-WWSP."
+   "text": "IndiGo (IGO) A321-251NX VT-NOY (13532) made its first flight at Toulouse (TLS) as F-WWSP.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-16th-september-2026"
   },
   {
    "date": "2026-09-16",
    "site": "toulouse",
    "registration": "TC-RGC",
+   "test_registration": "F-WXXO",
    "airline": "Pegasus",
    "msn": "13423",
-   "text": "Pegasus (PGT) A321-251NX TC-RGC (13423) made its first flight at Toulouse (TLS) as F-WXXO."
+   "text": "Pegasus (PGT) A321-251NX TC-RGC (13423) made its first flight at Toulouse (TLS) as F-WXXO.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-16th-september-2026"
   },
   {
    "date": "2026-09-17",
    "site": "mobile",
    "registration": "N620DN",
+   "test_registration": "F-WZMW",
    "airline": "Delta Air Lines",
    "msn": "13391",
-   "text": "Delta Air Lines (DAL) A321-251NX N620DN (13391) made its first flight at Mobile (BFM) as F-WZMW."
+   "text": "Delta Air Lines (DAL) A321-251NX N620DN (13391) made its first flight at Mobile (BFM) as F-WZMW.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-17th-september-2026"
   },
   {
    "date": "2026-09-21",
    "site": "mirabel",
    "registration": "C-FOVP",
+   "test_registration": null,
    "airline": "Airbus",
    "msn": "55481",
-   "text": "Airbus (AIB) A220-371 C-FOVP (55481) made its first flight at Mirabel (YMX)."
+   "text": "Airbus (AIB) A220-371 C-FOVP (55481) made its first flight at Mirabel (YMX).",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-21st-september-2026"
   },
   {
    "date": "2026-09-21",
    "site": "mobile",
    "registration": "N618DN",
+   "test_registration": "F-WZMU",
    "airline": "Delta Air Lines",
    "msn": "13314",
-   "text": "Delta Air Lines (DAL) A321-271NX\u2019s N618DN (13314) made its first flight at Mobile (BFM) as F-WZMU and N704DV (13379) made its first flight at Hamburg (XFW) as D-AYAB."
+   "text": "Delta Air Lines (DAL) A321-271NX\u2019s N618DN (13314) made its first flight at Mobile (BFM) as F-WZMU and N704DV (13379) made its first flight at Hamburg (XFW) as D-AYAB.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-21st-september-2026"
   },
   {
    "date": "2026-09-21",
    "site": "toulouse",
    "registration": "A6-JHD",
+   "test_registration": "F-WZNF",
    "airline": "Emirates",
    "msn": "804",
-   "text": "Emirates (UAE) A350-941 A6-JHD (804) made its first flight at Toulouse (TLS) as F-WZNF."
+   "text": "Emirates (UAE) A350-941 A6-JHD (804) made its first flight at Toulouse (TLS) as F-WZNF.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-21st-september-2026"
   },
   {
    "date": "2026-09-22",
    "site": "mirabel",
    "registration": "9A-CAW",
+   "test_registration": "C-FOVL",
    "airline": "Croatia Airlines",
    "msn": "55478",
-   "text": "Croatia Airlines (CTN) A220-371 9A-CAW (55478) made its first flight at Mirabel (YMX) as C-FOVL."
+   "text": "Croatia Airlines (CTN) A220-371 9A-CAW (55478) made its first flight at Mirabel (YMX) as C-FOVL.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-22nd-september-2026"
   },
   {
    "date": "2026-09-22",
    "site": "toulouse",
    "registration": "B-KNB",
+   "test_registration": "F-WWIH",
    "airline": "Hong Kong Express",
    "msn": "13575",
-   "text": "Hong Kong Express (HKE) A320-251N B-KNB (13575) made its first flight at Toulouse (TLS) as F-WWIH."
+   "text": "Hong Kong Express (HKE) A320-251N B-KNB (13575) made its first flight at Toulouse (TLS) as F-WWIH.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-22nd-september-2026"
   },
   {
    "date": "2026-09-22",
    "site": "toulouse",
    "registration": "B-50033",
+   "test_registration": "F-WWTM",
    "airline": "Tigerair Taiwan",
    "msn": "13469",
-   "text": "Tigerair Taiwan (TTW) A320-271N B-50033 (13469) made its first flight at Toulouse (TLS) as F-WWTM."
+   "text": "Tigerair Taiwan (TTW) A320-271N B-50033 (13469) made its first flight at Toulouse (TLS) as F-WWTM.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-22nd-september-2026"
   },
   {
    "date": "2026-09-23",
    "site": "mirabel",
    "registration": "C-FHGE",
+   "test_registration": null,
    "airline": "Air Canada",
    "msn": "55471",
-   "text": "Air Canada (ACA) A220-371 C-FHGE (55471) made its first flight at Mirabel (YMX)."
+   "text": "Air Canada (ACA) A220-371 C-FHGE (55471) made its first flight at Mirabel (YMX).",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-23rd-september-2026"
   },
   {
    "date": "2026-09-23",
    "site": "toulouse",
    "registration": "A6-XWP",
+   "test_registration": "F-WZNP",
    "airline": "Etihad Airways",
    "msn": "808",
-   "text": "Etihad Airways (ETD) A350-1041 A6-XWP (808) made its first flight at Toulouse (TLS) as F-WZNP."
+   "text": "Etihad Airways (ETD) A350-1041 A6-XWP (808) made its first flight at Toulouse (TLS) as F-WZNP.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-23rd-september-2026"
   },
   {
    "date": "2026-09-23",
    "site": "toulouse",
    "registration": "B-32R6",
+   "test_registration": "F-WWCK",
    "airline": "Hainan Airlines",
    "msn": "2128",
-   "text": "Hainan Airlines (CHH) A330-941 B-32R6 (2128) made its first flight at Toulouse (TLS) as F-WWCK."
+   "text": "Hainan Airlines (CHH) A330-941 B-32R6 (2128) made its first flight at Toulouse (TLS) as F-WWCK.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-23rd-september-2026"
   },
   {
    "date": "2026-09-24",
    "site": "mobile",
    "registration": null,
+   "test_registration": "F-WZLD",
    "airline": "Delta Air Lines",
-   "msn": null,
-   "text": "Delta Air Lines (DAL) A321-271NX N***** (13363) made its first flight at Mobile (BFM) as F-WZLD."
+   "msn": "13363",
+   "text": "Delta Air Lines (DAL) A321-271NX N***** (13363) made its first flight at Mobile (BFM) as F-WZLD.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-24th-september-2026"
   },
   {
    "date": "2026-09-24",
    "site": "toulouse",
    "registration": "B-32TD",
+   "test_registration": "F-WWIC",
    "airline": "Sichuan Airlines",
    "msn": "13428",
-   "text": "Sichuan Airlines (CSC) A320-271N B-32TD (13428) made its first flight at Toulouse (TLS) as F-WWIC."
+   "text": "Sichuan Airlines (CSC) A320-271N B-32TD (13428) made its first flight at Toulouse (TLS) as F-WWIC.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-24th-september-2026"
   },
   {
    "date": "2026-09-24",
    "site": "toulouse",
    "registration": "B-58556",
+   "test_registration": "F-WZFG",
    "airline": "Starlux Airlines",
    "msn": "815",
-   "text": "Starlux Airlines (SJX) A350-1041 B-58556 (815) made its first flight at Toulouse (TLS) as F-WZFG."
+   "text": "Starlux Airlines (SJX) A350-1041 B-58556 (815) made its first flight at Toulouse (TLS) as F-WZFG.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-24th-september-2026"
   },
   {
    "date": "2026-09-25",
    "site": "toulouse",
    "registration": null,
+   "test_registration": "F-WWBV",
    "airline": "IndiGo",
-   "msn": null,
-   "text": "IndiGo (IGO) A320-251N VT-*** (13554) made its first flight at Toulouse (TLS) F-WWBV."
+   "msn": "13554",
+   "text": "IndiGo (IGO) A320-251N VT-*** (13554) made its first flight at Toulouse (TLS) F-WWBV.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-25th-september-2026"
   },
   {
    "date": "2026-09-25",
    "site": "toulouse",
    "registration": "HA-LNB",
+   "test_registration": "F-WXXA",
    "airline": "Wizz Air",
    "msn": "13295",
-   "text": "Wizz Air (WZZ) A321-271NX HA-LNB (13295) made its first flight at Toulouse (TLS) as F-WXXA."
+   "text": "Wizz Air (WZZ) A321-271NX HA-LNB (13295) made its first flight at Toulouse (TLS) as F-WXXA.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-25th-september-2026"
   },
   {
    "date": "2026-09-28",
    "site": "mirabel",
    "registration": "C-FOYA",
+   "test_registration": null,
    "airline": "Airbus",
    "msn": "50086",
-   "text": "Airbus (AIB) A220-171 C-FOYA (50086) and A220-371 C-FOYE (55484) made their first flights at Mirabel (YMX)."
+   "text": "Airbus (AIB) A220-171 C-FOYA (50086) and A220-371 C-FOYE (55484) made their first flights at Mirabel (YMX).",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-28th-september-2026"
+  },
+  {
+   "date": "2026-09-28",
+   "site": "mirabel",
+   "registration": "C-FOYE",
+   "test_registration": null,
+   "airline": "Airbus",
+   "msn": "55484",
+   "text": "Airbus (AIB) A220-171 C-FOYA (50086) and A220-371 C-FOYE (55484) made their first flights at Mirabel (YMX).",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-28th-september-2026"
   },
   {
    "date": "2026-09-28",
    "site": "toulouse",
    "registration": null,
+   "test_registration": "F-WWLV",
    "airline": "PNG Air",
-   "msn": null,
-   "text": "PNG Air (TOK) ATR 42-600 P2-*** (1806) made its first flight at Toulouse (TLS) as F-WWLV."
+   "msn": "1806",
+   "text": "PNG Air (TOK) ATR 42-600 P2-*** (1806) made its first flight at Toulouse (TLS) as F-WWLV.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-28th-september-2026"
   },
   {
    "date": "2026-09-28",
    "site": "toulouse",
    "registration": "HZ-ASBF",
+   "test_registration": "F-WXXK",
    "airline": "Saudia",
    "msn": "13451",
-   "text": "Saudia (SVA) A321-253NY HZ-ASBF (13451) made its first flight at Toulouse (TLS) as F-WXXK."
+   "text": "Saudia (SVA) A321-253NY HZ-ASBF (13451) made its first flight at Toulouse (TLS) as F-WXXK.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-28th-september-2026"
   },
   {
    "date": "2026-09-29",
    "site": "toulouse",
    "registration": "F-WXLD",
+   "test_registration": null,
    "airline": "Airbus",
    "msn": "700",
-   "text": "Airbus (AIB) A350-1041F F-WXLD (700) made its first flight at Toulouse (TLS)."
+   "text": "Airbus (AIB) A350-1041F F-WXLD (700) made its first flight at Toulouse (TLS).",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-29th-september-2026"
   },
   {
    "date": "2026-09-29",
    "site": "mobile",
    "registration": "N348DU",
+   "test_registration": "C-GPWQ",
    "airline": "Delta Air Lines",
    "msn": "55493",
-   "text": "Delta Air Lines (DAL) A220-371 N348DU (55493) made its first flight at Mobile (BFM) as C-GPWQ."
+   "text": "Delta Air Lines (DAL) A220-371 N348DU (55493) made its first flight at Mobile (BFM) as C-GPWQ.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-29th-september-2026"
   },
   {
    "date": "2026-09-29",
    "site": "toulouse",
    "registration": "VT-NOK",
+   "test_registration": "F-WWSY",
    "airline": "IndiGo",
    "msn": "13368",
-   "text": "IndiGo (IGO) A321-251NX VT-NOK (13368) made its first flight at Toulouse (TLS) as F-WWSY."
+   "text": "IndiGo (IGO) A321-251NX VT-NOK (13368) made its first flight at Toulouse (TLS) as F-WWSY.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-29th-september-2026"
   },
   {
    "date": "2026-09-29",
    "site": "toulouse",
    "registration": "B-32T2",
+   "test_registration": "F-WWTX",
    "airline": "Loong Air",
    "msn": "13403",
-   "text": "Loong Air (CDC) A320-251N B-32T2 (13403) made its first flight at Toulouse (TLS) as F-WWTX."
+   "text": "Loong Air (CDC) A320-251N B-32T2 (13403) made its first flight at Toulouse (TLS) as F-WWTX.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-29th-september-2026"
   },
   {
    "date": "2026-10-01",
    "site": "toulouse",
    "registration": "C-GXCG",
+   "test_registration": "F-WXXG",
    "airline": "Air Canada",
    "msn": "13204",
-   "text": "Air Canada (ACA) A321-271NY C-GXCG (13204) made its first flight at Toulouse (TLS) as F-WXXG."
+   "text": "Air Canada (ACA) A321-271NY C-GXCG (13204) made its first flight at Toulouse (TLS) as F-WXXG.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-1st-october-2026"
   },
   {
    "date": "2026-10-02",
-   "site": "toulouse",
+   "site": "mirabel",
    "registration": "C-FPBQ",
+   "test_registration": null,
    "airline": "Airbus",
    "msn": "55487",
-   "text": "Airbus (AIB) A220-371 C-FPBQ (55487) made its first flight at Mirabel (YMX) and ferried A320-271N F-WWDH (TC-NDY) (13384) from Francazal (LFBF) to Toulouse (TLS) for AJet (TKJ)."
+   "text": "Airbus (AIB) A220-371 C-FPBQ (55487) made its first flight at Mirabel (YMX) and ferried A320-271N F-WWDH (TC-NDY) (13384) from Francazal (LFBF) to Toulouse (TLS) for AJet (TKJ).",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-2nd-october-2026"
   },
   {
    "date": "2026-10-02",
    "site": "mobile",
    "registration": "PS-LBT",
+   "test_registration": "F-WZMV",
    "airline": "LATAM Airlines Brasil",
    "msn": "13277",
-   "text": "LATAM Airlines Brasil (TAM) A321-271NX PS-LBT (13277) made its first flight at Mobile (BFM) as F-WZMV."
+   "text": "LATAM Airlines Brasil (TAM) A321-271NX PS-LBT (13277) made its first flight at Mobile (BFM) as F-WZMV.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-2nd-october-2026"
   },
   {
    "date": "2026-10-02",
    "site": "toulouse",
    "registration": "PH-YHI",
+   "test_registration": "F-WXXH",
    "airline": "Transavia",
    "msn": "13459",
-   "text": "Transavia (TRA) A321-252NX PH-YHI (13459) made its first flight at Toulouse (TLS) as F-WXXH."
+   "text": "Transavia (TRA) A321-252NX PH-YHI (13459) made its first flight at Toulouse (TLS) as F-WXXH.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-2nd-october-2026"
   },
   {
    "date": "2026-10-02",
    "site": "toulouse",
    "registration": "VN-A205",
+   "test_registration": "F-WWAH",
    "airline": "VietJetAir",
    "msn": "13512",
-   "text": "VietJetAir (VJC) A321-271NX VN-A205 (13512) made its first flight at Toulouse (TLS) as F-WWAH."
+   "text": "VietJetAir (VJC) A321-271NX VN-A205 (13512) made its first flight at Toulouse (TLS) as F-WWAH.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/02/airline-fleet-news-2nd-october-2026"
   },
   {
    "date": "2026-10-05",
    "site": "toulouse",
    "registration": "A6-ARO",
+   "test_registration": "F-WWDA",
    "airline": "Air Arabia",
    "msn": "13562",
-   "text": "Air Arabia (ABY) A320-251N A6-ARO (13562) made its first flight at Toulouse (TLS) as F-WWDA."
+   "text": "Air Arabia (ABY) A320-251N A6-ARO (13562) made its first flight at Toulouse (TLS) as F-WWDA.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/07/airline-fleet-news-5th-october-2026"
   },
   {
    "date": "2026-10-05",
    "site": "toulouse",
    "registration": "D-AIFA",
+   "test_registration": "F-WZNY",
    "airline": "Lufthansa",
    "msn": "799",
-   "text": "Lufthansa (DLH) A350-1041 D-AIFA (799) made its first flight at Toulouse (TLS) as F-WZNY."
+   "text": "Lufthansa (DLH) A350-1041 D-AIFA (799) made its first flight at Toulouse (TLS) as F-WZNY.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/07/airline-fleet-news-5th-october-2026"
   },
   {
    "date": "2026-10-05",
    "site": "toulouse",
    "registration": "TC-RGD",
+   "test_registration": "F-WWSR",
    "airline": "Pegasus",
    "msn": "13488",
-   "text": "Pegasus (PGT) A321-251NX TC-RGD (13488) made its first flight at Toulouse (TLS) as F-WWSR."
+   "text": "Pegasus (PGT) A321-251NX TC-RGD (13488) made its first flight at Toulouse (TLS) as F-WWSR.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/07/airline-fleet-news-5th-october-2026"
   },
   {
    "date": "2026-10-05",
    "site": "mobile",
    "registration": "XA-TVF",
+   "test_registration": "F-WZKU",
    "airline": "Volaris",
    "msn": "13224",
-   "text": "Volaris (VOI) A320-271N XA-TVF (13224) made its first flight at Mobile (BFM) as F-WZKU."
+   "text": "Volaris (VOI) A320-271N XA-TVF (13224) made its first flight at Mobile (BFM) as F-WZKU.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/07/airline-fleet-news-5th-october-2026"
   },
   {
    "date": "2026-10-07",
    "site": "toulouse",
    "registration": "N534DN",
+   "test_registration": "F-WZFX",
    "airline": "Delta Air Lines",
    "msn": "817",
-   "text": "Delta Air Lines (DAL) A350-941 N534DN (817) made its first flight at Toulouse (TLS) as F-WZFX."
+   "text": "Delta Air Lines (DAL) A350-941 N534DN (817) made its first flight at Toulouse (TLS) as F-WZFX.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/07/airline-fleet-news-7th-october-2026"
   },
   {
    "date": "2026-10-07",
    "site": "toulouse",
    "registration": "A6-EJD",
+   "test_registration": "F-WWBY",
    "airline": "Etihad Airways",
    "msn": "13560",
-   "text": "Etihad Airways (ETD) A320-251N A6-EJD (13560) made its first flight at Toulouse (TLS) as F-WWBY."
+   "text": "Etihad Airways (ETD) A320-251N A6-EJD (13560) made its first flight at Toulouse (TLS) as F-WWBY.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/07/airline-fleet-news-7th-october-2026"
   },
   {
    "date": "2026-10-07",
    "site": "mobile",
    "registration": "VT-NOW",
+   "test_registration": "F-WZLB",
    "airline": "IndiGo",
    "msn": "13464",
-   "text": "IndiGo (IGO) A321-251NX VT-NOW (13464) made its first flight at Mobile (BFM) as F-WZLB."
+   "text": "IndiGo (IGO) A321-251NX VT-NOW (13464) made its first flight at Mobile (BFM) as F-WZLB.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/07/airline-fleet-news-7th-october-2026"
   },
   {
    "date": "2026-10-08",
-   "site": "toulouse",
+   "site": "mobile",
    "registration": "C-GPQR",
+   "test_registration": null,
    "airline": "Airbus",
    "msn": "55496",
-   "text": "Airbus (AIB) A220-371 C-GPQR (55496) made its first flight at Mobile (BFM) and ferried A321-271NX F-WWSF (HA-LDZ) from Toulouse (TLS) to Francazal (LFBF) for Wizz Air (WZZ)."
+   "text": "Airbus (AIB) A220-371 C-GPQR (55496) made its first flight at Mobile (BFM) and ferried A321-271NX F-WWSF (HA-LDZ) from Toulouse (TLS) to Francazal (LFBF) for Wizz Air (WZZ).",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/08/airline-fleet-news-8th-october-2026"
   },
   {
    "date": "2026-10-08",
    "site": "toulouse",
    "registration": "B-32TQ",
+   "test_registration": "F-WWII",
    "airline": "Sichuan Airlines",
    "msn": "13584",
-   "text": "Sichuan Airlines (CSC) A320-271N B-32TQ (13584) made its first flight at Toulouse (TLS) as F-WWII."
+   "text": "Sichuan Airlines (CSC) A320-271N B-32TQ (13584) made its first flight at Toulouse (TLS) as F-WWII.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/08/airline-fleet-news-8th-october-2026"
   },
   {
    "date": "2026-10-09",
    "site": "toulouse",
    "registration": "SU-GGK",
+   "test_registration": "F-WWBW",
    "airline": "EgyptAir",
    "msn": "806",
-   "text": "EgyptAir (MSR) A350-941 SU-GGK (806) made its first flight at Toulouse (TLS) as F-WWBW."
+   "text": "EgyptAir (MSR) A350-941 SU-GGK (806) made its first flight at Toulouse (TLS) as F-WWBW.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/10/airline-fleet-news-10th-october-2026"
   },
   {
    "date": "2026-10-12",
    "site": "mobile",
    "registration": "C-GPMU",
+   "test_registration": null,
    "airline": "Airbus",
    "msn": "55506",
-   "text": "Airbus (AIB) A220-371 C-GPMU (55506) made its first flight at Mobile (BFM)."
+   "text": "Airbus (AIB) A220-371 C-GPMU (55506) made its first flight at Mobile (BFM).",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/18/airline-fleet-news-12th-october-2026"
   },
   {
    "date": "2026-10-12",
    "site": "toulouse",
    "registration": "A6-RJG",
+   "test_registration": "F-WWBF",
    "airline": "Royal Jet",
    "msn": "13340",
-   "text": "Royal Jet (ROJ) A320-251NCJ A6-RJG (13340) made its first flight at Toulouse (TLS) as F-WWBF."
+   "text": "Royal Jet (ROJ) A320-251NCJ A6-RJG (13340) made its first flight at Toulouse (TLS) as F-WWBF.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/18/airline-fleet-news-12th-october-2026"
   },
   {
    "date": "2026-10-14",
    "site": "toulouse",
    "registration": "VT-JRP",
+   "test_registration": "F-WZND",
    "airline": "Air India",
    "msn": "802",
-   "text": "Air India (AIC) A350-1041 VT-JRP (802) made its first flight at Toulouse (TLS) as F-WZND."
+   "text": "Air India (AIC) A350-1041 VT-JRP (802) made its first flight at Toulouse (TLS) as F-WZND.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/18/airline-fleet-news-14th-october-2026"
   },
   {
    "date": "2026-10-14",
    "site": "toulouse",
    "registration": "HB-IFD",
+   "test_registration": "F-WZFJ",
    "airline": "Swiss",
    "msn": "812",
-   "text": "Swiss (SWR) A350-941 HB-IFD (812) made its first flight at Toulouse (TLS) as F-WZFJ and ferried A340-313 HB-JMB (545) from Zurich (ZRH) to Enschede (ENS) for part-out."
+   "text": "Swiss (SWR) A350-941 HB-IFD (812) made its first flight at Toulouse (TLS) as F-WZFJ and ferried A340-313 HB-JMB (545) from Zurich (ZRH) to Enschede (ENS) for part-out.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/18/airline-fleet-news-14th-october-2026"
   },
   {
    "date": "2026-10-15",
    "site": "mirabel",
    "registration": "F-HOZI",
+   "test_registration": "C-FOYB",
    "airline": "Air France",
    "msn": "55482",
-   "text": "Air France (AFR) A220-371 F-HOZI (55482) made its first flight at Mirabel (YMX) as C-FOYB."
+   "text": "Air France (AFR) A220-371 F-HOZI (55482) made its first flight at Mirabel (YMX) as C-FOYB.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/18/airline-fleet-news-15th-october-2026"
   },
   {
    "date": "2026-10-15",
    "site": "toulouse",
    "registration": "VT-NZA",
+   "test_registration": "F-WWBS",
    "airline": "IndiGo",
    "msn": "13620",
-   "text": "IndiGo (IGO) A320-251N VT-NZA (13620) made its first flight at Toulouse (TLS) as F-WWBS."
+   "text": "IndiGo (IGO) A320-251N VT-NZA (13620) made its first flight at Toulouse (TLS) as F-WWBS.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/18/airline-fleet-news-15th-october-2026"
   },
   {
    "date": "2026-10-15",
    "site": "toulouse",
    "registration": "OD-MEH",
+   "test_registration": "F-WWYZ",
    "airline": "MEA \u2013 Middle East Airlines",
    "msn": "13085",
-   "text": "MEA \u2013 Middle East Airlines (MEA) A330-941 OD-MEH (13085) made its first flight at Toulouse (TLS) as F-WWYZ."
+   "text": "MEA \u2013 Middle East Airlines (MEA) A330-941 OD-MEH (13085) made its first flight at Toulouse (TLS) as F-WWYZ.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/18/airline-fleet-news-15th-october-2026"
   },
   {
    "date": "2026-10-16",
    "site": "toulouse",
    "registration": null,
+   "test_registration": "F-WWAD",
    "airline": "IndiGo",
-   "msn": null,
-   "text": "IndiGo (IGO) A321-251NX VT-*** (13521) made its first flight at Toulouse (TLS) as F-WWAD."
+   "msn": "13521",
+   "text": "IndiGo (IGO) A321-251NX VT-*** (13521) made its first flight at Toulouse (TLS) as F-WWAD.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/18/airline-fleet-news-16th-october-2026"
   },
   {
    "date": "2026-10-16",
    "site": "mobile",
    "registration": "CC-DOB",
+   "test_registration": "F-WZMF",
    "airline": "JetSMART",
    "msn": "13265",
-   "text": "JetSMART (JAT) A320-271N\u2019s CC-DOB (13265) as F-WZMF and CC-DOD (13392) as F-WZMY made their first flights at Mobile (BFM)."
+   "text": "JetSMART (JAT) A320-271N\u2019s CC-DOB (13265) as F-WZMF and CC-DOD (13392) as F-WZMY made their first flights at Mobile (BFM).",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/18/airline-fleet-news-16th-october-2026"
+  },
+  {
+   "date": "2026-10-16",
+   "site": "mobile",
+   "registration": "CC-DOD",
+   "test_registration": "F-WZMY",
+   "airline": "JetSMART",
+   "msn": "13392",
+   "text": "JetSMART (JAT) A320-271N\u2019s CC-DOB (13265) as F-WZMF and CC-DOD (13392) as F-WZMY made their first flights at Mobile (BFM).",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/18/airline-fleet-news-16th-october-2026"
   },
   {
    "date": "2026-10-19",
    "site": "mirabel",
    "registration": "F-HOZJ",
+   "test_registration": "C-FOUQ",
    "airline": "Air France",
    "msn": "55491",
-   "text": "Air France (AFR) A220-371 F-HOZJ (55491) made its first flight at Mirabel (YMX) as C-FOUQ."
+   "text": "Air France (AFR) A220-371 F-HOZJ (55491) made its first flight at Mirabel (YMX) as C-FOUQ.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/19/airline-fleet-news-19th-october-2026"
   },
   {
    "date": "2026-10-19",
    "site": "toulouse",
    "registration": "F-WWEY",
+   "test_registration": null,
    "airline": "ATR",
    "msn": "1834",
-   "text": "ATR (EVX) ATR 72-600 F-WWEY (1834) made its first flight at Toulouse (TLS)."
+   "text": "ATR (EVX) ATR 72-600 F-WWEY (1834) made its first flight at Toulouse (TLS).",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/19/airline-fleet-news-19th-october-2026"
   },
   {
    "date": "2026-10-19",
    "site": "toulouse",
    "registration": "N923AV",
+   "test_registration": "F-WWDR",
    "airline": "Avianca",
    "msn": "13617",
-   "text": "Avianca (AVA) A320-251N N923AV (13617) made its first flight at Toulouse (TLS) as F-WWDR."
+   "text": "Avianca (AVA) A320-251N N923AV (13617) made its first flight at Toulouse (TLS) as F-WWDR.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/19/airline-fleet-news-19th-october-2026"
   },
   {
    "date": "2026-10-19",
    "site": "toulouse",
    "registration": "N715FE",
+   "test_registration": "F-WWEX",
    "airline": "Federal Express (FedEx)",
    "msn": "1768",
-   "text": "Federal Express (FedEx) (FDX) ATR 72-600F N715FE (1768) made its first flight at Toulouse (TLS) as F-WWEX and ferried MD-11F N596FE (48554 / 535) from Los Angeles (LAX) to Victorville (VCV) for storage."
+   "text": "Federal Express (FedEx) (FDX) ATR 72-600F N715FE (1768) made its first flight at Toulouse (TLS) as F-WWEX and ferried MD-11F N596FE (48554 / 535) from Los Angeles (LAX) to Victorville (VCV) for storage.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/19/airline-fleet-news-19th-october-2026"
   },
   {
    "date": "2026-10-19",
    "site": "toulouse",
    "registration": "PS-LHR",
+   "test_registration": "F-WWDX",
    "airline": "LATAM Airlines Brasil",
    "msn": "13573",
-   "text": "LATAM Airlines Brasil (TAM) A320-271N PS-LHR (13573) made its first flight at Toulouse (TLS) as F-WWDX."
+   "text": "LATAM Airlines Brasil (TAM) A320-271N PS-LHR (13573) made its first flight at Toulouse (TLS) as F-WWDX.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/19/airline-fleet-news-19th-october-2026"
   },
   {
    "date": "2026-10-19",
    "site": "toulouse",
    "registration": "B-32TE",
+   "test_registration": "F-WWIK",
    "airline": "Sichuan Airlines",
    "msn": "13458",
-   "text": "Sichuan Airlines (CSC) A320-271N B-32TE (13458) made its first flight at Toulouse (TLS) as F-WWIK."
+   "text": "Sichuan Airlines (CSC) A320-271N B-32TE (13458) made its first flight at Toulouse (TLS) as F-WWIK.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/19/airline-fleet-news-19th-october-2026"
   },
   {
    "date": "2026-10-20",
    "site": "toulouse",
    "registration": "D-ANRR",
+   "test_registration": "F-WWYH",
    "airline": "Condor",
    "msn": "2143",
-   "text": "Condor (CFG) A330-941 D-ANRR (2143) made its first flight at Toulouse (TLS) as F-WWYH."
+   "text": "Condor (CFG) A330-941 D-ANRR (2143) made its first flight at Toulouse (TLS) as F-WWYH.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/20/airline-fleet-news-20th-october-2026"
   },
   {
    "date": "2026-10-20",
    "site": "toulouse",
    "registration": "A6-JHE",
+   "test_registration": "F-WZHI",
    "airline": "Emirates",
    "msn": "807",
-   "text": "Emirates (UAE) A350-941 A6-JHE (807) made its first flight at Toulouse (TLS) as F-WZHI."
+   "text": "Emirates (UAE) A350-941 A6-JHE (807) made its first flight at Toulouse (TLS) as F-WZHI.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/20/airline-fleet-news-20th-october-2026"
   },
   {
    "date": "2026-10-20",
    "site": "mobile",
    "registration": "VT-NQA",
+   "test_registration": "F-WZLE",
    "airline": "IndiGo",
    "msn": "13505",
-   "text": "IndiGo (IGO) A321-251NX VT-NQA (13505) made its first flight at Mobile (BFM) as F-WZLE."
+   "text": "IndiGo (IGO) A321-251NX VT-NQA (13505) made its first flight at Mobile (BFM) as F-WZLE.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/20/airline-fleet-news-20th-october-2026"
   },
   {
    "date": "2026-10-21",
    "site": "toulouse",
    "registration": null,
+   "test_registration": "F-WWID",
    "airline": "China Express Airlines",
-   "msn": null,
-   "text": "China Express Airlines (CXA) A320-271N B-**** (13587) made its first flight at Toulouse (TLS) as F-WWID."
+   "msn": "13587",
+   "text": "China Express Airlines (CXA) A320-271N B-**** (13587) made its first flight at Toulouse (TLS) as F-WWID.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/21/airline-fleet-news-21st-october-2026"
   },
   {
    "date": "2026-10-21",
    "site": "toulouse",
    "registration": "HA-LNE",
+   "test_registration": "F-WXXQ",
    "airline": "Wizz Air",
    "msn": "13491",
-   "text": "Wizz Air (WZZ) A321-271NX HA-LNE (13491) made its first flight at Toulouse (TLS) as F-WXXQ."
+   "text": "Wizz Air (WZZ) A321-271NX HA-LNE (13491) made its first flight at Toulouse (TLS) as F-WXXQ.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/21/airline-fleet-news-21st-october-2026"
   },
   {
    "date": "2026-10-22",
    "site": "mobile",
    "registration": "C-GPOS",
+   "test_registration": null,
    "airline": "Airbus",
    "msn": "55499",
-   "text": "Airbus (AIB) A220-371 C-GPOS (55499) made its first flight at Mobile (BFM)."
+   "text": "Airbus (AIB) A220-371 C-GPOS (55499) made its first flight at Mobile (BFM).",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/22/airline-fleet-news-22nd-october-2026"
   },
   {
    "date": "2026-10-22",
    "site": "toulouse",
    "registration": "EI-KFJ",
+   "test_registration": "F-WWIS",
    "airline": "FlyArystan",
    "msn": "13544",
-   "text": "FlyArystan (AYN) A320-271N EI-KFJ (13544) made its first flight at Toulouse (TLS) as F-WWIS."
+   "text": "FlyArystan (AYN) A320-271N EI-KFJ (13544) made its first flight at Toulouse (TLS) as F-WWIS.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/22/airline-fleet-news-22nd-october-2026"
   },
   {
    "date": "2026-10-22",
    "site": "mobile",
    "registration": "N682FR",
+   "test_registration": "F-WZMR",
    "airline": "Frontier Airlines",
    "msn": "13275",
-   "text": "Frontier Airlines (FFT) A321-271NX N682FR (13275) made its first flight at Mobile (BFM) as F-WZMR."
+   "text": "Frontier Airlines (FFT) A321-271NX N682FR (13275) made its first flight at Mobile (BFM) as F-WZMR.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/22/airline-fleet-news-22nd-october-2026"
   },
   {
    "date": "2026-10-22",
    "site": "toulouse",
    "registration": "VH-A5G",
+   "test_registration": "F-WWIX",
    "airline": "Jetstar Airways",
    "msn": "13563",
-   "text": "Jetstar Airways (JST) A320-251N VH-A5G (13563) made its first flight at Toulouse (TLS) as F-WWIX."
+   "text": "Jetstar Airways (JST) A320-251N VH-A5G (13563) made its first flight at Toulouse (TLS) as F-WWIX.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/22/airline-fleet-news-22nd-october-2026"
   },
   {
    "date": "2026-10-22",
    "site": "mirabel",
    "registration": "D2-TAQ",
+   "test_registration": "C-FOYF",
    "airline": "TAAG \u2013 Angola Airlines",
    "msn": "55498",
-   "text": "TAAG \u2013 Angola Airlines (DTA) A220-371 D2-TAQ (55498) made its first flight at Mirabel (YMX) as C-FOYF."
+   "text": "TAAG \u2013 Angola Airlines (DTA) A220-371 D2-TAQ (55498) made its first flight at Mirabel (YMX) as C-FOYF.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/22/airline-fleet-news-22nd-october-2026"
   },
   {
    "date": "2026-10-23",
    "site": "toulouse",
    "registration": "B-32T6",
+   "test_registration": "F-WWIR",
    "airline": "Chengdu Airlines",
    "msn": "13593",
-   "text": "Chengdu Airlines (UEA) A320-251N B-32T6 (13593) made its first flight at Toulouse (TLS) as F-WWIR."
+   "text": "Chengdu Airlines (UEA) A320-251N B-32T6 (13593) made its first flight at Toulouse (TLS) as F-WWIR.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/23/airline-fleet-news-23rd-october-2026"
   },
   {
    "date": "2026-10-23",
    "site": "mobile",
    "registration": "CC-DOC",
+   "test_registration": "F-WZMN",
    "airline": "JetSMART",
    "msn": "13310",
-   "text": "JetSMART (JAT) A320-271N CC-DOC (13310) made its first flight at Mobile (BFM) as F-WZMN."
+   "text": "JetSMART (JAT) A320-271N CC-DOC (13310) made its first flight at Mobile (BFM) as F-WZMN.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/10/23/airline-fleet-news-23rd-october-2026"
   },
   {
    "date": "2026-10-26",
    "site": "toulouse",
    "registration": "B-32T1",
+   "test_registration": "F-WWBP",
    "airline": "China Express Airlines",
    "msn": "13474",
-   "text": "China Express Airlines (HXA) A320-271N B-32T1 (13474) made its first flight at Toulouse (TLS) as F-WWBP."
+   "text": "China Express Airlines (HXA) A320-271N B-32T1 (13474) made its first flight at Toulouse (TLS) as F-WWBP.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/01/airline-fleet-news-26th-october-2026"
   },
   {
    "date": "2026-10-26",
    "site": "toulouse",
    "registration": "VT-NQE",
+   "test_registration": "F-WWSZ",
    "airline": "IndiGo",
    "msn": "13566",
-   "text": "IndiGo (IGO) A321-251NX VT-NQE (13566) made its first flight at Toulouse (TLS) as F-WWSZ and ferried B787-9\u2019s LN-LNR (38784 / 593) from Delhi (DEL) to Gatwick (LGW). LN-FND (38788 / 675) from Mumbai (BOM) to Oslo (OSL). LN-FNC (38790 / 698) from Mumbai (BOM) to Oslo (OSL). LN-FNB (63346 / 870) from Delhi (DEL) to Oslo (OSL) after damp lease from Norse Atlantic Airways (NBT)."
+   "text": "IndiGo (IGO) A321-251NX VT-NQE (13566) made its first flight at Toulouse (TLS) as F-WWSZ and ferried B787-9\u2019s LN-LNR (38784 / 593) from Delhi (DEL) to Gatwick (LGW). LN-FND (38788 / 675) from Mumbai (BOM) to Oslo (OSL). LN-FNC (38790 / 698) from Mumbai (BOM) to Oslo (OSL). LN-FNB (63346 / 870) from Delhi (DEL) to Oslo (OSL) after damp lease from Norse Atlantic Airways (NBT).",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/01/airline-fleet-news-26th-october-2026"
   },
   {
    "date": "2026-10-28",
    "site": "mirabel",
    "registration": "C-FHGY",
+   "test_registration": "C-FTWU",
    "airline": "Air Canada",
    "msn": "55497",
-   "text": "Air Canada (ACA) A220-371 C-FHGY (55497) made its first flight at Mirabel (YMX) as C-FTWU."
+   "text": "Air Canada (ACA) A220-371 C-FHGY (55497) made its first flight at Mirabel (YMX) as C-FTWU.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/01/airline-fleet-news-28th-october-2026"
   },
   {
    "date": "2026-10-28",
    "site": "toulouse",
    "registration": "P2-ATK",
+   "test_registration": "F-WWLU",
    "airline": "PNG Air",
    "msn": "1805",
-   "text": "PNG Air (TOK) ATR 42-600 P2-ATK (1805) made its first flight at Toulouse (TLS) as F-WWLU."
+   "text": "PNG Air (TOK) ATR 42-600 P2-ATK (1805) made its first flight at Toulouse (TLS) as F-WWLU.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/01/airline-fleet-news-28th-october-2026"
   },
   {
    "date": "2026-10-28",
    "site": "mobile",
    "registration": "N14575",
+   "test_registration": "F-WZMK",
    "airline": "United Airlines",
    "msn": "13263",
-   "text": "United Airlines (UAL) A321-271NX N14575 (13263) made its first flight at Mobile (BFM) as F-WZMK."
+   "text": "United Airlines (UAL) A321-271NX N14575 (13263) made its first flight at Mobile (BFM) as F-WZMK.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/01/airline-fleet-news-28th-october-2026"
   },
   {
    "date": "2026-10-28",
    "site": "toulouse",
    "registration": "VN-A206",
+   "test_registration": "F-WWSJ",
    "airline": "VietJetAir",
    "msn": "13555",
-   "text": "VietJetAir (VJC) A321-271NX VN-A206 (13555) made its first flight at Toulouse (TLS) as F-WWSJ."
+   "text": "VietJetAir (VJC) A321-271NX VN-A206 (13555) made its first flight at Toulouse (TLS) as F-WWSJ.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/01/airline-fleet-news-28th-october-2026"
   },
   {
    "date": "2026-10-29",
    "site": "mobile",
    "registration": null,
+   "test_registration": "C-GPLT",
    "airline": "Breeze Airways",
-   "msn": null,
-   "text": "Breeze Airways (MXY) A220-371 N**** (55503) made its first flight at Mobile (BFM) as C-GPLT."
+   "msn": "55503",
+   "text": "Breeze Airways (MXY) A220-371 N**** (55503) made its first flight at Mobile (BFM) as C-GPLT.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/01/airline-fleet-news-29th-october-2026"
   },
   {
    "date": "2026-11-02",
    "site": "toulouse",
    "registration": "AP-BQA",
+   "test_registration": "F-WWBD",
    "airline": "Fly Jinnah",
    "msn": "13606",
-   "text": "Fly Jinnah (FJL) A320-251N AP-BQA (13606) made its first flight at Toulouse (TLS) as F-WWBD."
+   "text": "Fly Jinnah (FJL) A320-251N AP-BQA (13606) made its first flight at Toulouse (TLS) as F-WWBD.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/02/airline-fleet-news-2nd-november-2026"
   },
   {
    "date": "2026-11-02",
    "site": "mobile",
    "registration": "N687FR",
+   "test_registration": "F-WZMO",
    "airline": "Frontier Airlines",
    "msn": "13331",
-   "text": "Frontier Airlines (FFT) A321-271NX N687FR (13331) made its first flight at Mobile (BFM) as F-WZMO."
+   "text": "Frontier Airlines (FFT) A321-271NX N687FR (13331) made its first flight at Mobile (BFM) as F-WZMO.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/02/airline-fleet-news-2nd-november-2026"
   },
   {
    "date": "2026-11-03",
    "site": "mirabel",
    "registration": "C-FPDR",
+   "test_registration": null,
    "airline": "Airbus",
    "msn": "55495",
-   "text": "Airbus (AIB) A220-371 C-FPDR (55495) made its first flight at Mirabel (YMX)."
+   "text": "Airbus (AIB) A220-371 C-FPDR (55495) made its first flight at Mirabel (YMX).",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/03/airline-fleet-news-3rd-november-2026"
   },
   {
    "date": "2026-11-04",
    "site": "mirabel",
    "registration": "C-FPGI",
+   "test_registration": null,
    "airline": "Airbus",
    "msn": "55500",
-   "text": "Airbus (AIB) A220-371 C-FPGI (55500) made its first flight at Mirabel (YMX)."
+   "text": "Airbus (AIB) A220-371 C-FPGI (55500) made its first flight at Mirabel (YMX).",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/04/airline-fleet-news-4th-november-2026"
   },
   {
    "date": "2026-11-04",
    "site": "mobile",
    "registration": "VT-NQC",
+   "test_registration": "F-WZLI",
    "airline": "IndiGo",
    "msn": "13507",
-   "text": "IndiGo (IGO) A321-251NX VT-NQC (13507) made its first flight at Mobile (BFM) as F-WZLI."
+   "text": "IndiGo (IGO) A321-251NX VT-NQC (13507) made its first flight at Mobile (BFM) as F-WZLI.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/04/airline-fleet-news-4th-november-2026"
   },
   {
    "date": "2026-11-05",
    "site": "toulouse",
    "registration": "OE-LUJ",
+   "test_registration": "F-WWIQ",
    "airline": "easyJet Europe",
    "msn": "13674",
-   "text": "easyJet Europe (EJU) A320-251N OE-LUJ (13674) made its first flight at Toulouse (TLS) as F-WWIQ."
+   "text": "easyJet Europe (EJU) A320-251N OE-LUJ (13674) made its first flight at Toulouse (TLS) as F-WWIQ.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/05/airline-fleet-news-5th-november-2026"
   },
   {
    "date": "2026-11-05",
    "site": "toulouse",
    "registration": "PH-HYO",
+   "test_registration": "F-WWSM",
    "airline": "Transavia",
    "msn": "13559",
-   "text": "Transavia (TRA) A321-252NX PH-HYO (13559) made its first flight at Toulouse (TLS) as F-WWSM."
+   "text": "Transavia (TRA) A321-252NX PH-HYO (13559) made its first flight at Toulouse (TLS) as F-WWSM.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/05/airline-fleet-news-5th-november-2026"
   },
   {
    "date": "2026-11-07",
    "site": "toulouse",
    "registration": "TC-NDZ",
+   "test_registration": "F-WWDT",
    "airline": "AJet",
    "msn": "13419",
-   "text": "AJet (TKJ) A320-271N TC-NDZ (13419) made its first flight at Toulouse (TLS) as F-WWDT."
+   "text": "AJet (TKJ) A320-271N TC-NDZ (13419) made its first flight at Toulouse (TLS) as F-WWDT.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/07/airline-fleet-news-7th-november-2026"
   },
   {
    "date": "2026-11-07",
    "site": "mirabel",
    "registration": "D2-TAP",
+   "test_registration": "C-FOUY",
    "airline": "TAAG \u2013 Angola Airlines",
    "msn": "55492",
-   "text": "TAAG \u2013 Angola Airlines (DTA) A220-371 D2-TAP (55492) made its first flight at Mirabel (YMX) as C-FOUY."
+   "text": "TAAG \u2013 Angola Airlines (DTA) A220-371 D2-TAP (55492) made its first flight at Mirabel (YMX) as C-FOUY.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/07/airline-fleet-news-7th-november-2026"
   },
   {
    "date": "2026-11-09",
    "site": "mobile",
    "registration": "N685FR",
+   "test_registration": "F-WZMQ",
    "airline": "Frontier Airlines",
    "msn": "13313",
-   "text": "Frontier Airlines (FFT) A321-271NX N685FR (13313) made its first flight at Mobile (BFM) as F-WZMQ."
+   "text": "Frontier Airlines (FFT) A321-271NX N685FR (13313) made its first flight at Mobile (BFM) as F-WZMQ.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/09/airline-fleet-news-9th-november-2026"
   },
   {
    "date": "2026-11-10",
    "site": "toulouse",
    "registration": "SU-BWP",
+   "test_registration": "F-WWIV",
    "airline": "Air Cairo",
    "msn": "13669",
-   "text": "Air Cairo (MSC) A320-251N SU-BWP (13669) made its first flight at Toulouse (TLS) as F-WWIV."
+   "text": "Air Cairo (MSC) A320-251N SU-BWP (13669) made its first flight at Toulouse (TLS) as F-WWIV.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/10/airline-fleet-news-10th-november-2026"
   },
   {
    "date": "2026-11-10",
    "site": "toulouse",
    "registration": "B58311",
+   "test_registration": "F-WWYE",
    "airline": "Starlux Airlines",
    "msn": "2145",
-   "text": "Starlux Airlines (SJX) A330-941 B58311 (2145) made its first flight at Toulouse (TLS) as F-WWYE."
+   "text": "Starlux Airlines (SJX) A330-941 B58311 (2145) made its first flight at Toulouse (TLS) as F-WWYE.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/10/airline-fleet-news-10th-november-2026"
   },
   {
    "date": "2026-11-10",
    "site": "toulouse",
    "registration": "N74755",
+   "test_registration": "F-WWSB",
    "airline": "United Airlines",
    "msn": "13545",
-   "text": "United Airlines (UAL) A321-252NX N74755 (13545) made its first flight at Toulouse (TLS) as F-WWSB."
+   "text": "United Airlines (UAL) A321-252NX N74755 (13545) made its first flight at Toulouse (TLS) as F-WWSB.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/10/airline-fleet-news-10th-november-2026"
   },
   {
    "date": "2026-11-10",
    "site": "toulouse",
    "registration": "VN-A207",
+   "test_registration": "F-WWAE",
    "airline": "VietJetAir",
    "msn": "13501",
-   "text": "VietJetAir (VJC) A321-271NX VN-A207 (13501) made its first flight at Toulouse (TLS) as F-WWAE."
+   "text": "VietJetAir (VJC) A321-271NX VN-A207 (13501) made its first flight at Toulouse (TLS) as F-WWAE.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/10/airline-fleet-news-10th-november-2026"
   },
   {
    "date": "2026-11-11",
    "site": "toulouse",
    "registration": "B-32UC",
+   "test_registration": "F-WWIO",
    "airline": "China Express Airlines",
    "msn": "13611",
-   "text": "China Express Airlines (HXA) A320-271N B-32UC (13611) made its first flight at Toulouse (TLS) as F-WWIO."
+   "text": "China Express Airlines (HXA) A320-271N B-32UC (13611) made its first flight at Toulouse (TLS) as F-WWIO.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/11/airline-fleet-news-11th-november-2026"
   },
   {
    "date": "2026-11-11",
    "site": "mobile",
    "registration": "N350DU",
+   "test_registration": "C-GPSW",
    "airline": "Delta Air Lines",
    "msn": "55512",
-   "text": "Delta Air Lines (DAL) A220-371 N350DU (55512) made its first flight at Mobile (BFM) as C-GPSW."
+   "text": "Delta Air Lines (DAL) A220-371 N350DU (55512) made its first flight at Mobile (BFM) as C-GPSW.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/11/airline-fleet-news-11th-november-2026"
   },
   {
    "date": "2026-11-11",
    "site": "mobile",
    "registration": "PS-LBU",
+   "test_registration": "F-WZMM",
    "airline": "LATAM Airlines Brasil",
    "msn": "13311",
-   "text": "LATAM Airlines Brasil (TAM) A321-271NX PS-LBU (13311) made its first flight at Mobile (BFM) as F-WZMM."
+   "text": "LATAM Airlines Brasil (TAM) A321-271NX PS-LBU (13311) made its first flight at Mobile (BFM) as F-WZMM.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/11/airline-fleet-news-11th-november-2026"
   },
   {
    "date": "2026-11-12",
    "site": "toulouse",
    "registration": "TC-LHM",
+   "test_registration": "F-WZNX",
    "airline": "Turkish Airlines",
    "msn": "822",
-   "text": "Turkish Airlines (THY) A350-941 TC-LHM (822) made its first flight at Toulouse (TLS) as F-WZNX."
+   "text": "Turkish Airlines (THY) A350-941 TC-LHM (822) made its first flight at Toulouse (TLS) as F-WZNX.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/12/airline-fleet-news-12th-november-2026"
   },
   {
    "date": "2026-11-12",
    "site": "toulouse",
    "registration": "VN-A821",
+   "test_registration": "F-WWKY",
    "airline": "VietJetAir",
    "msn": "2150",
-   "text": "VietJetAir (VJC) A330-941 VN-A821 (2150) made its first flight at Toulouse (TLS) as F-WWKY and has taken delivery of A321-211 VN-A660 (6696) on lease from DAE Capital, ex-Thai VietJetAir (TVJ) HS-VKG, ferried from storage at Tianjin (TSN) to Hanoi (HAN) prior to entering service."
+   "text": "VietJetAir (VJC) A330-941 VN-A821 (2150) made its first flight at Toulouse (TLS) as F-WWKY and has taken delivery of A321-211 VN-A660 (6696) on lease from DAE Capital, ex-Thai VietJetAir (TVJ) HS-VKG, ferried from storage at Tianjin (TSN) to Hanoi (HAN) prior to entering service.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/12/airline-fleet-news-12th-november-2026"
   },
   {
    "date": "2026-11-13",
    "site": "mirabel",
    "registration": "C-FHLG",
+   "test_registration": null,
    "airline": "Air Canada",
    "msn": "55479",
-   "text": "Air Canada (ACA) A220-371 C-FHLG (55479) made its first flight at Mirabel (YMX)."
+   "text": "Air Canada (ACA) A220-371 C-FHLG (55479) made its first flight at Mirabel (YMX).",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/13/airline-fleet-news-13th-november-2026"
   },
   {
    "date": "2026-11-13",
    "site": "toulouse",
    "registration": "OH-LWU",
+   "test_registration": "F-WZFR",
    "airline": "Finnair",
    "msn": "823",
-   "text": "Finnair (FIN) A350-941 OH-LWU (823) made its first flight at Toulouse (TLS) as F-WZFR."
+   "text": "Finnair (FIN) A350-941 OH-LWU (823) made its first flight at Toulouse (TLS) as F-WZFR.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/13/airline-fleet-news-13th-november-2026"
   },
   {
    "date": "2026-11-13",
    "site": "mobile",
    "registration": "PS-LBW",
+   "test_registration": "F-WZLF",
    "airline": "LATAM Airlines Brasil",
    "msn": "13943",
-   "text": "LATAM Airlines Brasil (TAM) A321-271NX PS-LBW (13943) made its first flight at Mobile (BFM) as F-WZLF."
+   "text": "LATAM Airlines Brasil (TAM) A321-271NX PS-LBW (13943) made its first flight at Mobile (BFM) as F-WZLF.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/13/airline-fleet-news-13th-november-2026"
   },
   {
    "date": "2026-11-13",
    "site": "toulouse",
    "registration": "9M-MNR",
+   "test_registration": "F-WWYJ",
    "airline": "Malaysia Airlines",
    "msn": "2141",
-   "text": "Malaysia Airlines (MAS) A330-941 9M-MNR (2141) made its first flight at Toulouse (TLS) as F-WWYJ."
+   "text": "Malaysia Airlines (MAS) A330-941 9M-MNR (2141) made its first flight at Toulouse (TLS) as F-WWYJ.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/13/airline-fleet-news-13th-november-2026"
   },
   {
    "date": "2026-11-14",
    "site": "toulouse",
    "registration": "B-32UD",
+   "test_registration": "F-WWBC",
    "airline": "China Express Airlines",
    "msn": "13636",
-   "text": "China Express Airlines (HXA) A320-251N B-32UD (13636) made its first flight at Toulouse (TLS) as F-WWBC."
+   "text": "China Express Airlines (HXA) A320-251N B-32UD (13636) made its first flight at Toulouse (TLS) as F-WWBC.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/14/airline-fleet-news-14th-november-2026"
   },
   {
    "date": "2026-11-16",
    "site": "toulouse",
    "registration": "AP-PAU",
+   "test_registration": "F-WWDN",
    "airline": "AirBlue",
    "msn": "13710",
-   "text": "AirBlue (ABQ) A320-251N AP-PAU (13710) made its first flight at Toulouse (TLS) as F-WWDN."
+   "text": "AirBlue (ABQ) A320-251N AP-PAU (13710) made its first flight at Toulouse (TLS) as F-WWDN.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/16/airline-fleet-news-16th-november-2026"
   },
   {
    "date": "2026-11-16",
    "site": "mirabel",
    "registration": "C-FPAI",
+   "test_registration": null,
    "airline": "Airbus",
    "msn": "55504",
-   "text": "Airbus (AIB) A220-371 C-FPAI (55504) made its first flight at Mirabel (YMX)."
+   "text": "Airbus (AIB) A220-371 C-FPAI (55504) made its first flight at Mirabel (YMX).",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/16/airline-fleet-news-16th-november-2026"
   },
   {
    "date": "2026-11-16",
    "site": "mobile",
    "registration": "N480AN",
+   "test_registration": "F-WZLK",
    "airline": "American Airlines",
    "msn": "13506",
-   "text": "American Airlines (AAL) A321-252NX N480AN (13506) made its first flight at Mobile (BFM) as F-WZLK."
+   "text": "American Airlines (AAL) A321-252NX N480AN (13506) made its first flight at Mobile (BFM) as F-WZLK.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/16/airline-fleet-news-16th-november-2026"
   },
   {
    "date": "2026-11-16",
    "site": "mobile",
    "registration": "N277BZ",
+   "test_registration": "C-GPUV",
    "airline": "Breeze Airways",
    "msn": "55509",
-   "text": "Breeze Airways (MXY) A220-371 N277BZ (55509) made its first flight at Mobile (BFM) as C-GPUV."
+   "text": "Breeze Airways (MXY) A220-371 N277BZ (55509) made its first flight at Mobile (BFM) as C-GPUV.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/16/airline-fleet-news-16th-november-2026"
   },
   {
    "date": "2026-11-16",
    "site": "toulouse",
    "registration": "A6-JHG",
+   "test_registration": "F-WZFB",
    "airline": "Emirates",
    "msn": "818",
-   "text": "Emirates (UAE) A350-941 A6-JHG (818) made its first flight at Toulouse (TLS) as F-WZFB."
+   "text": "Emirates (UAE) A350-941 A6-JHG (818) made its first flight at Toulouse (TLS) as F-WZFB.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/16/airline-fleet-news-16th-november-2026"
   },
   {
    "date": "2026-11-16",
    "site": "toulouse",
    "registration": "A9C-TJ",
+   "test_registration": "F-WWDV",
    "airline": "Gulf Air",
    "msn": "13678",
-   "text": "Gulf Air (GFA) A320-251N A9C-TJ (13678) made its first flight at Toulouse (TLS) as F-WWDV."
+   "text": "Gulf Air (GFA) A320-251N A9C-TJ (13678) made its first flight at Toulouse (TLS) as F-WWDV.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/16/airline-fleet-news-16th-november-2026"
   },
   {
    "date": "2026-11-16",
    "site": "toulouse",
    "registration": "EC-OYE",
+   "test_registration": "F-WWDU",
    "airline": "Iberia",
    "msn": "13667",
-   "text": "Iberia (IBE) A320-271N EC-OYE (13667) made its first flight at Toulouse (TLS) as F-WWDU."
+   "text": "Iberia (IBE) A320-271N EC-OYE (13667) made its first flight at Toulouse (TLS) as F-WWDU.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/16/airline-fleet-news-16th-november-2026"
   },
   {
    "date": "2026-11-16",
    "site": "toulouse",
    "registration": "B-32TN",
+   "test_registration": "F-WWDF",
    "airline": "Sichuan Airlines",
    "msn": "13463",
-   "text": "Sichuan Airlines (CSC) A320-271N B-32TN (13463) made its first flight at Toulouse (TLS) as F-WWDF."
+   "text": "Sichuan Airlines (CSC) A320-271N B-32TN (13463) made its first flight at Toulouse (TLS) as F-WWDF.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/16/airline-fleet-news-16th-november-2026"
   },
   {
    "date": "2026-11-17",
    "site": "mobile",
    "registration": "CC-DOF",
+   "test_registration": "F-WZLP",
    "airline": "JetSMART",
    "msn": "13465",
-   "text": "JetSMART (JAT) A320-271N CC-DOF (13465) made its first flight at Mobile (BFM) as F-WZLP."
+   "text": "JetSMART (JAT) A320-271N CC-DOF (13465) made its first flight at Mobile (BFM) as F-WZLP.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/17/airline-fleet-news-17th-november-2026"
   },
   {
    "date": "2026-11-17",
    "site": "toulouse",
    "registration": "A6-AJH",
+   "test_registration": "F-WWAZ",
    "airline": "Qatar Airways",
    "msn": "13502",
-   "text": "Qatar Airways (QTR) A321-251NX A6-AJH (13502) made its first flight at Toulouse (TLS) as F-WWAZ."
+   "text": "Qatar Airways (QTR) A321-251NX A6-AJH (13502) made its first flight at Toulouse (TLS) as F-WWAZ.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/17/airline-fleet-news-17th-november-2026"
   },
   {
    "date": "2026-11-18",
    "site": "toulouse",
    "registration": "A6-EJE",
+   "test_registration": "F-WWBM",
    "airline": "Etihad Airways",
    "msn": "13683",
-   "text": "Etihad Airways (ETD) A320-251N A6-EJE (13683) made its first flight at Toulouse (TLS) as F-WWBM."
+   "text": "Etihad Airways (ETD) A320-251N A6-EJE (13683) made its first flight at Toulouse (TLS) as F-WWBM.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/18/airline-fleet-news-18th-november-2026"
   },
   {
    "date": "2026-11-18",
    "site": "toulouse",
    "registration": "N74756",
+   "test_registration": "F-WWSK",
    "airline": "United Airlines",
    "msn": "13602",
-   "text": "United Airlines (UAL) A321-252NX N74756 (13602) made its first flight at Toulouse (TLS) as F-WWSK."
+   "text": "United Airlines (UAL) A321-252NX N74756 (13602) made its first flight at Toulouse (TLS) as F-WWSK.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/18/airline-fleet-news-18th-november-2026"
   },
   {
    "date": "2026-11-19",
    "site": "mirabel",
    "registration": "C-FHPE",
+   "test_registration": null,
    "airline": "Air Canada",
    "msn": "55485",
-   "text": "Air Canada (ACA) A220-371 C-FHPE (55485) made its first flight at Mirabel (YMX)."
+   "text": "Air Canada (ACA) A220-371 C-FHPE (55485) made its first flight at Mirabel (YMX).",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/19/airline-fleet-news-19th-november-2026"
   },
   {
    "date": "2026-11-19",
    "site": "mobile",
    "registration": "N481AN",
+   "test_registration": "F-WZLM",
    "airline": "American Airlines",
    "msn": "13508",
-   "text": "American Airlines (AAL) A321-253NX N481AN (13508) made its first flight at Mobile (BFM) as F-WZLM and ferried A320-214\u2019s N119US (1268) from Everett (PAE) to Charlotte (CLT) after cabin refit, N123UW (1310) from Charlotte (CLT) to Everett (PAE) for cabin refit."
+   "text": "American Airlines (AAL) A321-253NX N481AN (13508) made its first flight at Mobile (BFM) as F-WZLM and ferried A320-214\u2019s N119US (1268) from Everett (PAE) to Charlotte (CLT) after cabin refit, N123UW (1310) from Charlotte (CLT) to Everett (PAE) for cabin refit.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/19/airline-fleet-news-19th-november-2026"
   },
   {
    "date": "2026-11-19",
    "site": "toulouse",
    "registration": "B-32UE",
+   "test_registration": "F-WWIF",
    "airline": "China West Air",
    "msn": "13699",
-   "text": "China West Air (CHB) A320-251N B-32UE (13699) made its first flight at Toulouse (TLS) as F-WWIF."
+   "text": "China West Air (CHB) A320-251N B-32UE (13699) made its first flight at Toulouse (TLS) as F-WWIF.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/19/airline-fleet-news-19th-november-2026"
   },
   {
    "date": "2026-11-19",
    "site": "toulouse",
    "registration": "EC-OYD",
+   "test_registration": "F-WWBJ",
    "airline": "Iberia",
    "msn": "13603",
-   "text": "Iberia (IBE) A320-271N EC-OYD (13603) made its first flight at Toulouse (TLS) as F-WWBJ."
+   "text": "Iberia (IBE) A320-271N EC-OYD (13603) made its first flight at Toulouse (TLS) as F-WWBJ.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/19/airline-fleet-news-19th-november-2026"
   },
   {
    "date": "2026-11-20",
    "site": "mirabel",
    "registration": "9A-CAY",
+   "test_registration": "C-FPAG",
    "airline": "Croatia Airlines",
    "msn": "55507",
-   "text": "Croatia Airlines (CTN) A220-371 9A-CAY (55507) made its first flight at Mirabel (YMX) as C-FPAG."
+   "text": "Croatia Airlines (CTN) A220-371 9A-CAY (55507) made its first flight at Mirabel (YMX) as C-FPAG.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/20/airline-fleet-news-20th-november-2026"
   },
   {
    "date": "2026-11-20",
    "site": "toulouse",
    "registration": "VN-A208",
+   "test_registration": "F-WWSD",
    "airline": "VietJetAir",
    "msn": "13577",
-   "text": "VietJetAir (VJC) A321-271NX VN-A208 (13577) made its first flight at Toulouse (TLS) as F-WWSD."
+   "text": "VietJetAir (VJC) A321-271NX VN-A208 (13577) made its first flight at Toulouse (TLS) as F-WWSD.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/20/airline-fleet-news-20th-november-2026"
   },
   {
    "date": "2026-11-23",
    "site": "toulouse",
    "registration": "F-OLUI",
+   "test_registration": "F-WZGW",
    "airline": "Aircalin",
    "msn": "830",
-   "text": "Aircalin (ACI) A350-941 F-OLUI (830) made its first flight at Toulouse (TLS) as F-WZGW."
+   "text": "Aircalin (ACI) A350-941 F-OLUI (830) made its first flight at Toulouse (TLS) as F-WZGW.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/23/airline-fleet-news-23rd-november-2026"
   },
   {
    "date": "2026-11-23",
    "site": "toulouse",
    "registration": "PR-ANR",
+   "test_registration": "F-WWCM",
    "airline": "Azul Linhas Aereas",
    "msn": "2126",
-   "text": "Azul Linhas Aereas (AZU) A330-941 PR-ANR (2126) made its first flight at Toulouse (TLS) as F-WWCM."
+   "text": "Azul Linhas Aereas (AZU) A330-941 PR-ANR (2126) made its first flight at Toulouse (TLS) as F-WWCM.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/23/airline-fleet-news-23rd-november-2026"
   },
   {
    "date": "2026-11-23",
    "site": "toulouse",
    "registration": "VT-NZD",
+   "test_registration": "F-WWIT",
    "airline": "IndiGo",
    "msn": "13696",
-   "text": "IndiGo (IGO) A320-251N VT-NZD (13696) made its first flight at Toulouse (TLS) as F-WWIT."
+   "text": "IndiGo (IGO) A320-251N VT-NZD (13696) made its first flight at Toulouse (TLS) as F-WWIT.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/23/airline-fleet-news-23rd-november-2026"
   },
   {
    "date": "2026-11-23",
    "site": "toulouse",
    "registration": "9K-CBM",
+   "test_registration": "F-WWIB",
    "airline": "Jazeera Airways",
    "msn": "13686",
-   "text": "Jazeera Airways (JZR) A320-251N 9K-CBM (13686) made its first flight at Toulouse (TLS) as F-WWIB."
+   "text": "Jazeera Airways (JZR) A320-251N 9K-CBM (13686) made its first flight at Toulouse (TLS) as F-WWIB.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/23/airline-fleet-news-23rd-november-2026"
   },
   {
    "date": "2026-11-24",
    "site": "toulouse",
    "registration": "F-WWEF",
+   "test_registration": null,
    "airline": "ATR",
    "msn": "1840",
-   "text": "ATR (EVX) ATR 72-600 F-WWEF (1840) made its first flight at Toulouse (TLS)."
+   "text": "ATR (EVX) ATR 72-600 F-WWEF (1840) made its first flight at Toulouse (TLS).",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/24/airline-fleet-news-24th-november-2026"
   },
   {
    "date": "2026-11-24",
    "site": "toulouse",
    "registration": "A6-JHF",
+   "test_registration": "F-WZNS",
    "airline": "Emirates",
    "msn": "810",
-   "text": "Emirates (UAE) A350-941 A6-JHF (810) made its first flight at Toulouse (TLS) as F-WZNS."
+   "text": "Emirates (UAE) A350-941 A6-JHF (810) made its first flight at Toulouse (TLS) as F-WZNS.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/24/airline-fleet-news-24th-november-2026"
   },
   {
    "date": "2026-11-25",
    "site": "mobile",
    "registration": "C-GPQR",
+   "test_registration": null,
    "airline": "Airbus",
    "msn": "55521",
-   "text": "Airbus (AIB) A220-371 C-GPQR (55521) made its first flight at Mobile (BFM)."
+   "text": "Airbus (AIB) A220-371 C-GPQR (55521) made its first flight at Mobile (BFM).",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/25/airline-fleet-news-25th-november-2026"
   },
   {
    "date": "2026-11-25",
    "site": "toulouse",
    "registration": "HZ-FBW",
+   "test_registration": "F-WWBQ",
    "airline": "flyadeal",
    "msn": "13714",
-   "text": "flyadeal (FAD) A320-251N HZ-FBW (13714) made its first flight at Toulouse (TLS) as F-WWBQ."
+   "text": "flyadeal (FAD) A320-251N HZ-FBW (13714) made its first flight at Toulouse (TLS) as F-WWBQ.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/25/airline-fleet-news-25th-november-2026"
   },
   {
    "date": "2026-11-26",
    "site": "toulouse",
    "registration": "HZ-ASBG",
+   "test_registration": "F-WWAJ",
    "airline": "Saudia",
    "msn": "13471",
-   "text": "Saudia (SVA) A321-253NY(XLR) HZ-ASBG (13471) made its first flight at Toulouse (TLS) as F-WWAJ."
+   "text": "Saudia (SVA) A321-253NY(XLR) HZ-ASBG (13471) made its first flight at Toulouse (TLS) as F-WWAJ.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/26/airline-fleet-news-26th-november-2026"
   },
   {
    "date": "2026-11-26",
    "site": "toulouse",
    "registration": "CS-TUT",
+   "test_registration": "F-WWCR",
    "airline": "TAP \u2013 Air Portugal",
    "msn": "2158",
-   "text": "TAP \u2013 Air Portugal (TAP) A330-941 CS-TUT (2158) made its first flight at Toulouse (TLS) as F-WWCR."
+   "text": "TAP \u2013 Air Portugal (TAP) A330-941 CS-TUT (2158) made its first flight at Toulouse (TLS) as F-WWCR.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/26/airline-fleet-news-26th-november-2026"
   },
   {
    "date": "2026-11-27",
    "site": "toulouse",
    "registration": "VT-JRQ",
+   "test_registration": "F-WZGT",
    "airline": "Air India",
    "msn": "831",
-   "text": "Air India (AIC) A350-1041 VT-JRQ (831) made its first flight at Toulouse (TLS) as F-WZGT."
+   "text": "Air India (AIC) A350-1041 VT-JRQ (831) made its first flight at Toulouse (TLS) as F-WZGT.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/27/airline-fleet-news-27th-november-2026"
   },
   {
    "date": "2026-11-27",
    "site": "mobile",
    "registration": null,
+   "test_registration": "F-WZLT",
    "airline": "IndiGo",
-   "msn": null,
-   "text": "IndiGo (IGO) A321-251NX VT-*** (13535) made its first flight at Mobile (BFM) as F-WZLT."
+   "msn": "13535",
+   "text": "IndiGo (IGO) A321-251NX VT-*** (13535) made its first flight at Mobile (BFM) as F-WZLT.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/27/airline-fleet-news-27th-november-2026"
   },
   {
    "date": "2026-11-27",
    "site": "toulouse",
    "registration": "HL8777",
+   "test_registration": "F-WWAM",
    "airline": "Jin Air",
    "msn": "13609",
-   "text": "Jin Air (JNA) A321-272NX HL8777 (13609) made its first flight at Toulouse (TLS) as F-WWAM."
+   "text": "Jin Air (JNA) A321-272NX HL8777 (13609) made its first flight at Toulouse (TLS) as F-WWAM.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/27/airline-fleet-news-27th-november-2026"
   },
   {
    "date": "2026-11-27",
    "site": "toulouse",
    "registration": "RP-C3551",
+   "test_registration": "F-WWXL",
    "airline": "Philippine Airlines",
    "msn": "820",
-   "text": "Philippine Airlines (PAL) A350-1041 RP-C3551 (820) made its first flight at Toulouse (TLS) as F-WWXL."
+   "text": "Philippine Airlines (PAL) A350-1041 RP-C3551 (820) made its first flight at Toulouse (TLS) as F-WWXL.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/27/airline-fleet-news-27th-november-2026"
   },
   {
    "date": "2026-11-28",
    "site": "toulouse",
    "registration": null,
+   "test_registration": "F-WWEI",
    "airline": "Air Moana",
-   "msn": null,
-   "text": "Air Moana (NTR) ATR 72-600 F-**** (1838) made its first flight at Toulouse (TLS) as F-WWEI."
+   "msn": "1838",
+   "text": "Air Moana (NTR) ATR 72-600 F-**** (1838) made its first flight at Toulouse (TLS) as F-WWEI.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/28/airline-fleet-news-28th-november-2026"
   },
   {
    "date": "2026-11-28",
    "site": "toulouse",
    "registration": "F-HXIG",
+   "test_registration": "F-WWBX",
    "airline": "Transavia France",
    "msn": "13755",
-   "text": "Transavia France (TVF) A320-252N F-HXIG (13755) made its first flight at Toulouse (TLS) as F-WWBX."
+   "text": "Transavia France (TVF) A320-252N F-HXIG (13755) made its first flight at Toulouse (TLS) as F-WWBX.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/28/airline-fleet-news-28th-november-2026"
   },
   {
    "date": "2026-11-30",
    "site": "mobile",
    "registration": "C-GPZX",
+   "test_registration": null,
    "airline": "Airbus",
    "msn": "55516",
-   "text": "Airbus (AIB) A220-371 C-GPZX (55516) made its first flight at Mobile (BFM)."
+   "text": "Airbus (AIB) A220-371 C-GPZX (55516) made its first flight at Mobile (BFM).",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/30/airline-fleet-news-30th-november-2026"
   },
   {
    "date": "2026-11-30",
    "site": "toulouse",
    "registration": null,
+   "test_registration": "F-WWBK",
    "airline": "Colorful Guizhou Airlines",
-   "msn": null,
-   "text": "Colorful Guizhou Airlines (CGZ) A320-251N B-**** (13729) made its first flight at Toulouse (TLS) as F-WWBK."
+   "msn": "13729",
+   "text": "Colorful Guizhou Airlines (CGZ) A320-251N B-**** (13729) made its first flight at Toulouse (TLS) as F-WWBK.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/11/30/airline-fleet-news-30th-november-2026"
   },
   {
    "date": "2026-12-01",
    "site": "mirabel",
    "registration": "C-FOVH",
+   "test_registration": null,
    "airline": "Airbus",
    "msn": "55508",
-   "text": "Airbus (AIB) A220-371 C-FOVH (55508) made its first flight at Mirabel (YMX)."
+   "text": "Airbus (AIB) A220-371 C-FOVH (55508) made its first flight at Mirabel (YMX).",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/01/airline-fleet-news-1st-december-2026"
   },
   {
    "date": "2026-12-01",
    "site": "toulouse",
    "registration": "G-TTSL",
+   "test_registration": "F-WWIA",
    "airline": "British Airways",
    "msn": "13539",
-   "text": "British Airways (BAW) A320-251N G-TTSL (13539) made its first flight at Toulouse (TLS) as F-WWIA."
+   "text": "British Airways (BAW) A320-251N G-TTSL (13539) made its first flight at Toulouse (TLS) as F-WWIA.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/01/airline-fleet-news-1st-december-2026"
   },
   {
    "date": "2026-12-01",
    "site": "toulouse",
    "registration": "A6-EJF",
+   "test_registration": "F-WWDM",
    "airline": "Etihad Airways",
    "msn": "13735",
-   "text": "Etihad Airways (ETD) A320-251N A6-EJF (13735) made its first flight at Toulouse (TLS) as F-WWDM and A321-251NX(LR) A6-LRO (13269) made its first flight at Hamburg (XFW) as D-AVYH."
+   "text": "Etihad Airways (ETD) A320-251N A6-EJF (13735) made its first flight at Toulouse (TLS) as F-WWDM and A321-251NX(LR) A6-LRO (13269) made its first flight at Hamburg (XFW) as D-AVYH.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/01/airline-fleet-news-1st-december-2026"
   },
   {
    "date": "2026-12-01",
    "site": "toulouse",
    "registration": "B-KKS",
+   "test_registration": "F-WWSU",
    "airline": "Hong Kong Express",
    "msn": "13657",
-   "text": "Hong Kong Express (HKE) A321-251NX\u2019s B-KKS (13657) as F-WWSU and B-KKT (13693) as F-WWAL made their first flights at Toulouse (TLS)."
+   "text": "Hong Kong Express (HKE) A321-251NX\u2019s B-KKS (13657) as F-WWSU and B-KKT (13693) as F-WWAL made their first flights at Toulouse (TLS).",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/01/airline-fleet-news-1st-december-2026"
+  },
+  {
+   "date": "2026-12-01",
+   "site": "toulouse",
+   "registration": "B-KKT",
+   "test_registration": "F-WWAL",
+   "airline": "Hong Kong Express",
+   "msn": "13693",
+   "text": "Hong Kong Express (HKE) A321-251NX\u2019s B-KKS (13657) as F-WWSU and B-KKT (13693) as F-WWAL made their first flights at Toulouse (TLS).",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/01/airline-fleet-news-1st-december-2026"
   },
   {
    "date": "2026-12-01",
    "site": "toulouse",
    "registration": "JA19XJ",
+   "test_registration": "F-WZGF",
    "airline": "Japan Airlines",
    "msn": "829",
-   "text": "Japan Airlines (JAL) A350-941 JA19XJ (829) made its first flight at Toulouse (TLS) as F-WZGF."
+   "text": "Japan Airlines (JAL) A350-941 JA19XJ (829) made its first flight at Toulouse (TLS) as F-WZGF.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/01/airline-fleet-news-1st-december-2026"
   },
   {
    "date": "2026-12-01",
    "site": "mirabel",
    "registration": null,
+   "test_registration": "C-FOVX",
    "airline": "National Jet Systems",
-   "msn": null,
-   "text": "National Jet Systems (NJE) A220-371 VH-*** (55511) made its first flight at Mirabel (YMX) as C-FOVX."
+   "msn": "55511",
+   "text": "National Jet Systems (NJE) A220-371 VH-*** (55511) made its first flight at Mirabel (YMX) as C-FOVX.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/01/airline-fleet-news-1st-december-2026"
   },
   {
    "date": "2026-12-02",
-   "site": "toulouse",
+   "site": "mobile",
    "registration": "C-GIXY",
+   "test_registration": null,
    "airline": "Airbus",
    "msn": "55518",
-   "text": "Airbus (AIB) A220-371 C-GIXY (55518) made its first flight at Mobile (BFM) and ferried A320-271N F-WWBC (B-32UD) (13636) from Francazal (LFBF) to Toulouse (TLS) for China Express Airlines (HXA)."
+   "text": "Airbus (AIB) A220-371 C-GIXY (55518) made its first flight at Mobile (BFM) and ferried A320-271N F-WWBC (B-32UD) (13636) from Francazal (LFBF) to Toulouse (TLS) for China Express Airlines (HXA).",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/02/airline-fleet-news-2nd-december-2026"
   },
   {
    "date": "2026-12-02",
    "site": "mobile",
    "registration": "HZ-XY24",
+   "test_registration": "F-WZLZ",
    "airline": "flynas",
    "msn": "13448",
-   "text": "flynas (KNE) A320-251N HZ-XY24 (13448) made its first flight at Mobile (BFM) as F-WZLZ."
+   "text": "flynas (KNE) A320-251N HZ-XY24 (13448) made its first flight at Mobile (BFM) as F-WZLZ.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/02/airline-fleet-news-2nd-december-2026"
   },
   {
    "date": "2026-12-02",
    "site": "toulouse",
    "registration": "HA-LNK",
+   "test_registration": "F-WWSG",
    "airline": "Wizz Air",
    "msn": "13641",
-   "text": "Wizz Air (WZZ) A321-271NX HA-LNK (13641) made its first flight at Toulouse (TLS) as F-WWSG."
+   "text": "Wizz Air (WZZ) A321-271NX HA-LNK (13641) made its first flight at Toulouse (TLS) as F-WWSG.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/02/airline-fleet-news-2nd-december-2026"
   },
   {
    "date": "2026-12-03",
    "site": "toulouse",
    "registration": "EI-NSI",
+   "test_registration": "F-WWBT",
    "airline": "Aer Lingus",
    "msn": "13690",
-   "text": "Aer Lingus (EIN) A320-251N EI-NSI (13690) made its first flight at Toulouse (TLS) as F-WWBT."
+   "text": "Aer Lingus (EIN) A320-251N EI-NSI (13690) made its first flight at Toulouse (TLS) as F-WWBT.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/03/airline-fleet-news-3rd-december-2026"
   },
   {
    "date": "2026-12-03",
    "site": "toulouse",
    "registration": "F-HUVZ",
+   "test_registration": "F-WZFT",
    "airline": "Air France",
    "msn": "836",
-   "text": "Air France (AFR) A350-941 F-HUVZ (836) made its first flight at Toulouse (TLS) as F-WZFT."
+   "text": "Air France (AFR) A350-941 F-HUVZ (836) made its first flight at Toulouse (TLS) as F-WZFT.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/03/airline-fleet-news-3rd-december-2026"
   },
   {
    "date": "2026-12-03",
    "site": "mobile",
    "registration": "N683FR",
+   "test_registration": "F-WZML",
    "airline": "Frontier Airlines",
    "msn": "13278",
-   "text": "Frontier Airlines (FFT) A321-271NX N683FR (13278) made its first flight at Mobile (BFM) as F-WZML."
+   "text": "Frontier Airlines (FFT) A321-271NX N683FR (13278) made its first flight at Mobile (BFM) as F-WZML.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/03/airline-fleet-news-3rd-december-2026"
   },
   {
    "date": "2026-12-03",
    "site": "toulouse",
-   "registration": "VT-ICF",
+   "registration": null,
+   "test_registration": "F-WWIM",
    "airline": "IndiGo",
-   "msn": "12081",
-   "text": "IndiGo (IGO) A320-251N VT-*** (13764) made its first flight at Toulouse (TLS) as F-WWIM and A321-252NX VT-ICF (12081) has returned to service after storage at Delhi (DEL)."
+   "msn": "13764",
+   "text": "IndiGo (IGO) A320-251N VT-*** (13764) made its first flight at Toulouse (TLS) as F-WWIM and A321-252NX VT-ICF (12081) has returned to service after storage at Delhi (DEL).",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/03/airline-fleet-news-3rd-december-2026"
   },
   {
    "date": "2026-12-04",
    "site": "mobile",
    "registration": "CC-DOE",
+   "test_registration": "F-WZLL",
    "airline": "JetSMART",
    "msn": "13440",
-   "text": "JetSMART (JAT) A320-271N CC-DOE (13440) made its first flight at Mobile (BFM) as F-WZLL."
+   "text": "JetSMART (JAT) A320-271N CC-DOE (13440) made its first flight at Mobile (BFM) as F-WZLL.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/04/airline-fleet-news-4th-december-2026"
   },
   {
    "date": "2026-12-07",
    "site": "toulouse",
    "registration": "D-AIFB",
+   "test_registration": "F-WZNQ",
    "airline": "Lufthansa",
    "msn": "811",
-   "text": "Lufthansa (DLH) A350-1041 D-AIFB (811) made its first flight at Toulouse (TLS) as F-WZNQ."
+   "text": "Lufthansa (DLH) A350-1041 D-AIFB (811) made its first flight at Toulouse (TLS) as F-WZNQ.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/11/airline-fleet-news-7th-december-2026"
   },
   {
    "date": "2026-12-07",
    "site": "toulouse",
    "registration": null,
+   "test_registration": "F-WWAU",
    "airline": "VietJetAir",
-   "msn": null,
-   "text": "VietJetAir (VJC) A321-271NX VN-A*** (13712) made its first flight at Toulouse (TLS) as F-WWAU."
+   "msn": "13712",
+   "text": "VietJetAir (VJC) A321-271NX VN-A*** (13712) made its first flight at Toulouse (TLS) as F-WWAU.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/11/airline-fleet-news-7th-december-2026"
   },
   {
    "date": "2026-12-08",
    "site": "toulouse",
    "registration": "SU-BWQ",
+   "test_registration": "F-WWIE",
    "airline": "Air Cairo",
    "msn": "13748",
-   "text": "Air Cairo (MSC) A320-251N SU-BWQ (13748) made its first flight at Toulouse (TLS) as F-WWIE."
+   "text": "Air Cairo (MSC) A320-251N SU-BWQ (13748) made its first flight at Toulouse (TLS) as F-WWIE.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/11/airline-fleet-news-8th-december-2026"
   },
   {
    "date": "2026-12-08",
    "site": "mobile",
    "registration": "HZ-XY22",
+   "test_registration": "F-WZLV",
    "airline": "flynas",
    "msn": "13456",
-   "text": "flynas (KNE) A320-251N HZ-XY22 (13456) made its first flight at Mobile (BFM) as F-WZLV."
+   "text": "flynas (KNE) A320-251N HZ-XY22 (13456) made its first flight at Mobile (BFM) as F-WZLV.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/11/airline-fleet-news-8th-december-2026"
   },
   {
    "date": "2026-12-08",
    "site": "toulouse",
    "registration": "VT-NOR",
+   "test_registration": "F-WXXB",
    "airline": "IndiGo",
    "msn": "13457",
-   "text": "IndiGo (IGO) A321-251NX VT-NOR (13457) made its first flight at Toulouse (TLS) as F-WXXB."
+   "text": "IndiGo (IGO) A321-251NX VT-NOR (13457) made its first flight at Toulouse (TLS) as F-WXXB.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/11/airline-fleet-news-8th-december-2026"
   },
   {
    "date": "2026-12-08",
    "site": "toulouse",
    "registration": "JA32MC",
+   "test_registration": "F-WWBG",
    "airline": "Starflyer",
    "msn": "13744",
-   "text": "Starflyer (SFJ) A320-251N JA32MC (13744) made its first flight at Toulouse (TLS) as F-WWBG."
+   "text": "Starflyer (SFJ) A320-251N JA32MC (13744) made its first flight at Toulouse (TLS) as F-WWBG.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/11/airline-fleet-news-8th-december-2026"
   },
   {
    "date": "2026-12-08",
    "site": "toulouse",
    "registration": "HL8748",
+   "test_registration": "F-WWYV",
    "airline": "Trinity Airways",
    "msn": "2152",
-   "text": "Trinity Airways (TWB) A330-941 HL8748 (2152) made its first flight at Toulouse (TLS) as F-WWYV."
+   "text": "Trinity Airways (TWB) A330-941 HL8748 (2152) made its first flight at Toulouse (TLS) as F-WWYV.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/11/airline-fleet-news-8th-december-2026"
   },
   {
    "date": "2026-12-08",
    "site": "mobile",
-   "registration": "N74754",
+   "registration": "N14577",
+   "test_registration": "F-WZLJ",
    "airline": "United Airlines",
-   "msn": "13412",
-   "text": "United Airlines (UAL) A321-252NX N74754 (13412) made its first flight at Hamburg (XFW) as D-AYAV, A321-271NX N14577 (13442) made its first flight at Mobile (BFM) as F-WZLJ and B737 MAX 9 N17495 (***** / 9932) made its first flight at Renton (RNT) and ferried to Boeing Field (BFI)."
+   "msn": "13442",
+   "text": "United Airlines (UAL) A321-252NX N74754 (13412) made its first flight at Hamburg (XFW) as D-AYAV, A321-271NX N14577 (13442) made its first flight at Mobile (BFM) as F-WZLJ and B737 MAX 9 N17495 (***** / 9932) made its first flight at Renton (RNT) and ferried to Boeing Field (BFI).",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/11/airline-fleet-news-8th-december-2026"
+  },
+  {
+   "date": "2026-12-09",
+   "site": "mirabel",
+   "registration": "C-FHGK",
+   "test_registration": null,
+   "airline": "Air Canada",
+   "msn": "55474",
+   "text": "Air Canada (ACA) A220-371 C-FHGK (55474) made its first flight at Mirabel (YMX) and A321-271NY(XLR)\u2019s C-GXBU (13096) made its first flight at Hamburg (XFW) as D-AVZS, C-GXEA (13487) made its first flight at Toulouse (TLS) as F-WWSH.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/11/airline-fleet-news-9th-december-2026"
   },
   {
    "date": "2026-12-09",
    "site": "toulouse",
-   "registration": "C-FHGK",
+   "registration": "C-GXEA",
+   "test_registration": "F-WWSH",
    "airline": "Air Canada",
-   "msn": "55474",
-   "text": "Air Canada (ACA) A220-371 C-FHGK (55474) made its first flight at Mirabel (YMX) and A321-271NY(XLR)\u2019s C-GXBU (13096) made its first flight at Hamburg (XFW) as D-AVZS, C-GXEA (13487) made its first flight at Toulouse (TLS) as F-WWSH."
+   "msn": "13487",
+   "text": "Air Canada (ACA) A220-371 C-FHGK (55474) made its first flight at Mirabel (YMX) and A321-271NY(XLR)\u2019s C-GXBU (13096) made its first flight at Hamburg (XFW) as D-AVZS, C-GXEA (13487) made its first flight at Toulouse (TLS) as F-WWSH.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/11/airline-fleet-news-9th-december-2026"
   },
   {
    "date": "2026-12-09",
    "site": "toulouse",
    "registration": null,
+   "test_registration": "F-WWIJ",
    "airline": "Iberia",
-   "msn": null,
-   "text": "Iberia (IBE) A320-271N EC-*** (13775) made its first flight at Toulouse (TLS) F-WWIJ."
+   "msn": "13775",
+   "text": "Iberia (IBE) A320-271N EC-*** (13775) made its first flight at Toulouse (TLS) F-WWIJ.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/11/airline-fleet-news-9th-december-2026"
   },
   {
    "date": "2026-12-09",
    "site": "mirabel",
    "registration": "D-ACAA",
+   "test_registration": "C-FPGP",
    "airline": "Lufthansa City Airlines",
    "msn": "55501",
-   "text": "Lufthansa City Airlines (LHX) A220-371 D-ACAA (55501) made its first flight at Mirabel (YMX) as C-FPGP."
+   "text": "Lufthansa City Airlines (LHX) A220-371 D-ACAA (55501) made its first flight at Mirabel (YMX) as C-FPGP.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/11/airline-fleet-news-9th-december-2026"
   },
   {
    "date": "2026-12-09",
    "site": "toulouse",
    "registration": "RP-C3552",
+   "test_registration": "F-WZNA",
    "airline": "Philippine Airlines",
    "msn": "839",
-   "text": "Philippine Airlines (PAL) A350-1041 RP-C3552 (839) made its first flight at Toulouse (TLS) as F-WZNA."
+   "text": "Philippine Airlines (PAL) A350-1041 RP-C3552 (839) made its first flight at Toulouse (TLS) as F-WZNA.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/11/airline-fleet-news-9th-december-2026"
   },
   {
    "date": "2026-12-10",
    "site": "mobile",
    "registration": "N684FR",
+   "test_registration": "F-WZMX",
    "airline": "Frontier Airlines",
    "msn": "13315",
-   "text": "Frontier Airlines (FFT) A321-271NX N684FR (13315) made its first flight at Mobile (BFM) as F-WZMX."
+   "text": "Frontier Airlines (FFT) A321-271NX N684FR (13315) made its first flight at Mobile (BFM) as F-WZMX.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/11/airline-fleet-news-10th-december-2026"
   },
   {
    "date": "2026-12-10",
    "site": "toulouse",
    "registration": "N64758",
+   "test_registration": "F-WWSN",
    "airline": "United Airlines",
    "msn": "13685",
-   "text": "United Airlines (UAL) A321-252NX N64758 (13685) made its first flight at Toulouse (TLS) as F-WWSN."
+   "text": "United Airlines (UAL) A321-252NX N64758 (13685) made its first flight at Toulouse (TLS) as F-WWSN.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/11/airline-fleet-news-10th-december-2026"
   },
   {
    "date": "2026-12-11",
    "site": "toulouse",
    "registration": "A5-JPW",
+   "test_registration": "F-WWDO",
    "airline": "Drukair",
    "msn": "13786",
-   "text": "Drukair (DRK) A320-251N A5-JPW (13786) made its first flight at Toulouse (TLS) as F-WWDO."
+   "text": "Drukair (DRK) A320-251N A5-JPW (13786) made its first flight at Toulouse (TLS) as F-WWDO.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/11/airline-fleet-news-11th-december-2026"
   },
   {
    "date": "2026-12-11",
    "site": "toulouse",
    "registration": "PH-ZNB",
+   "test_registration": "F-WZGC",
    "airline": "KLM Royal Dutch Airlines",
    "msn": "834",
-   "text": "KLM Royal Dutch Airlines (KLM) A350-941 PH-ZNB (834) made its first flight at Toulouse (TLS) as F-WZGC and ferried B737-8K2 PH-BXM (30355 / 714) from Woensdrecht (WOE) to Enschede (ENS) for part out."
+   "text": "KLM Royal Dutch Airlines (KLM) A350-941 PH-ZNB (834) made its first flight at Toulouse (TLS) as F-WZGC and ferried B737-8K2 PH-BXM (30355 / 714) from Woensdrecht (WOE) to Enschede (ENS) for part out.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/11/airline-fleet-news-11th-december-2026"
   },
   {
    "date": "2026-12-11",
    "site": "toulouse",
    "registration": "XY-ANF",
+   "test_registration": "F-WWEG",
    "airline": "Myanmar Airways International",
    "msn": "1836",
-   "text": "Myanmar Airways International (MMA) ATR 72-600 XY-ANF (1836) made its first flight at Toulouse (TLS) as F-WWEG."
+   "text": "Myanmar Airways International (MMA) ATR 72-600 XY-ANF (1836) made its first flight at Toulouse (TLS) as F-WWEG.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/11/airline-fleet-news-11th-december-2026"
   },
   {
    "date": "2026-12-11",
    "site": "toulouse",
    "registration": "9H-WMU",
+   "test_registration": "F-WWAV",
    "airline": "Wizz Air Malta",
    "msn": "13787",
-   "text": "Wizz Air Malta (WMT) A321-271NX 9H-WMU (13787) made its first flight at Toulouse (TLS) as F-WWAV."
+   "text": "Wizz Air Malta (WMT) A321-271NX 9H-WMU (13787) made its first flight at Toulouse (TLS) as F-WWAV.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/11/airline-fleet-news-11th-december-2026"
   },
   {
    "date": "2026-12-12",
    "site": "toulouse",
    "registration": "3B-NCX",
+   "test_registration": "F-WZGO",
    "airline": "Air Mauritius",
    "msn": "833",
-   "text": "Air Mauritius (MAU) A350-941 3B-NCX (833) made its first flight at Toulouse (TLS) as F-WZGO."
+   "text": "Air Mauritius (MAU) A350-941 3B-NCX (833) made its first flight at Toulouse (TLS) as F-WZGO.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/12/airline-fleet-news-12th-december-2026"
   },
   {
    "date": "2026-12-12",
    "site": "toulouse",
    "registration": "A6-EJG",
+   "test_registration": "F-WWDC",
    "airline": "Etihad Airways",
    "msn": "13761",
-   "text": "Etihad Airways (ETD) A320-251N A6-EJG (13761) made its first flight at Toulouse (TLS) as F-WWDC."
+   "text": "Etihad Airways (ETD) A320-251N A6-EJG (13761) made its first flight at Toulouse (TLS) as F-WWDC.",
+   "source_url": "https://philsairlinefleetnews.co.uk/2026/12/12/airline-fleet-news-12th-december-2026"
   }
  ]
 }

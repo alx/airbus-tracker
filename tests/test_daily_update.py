@@ -62,6 +62,7 @@ touch "data/derived/daily/$1.parquet"
             "PATH": f"{self.root / 'bin'}:{os.environ['PATH']}",
             "PYTHON": sys.executable,
             "PUBLISH_RELEASE": "0",
+            "WEEKLY_ARCHIVES": "0",
             "FEED": str(self.root / "feed.json"),
             "BACKFILLED": str(self.root / "backfilled"),
             "MAKE_CALLS": str(self.root / "make-calls"),
@@ -113,6 +114,18 @@ touch "data/derived/daily/$1.parquet"
                          ["tiers", "validate"])
         stdout, _ = self.run_update("2027-01-05", "--dry-run")
         self.assertIn("no missing prod days in 2026 2027", stdout)
+
+    def test_weekly_mode_fails_closed_and_selects_public(self):
+        self.feed(**{"2026": [self.release("2026-12-30")]})
+        self.executable("scripts/publish_release.sh",
+                        '#!/bin/bash\necho "$SRC_BUILD" > published\n')
+        args = dict(WEEKLY_ARCHIVES="1", PUBLISH_RELEASE="1")
+        self.run_update("2026-12-31", expected=1, **args)
+        self.assertFalse((self.root / "published").exists())
+        (self.scripts / "weekly_archives.py").write_text("pass")
+        self.run_update("2026-12-31", **args)
+        self.assertEqual((self.root / "published").read_text().strip(),
+                         str(self.root / "dist/public"))
 
     def test_pending_january_does_not_block_late_december(self):
         self.feed(**{"2026": [self.release("2026-12-31")]})

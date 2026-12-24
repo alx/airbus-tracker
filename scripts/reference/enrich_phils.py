@@ -14,40 +14,24 @@ Two enrichments, both trade-press context (never mixed with measurements):
    ``phils_deliveries`` block, kept apart from the observed ferry-outs and
    the published Airbus figures.
 
-Matching is conservative: an entry is only attached when its cited test
-registration is a REGISTRATION the registry already carries for that icao,
-or when the entry's registration matches the registry exactly. No entry is
-ever attached to more than one aircraft.
+Matching is conservative: event-local registrations must resolve to one
+registry aircraft without a conflicting date, site or MSN in the source.
+Reused registrations, contradictory rows and legacy paragraph-level rows
+are left unmatched; these are retrospective annotations, not ground truth.
 
 Output: data/derived/aircraft/first-flights.json (site-scoped; also read by
 export_site_data.py to annotate aircraft.json and the aircraft pages).
-Usage: python3 scripts/processing/enrich_phils.py
+Usage: python3 scripts/reference/enrich_phils.py
 """
 from __future__ import annotations
 
 import argparse
 import json
-import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 PHILS = ROOT / "data/reference/phils/deliveries.json"
-
-# "made its first flight at Toulouse (TLS) as F-WWIG" / "... as F-WZMP and ..."
-# / "... Toulouse (TLS) F-WWBV." (trailing reg, no 'as')
-AS_RE = re.compile(r"\bas ([A-Z0-9-]+)")
-TRAILING_RE = re.compile(r"\b(F-W[A-Z0-9]{3})\s*\.?$")
-
-
-def _test_reg(text: str) -> str | None:
-    """The test registration a first-flight entry cites, if any."""
-    m = AS_RE.search(text)
-    if m:
-        return m.group(1)
-    m = TRAILING_RE.search(text)
-    return m.group(1) if m else None
-
 
 def load_phils() -> dict:
     if not PHILS.is_file():
@@ -67,38 +51,48 @@ def match_first_flights(phils: dict,
     attached when the cited test registration is a registration the registry
     carries, and never to more than one aircraft.
     """
-    by_reg: dict[str, list[dict]] = {}
+    by_reg: dict[str, set[str]] = {}
     for rec in registry:
         reg = rec.get("registration")
-        if reg:
-            by_reg.setdefault(reg, []).append(rec)
-    out: dict[str, dict] = {}
-    for ff in phils.get("first_flights", []):
-        text = ff.get("text", "")
-        date = ff.get("date")
-        if not date:
+        if reg and rec.get("icao"):
+            by_reg.setdefault(reg, set()).add(rec["icao"])
+
+    # A test registration can be recycled. If the source itself assigns one
+    # registration to multiple first-flight identities, no registration-only
+    # match can resolve it. Legacy paragraph-level rows lack this provenance.
+    rows = [ff for ff in phils.get("first_flights", [])
+            if "test_registration" in ff and ff.get("source_url")
+            and ff.get("date") and ff.get("msn") and ff.get("site")]
+    identities: dict[str, set[tuple]] = {}
+    for ff in rows:
+        identity = (ff["date"], ff["site"], ff["msn"])
+        for reg in (ff.get("test_registration"), ff.get("registration")):
+            if reg:
+                identities.setdefault(reg, set()).add(identity)
+
+    candidates: dict[str, list[dict]] = {}
+    for ff in rows:
+        regs = [reg for reg in (ff.get("test_registration"), ff.get("registration"))
+                if reg]
+        matched = [(reg, by_reg[reg]) for reg in regs if reg in by_reg]
+        if not matched or any(len(ids) != 1 or len(identities[reg]) != 1
+                              for reg, ids in matched):
             continue
-        cand = None
-        # 1. cited test registration ("as F-WWIG" / trailing F-Wxxx)
-        tr = _test_reg(text)
-        if tr and tr in by_reg:
-            cand = by_reg[tr][0]
-        # 2. the registration the entry carries (customer reg post-delivery)
-        elif ff.get("registration") and ff["registration"] in by_reg:
-            cand = by_reg[ff["registration"]][0]
-        if cand is None:
+        icaos = set().union(*(ids for _, ids in matched))
+        if len(icaos) != 1:
             continue
-        icao = cand["icao"]
-        if icao in out:
-            continue  # one entry per aircraft; first wins
-        out[icao] = {
-            "date": date,
-            "site": ff.get("site"),
-            "evidence": text,
+        icao = next(iter(icaos))
+        candidates.setdefault(icao, []).append({
+            "date": ff["date"], "site": ff["site"], "msn": ff["msn"],
+            "evidence": ff.get("text", ""),
             "source": "philsairlinefleetnews.co.uk",
-            "matched_on": tr or ff.get("registration"),
-        }
-    return out
+            "source_url": ff["source_url"],
+            "matched_on": matched[0][0],
+        })
+
+    # Avoid first-wins matches for contradictory first flights.
+    return {icao: matches[0] for icao, matches in candidates.items()
+            if len({(m["date"], m["site"], m["msn"]) for m in matches}) == 1}
 
 
 def main() -> int:

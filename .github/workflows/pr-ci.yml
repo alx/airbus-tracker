@@ -1,0 +1,67 @@
+name: Pull request CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  tracker:
+    name: Python tests and site build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+      - name: Install tracker and Hugo dependencies
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install --timeout 90 --retries 5 duckdb polars pyarrow pyyaml requests fastexcel hugo
+          echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
+      - name: Generate offline fixtures for link and UTC rendering tests
+        run: |
+          make site-params SITE=toulouse
+          python - <<'PY'
+          import json
+          from datetime import date, timedelta
+          from scripts.economic_brief import MEASURES, brief, event_index
+          from scripts.processing.siteconfig import active_site
+
+          site = active_site()
+          site.hugo_data.mkdir(parents=True, exist_ok=True)
+          rows = {date(2026, 1, 1) + timedelta(days=i): dict.fromkeys(MEASURES, 1)
+                  for i in range(182)}
+          report = brief(rows, event_index([]))
+          (site.hugo_data / "economy.json").write_text(json.dumps(report))
+
+          site.static_data.mkdir(parents=True, exist_ok=True)
+          aircraft = [{"icao": f"{i:06x}", "actype": "A359"} for i in range(1, 101)]
+          (site.static_data / "aircraft.json").write_text(json.dumps({"aircraft": aircraft}))
+          PY
+          make aircraft-pages SITE=toulouse
+      - name: Run unit and integration tests
+        run: make test
+      - name: Check JavaScript syntax
+        run: find site/assets/js -type f -name '*.js' -print0 | xargs -0 -r -n 1 node --check
+      - name: Build Toulouse site without production data
+        run: make site SITE=toulouse
+
+  parser:
+    name: Rust trace parser
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - run: cargo test --locked --manifest-path rust/trace_parser/Cargo.toml
