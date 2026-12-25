@@ -86,6 +86,19 @@ class TestScanBuildForLeaks(unittest.TestCase):
             }))
             self.assertEqual(_v.scan_build_for_leaks(tmp, self.CUTOFF), [])
 
+    def test_top_level_cutoff_key_is_skipped(self):
+        # delivery_reconciliation.json carries the withholding boundary as a
+        # top-level "cutoff" field; it is metadata, not an observation date.
+        with TemporaryDirectory() as td:
+            tmp = Path(td)
+            self._write(tmp, "reference/delivery_reconciliation.json", json.dumps({
+                "generated_at": "2026-12-11T09:00:00Z",
+                "tier": "public",
+                "cutoff": self.CUTOFF,
+                "by_month": [{"month": "2026-11", "published": 12}],
+            }))
+            self.assertEqual(_v.scan_build_for_leaks(tmp, self.CUTOFF), [])
+
     def test_csv_leak_detected(self):
         with TemporaryDirectory() as td:
             tmp = Path(td)
