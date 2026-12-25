@@ -430,6 +430,9 @@ META_KEYS = frozenset((
     # cannot leak the withheld window.
     "retrieved", "retrieved_at", "published", "published_fr", "issued",
     "generated_on", "queried_at", "fetched_at",
+    # The withholding boundary itself: the first hidden-window date. It is the
+    # cutoff, not an observation, so it must not be reported as a leak.
+    "cutoff",
 ))
 SCAN_SUFFIXES = frozenset((".json", ".geojson", ".csv", ".html"))
 
