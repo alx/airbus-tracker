@@ -1,0 +1,315 @@
+{
+  "type": "FeatureCollection",
+  "version": "lfbo-gmc01-v1",
+  "scope": "audit_only",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "zone_id": "lagardere",
+        "zone_name": "St Martin J.L. Lagard\u00e8re",
+        "site_id": "toulouse",
+        "zone_category": "apron",
+        "confidence": "experimental",
+        "valid_from": "2026-10-01",
+        "valid_until": null,
+        "minimum_dwell_seconds": 60,
+        "enabled": true,
+        "source_urls": [
+          "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/Cartes/LFBO/AD_2_LFBO_GMC_01.pdf"
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              1.3537614,
+              43.6529366
+            ],
+            [
+              1.3546574,
+              43.6488285
+            ],
+            [
+              1.3566687,
+              43.6489587
+            ],
+            [
+              1.3556768,
+              43.6533651
+            ],
+            [
+              1.3537614,
+              43.6529366
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "zone_id": "ziegler",
+        "zone_name": "H. Ziegler",
+        "site_id": "toulouse",
+        "zone_category": "apron",
+        "confidence": "experimental",
+        "valid_from": "2026-10-01",
+        "valid_until": null,
+        "minimum_dwell_seconds": 60,
+        "enabled": true,
+        "source_urls": [
+          "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/Cartes/LFBO/AD_2_LFBO_GMC_01.pdf"
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              1.3470651,
+              43.6345213
+            ],
+            [
+              1.3506028,
+              43.6311235
+            ],
+            [
+              1.352549,
+              43.6321927
+            ],
+            [
+              1.3490113,
+              43.6355904
+            ],
+            [
+              1.3470651,
+              43.6345213
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "zone_id": "bikini",
+        "zone_name": "Bikini",
+        "site_id": "toulouse",
+        "zone_category": "run_up",
+        "confidence": "experimental",
+        "valid_from": "2026-10-01",
+        "valid_until": null,
+        "minimum_dwell_seconds": 60,
+        "enabled": true,
+        "source_urls": [
+          "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/Cartes/LFBO/AD_2_LFBO_GMC_01.pdf"
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              1.357854,
+              43.6234891
+            ],
+            [
+              1.3586287,
+              43.6227451
+            ],
+            [
+              1.3606773,
+              43.6238705
+            ],
+            [
+              1.3599026,
+              43.6246145
+            ],
+            [
+              1.357854,
+              43.6234891
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "zone_id": "vendee",
+        "zone_name": "Vend\u00e9e",
+        "site_id": "toulouse",
+        "zone_category": "apron",
+        "confidence": "experimental",
+        "valid_from": "2026-10-01",
+        "valid_until": null,
+        "minimum_dwell_seconds": 60,
+        "enabled": true,
+        "source_urls": [
+          "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/Cartes/LFBO/AD_2_LFBO_GMC_01.pdf"
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              1.3598067,
+              43.6202733
+            ],
+            [
+              1.3598047,
+              43.6175432
+            ],
+            [
+              1.3617819,
+              43.6176547
+            ],
+            [
+              1.3618705,
+              43.6201985
+            ],
+            [
+              1.3598067,
+              43.6202733
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "zone_id": "morvan",
+        "zone_name": "Morvan",
+        "site_id": "toulouse",
+        "zone_category": "apron",
+        "confidence": "experimental",
+        "valid_from": "2026-10-01",
+        "valid_until": null,
+        "minimum_dwell_seconds": 60,
+        "enabled": true,
+        "source_urls": [
+          "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/Cartes/LFBO/AD_2_LFBO_GMC_01.pdf"
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              1.36289,
+              43.6200958
+            ],
+            [
+              1.3629588,
+              43.6169367
+            ],
+            [
+              1.364861,
+              43.6166562
+            ],
+            [
+              1.3647664,
+              43.61984
+            ],
+            [
+              1.36289,
+              43.6200958
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "zone_id": "landes",
+        "zone_name": "Landes",
+        "site_id": "toulouse",
+        "zone_category": "apron",
+        "confidence": "experimental",
+        "valid_from": "2026-10-01",
+        "valid_until": null,
+        "minimum_dwell_seconds": 60,
+        "enabled": true,
+        "source_urls": [
+          "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/Cartes/LFBO/AD_2_LFBO_GMC_01.pdf"
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              1.3597516,
+              43.6163054
+            ],
+            [
+              1.3595952,
+              43.6151669
+            ],
+            [
+              1.361933,
+              43.6150867
+            ],
+            [
+              1.3618837,
+              43.6162681
+            ],
+            [
+              1.3597516,
+              43.6163054
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "zone_id": "blagnac_2",
+        "zone_name": "Blagnac 2",
+        "site_id": "toulouse",
+        "zone_category": "control",
+        "confidence": "experimental",
+        "valid_from": "2026-10-01",
+        "valid_until": null,
+        "minimum_dwell_seconds": 60,
+        "enabled": true,
+        "source_urls": [
+          "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/Cartes/LFBO/AD_2_LFBO_GMC_01.pdf"
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              1.3669396,
+              43.6324959
+            ],
+            [
+              1.3692636,
+              43.6302638
+            ],
+            [
+              1.3703562,
+              43.630864
+            ],
+            [
+              1.3680322,
+              43.6330961
+            ],
+            [
+              1.3669396,
+              43.6324959
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}
