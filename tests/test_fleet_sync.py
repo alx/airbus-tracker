@@ -1,0 +1,136 @@
+import gzip
+import json
+import os
+from datetime import date
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import polars as pl
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts/processing"))
+import aircraft_probability as model
+import fleet_sync as fleet
+
+DS = "2026-12-09"
+RELEASE = {"preferred_pod": "prod", "pods": {"prod": {"total_bytes": 100}}}
+
+
+def fake_parse(parser, raw, stage, code, radius, ds):
+    daily, points = fleet.paths(stage, ds)
+    pl.DataFrame(dict(icao=["a"], date=[ds], actype=["AT76"],
+                      registration=["F-WWAB"])).write_parquet(daily)
+    pl.DataFrame(dict(icao=["a"]*2, registration=["F-WWAB"]*2, actype=["AT76"]*2,
+                      callsign=["EVX"]*2, lat=[43.63]*2, lon=[1.35]*2, source=["adsb_icao"]*2,
+                      stale=[False]*2, ts_utc=[0, 60], dist_km=[1, 2], on_ground=[True, False],
+                      alt_ft=[None, 1100], vrate_fpm=[None, 600], gs_kt=[20, 120])).write_parquet(points)
+    return daily, points
+
+
+class Sync(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        guard = patch.object(fleet, "check_space")
+        guard.start()
+        self.addCleanup(guard.stop)
+        mock = patch.multiple(fleet, DATA=self.root, STORE=self.root / "assembly",
+                              MANIFESTS=self.root / "manifests")
+        mock.start()
+        self.addCleanup(mock.stop)
+        fleet.STORE.mkdir()
+        self.sites = {key: (fleet.STORE / key / "daily", radius)
+                      for key, (_, radius) in fleet.targets().items()}
+
+    def test_one_download_resume_and_revision(self):
+        self.assertEqual(len(self.sites), 13)
+        with patch.object(fleet, "download", return_value=self.root) as get, \
+                patch.object(fleet, "parse", side_effect=fake_parse):
+            fleet.process(DS, RELEASE, self.sites, self.sites, None)
+            self.assertEqual(get.call_count, 1)
+            self.assertFalse(fleet.pending(DS, RELEASE, self.sites))
+            row = json.loads(fleet.marker("LFBO", DS).read_text())
+            self.assertEqual(row["type_matches"][0]["registration"], "F-WWAB")
+            fleet.paths(self.sites["KRNT"][0], DS)[1].unlink()
+            self.assertEqual(fleet.pending(DS, RELEASE, self.sites), ["KRNT"])
+            newer = dict(RELEASE, pods={"prod": {"total_bytes": 105}})
+            self.assertEqual(len(fleet.pending(DS, newer, self.sites)), 13)
+
+    def test_parser_error_is_not_complete(self):
+        with patch.object(fleet, "download", return_value=self.root), \
+                patch.object(fleet, "parse", side_effect=ValueError("truncated")):
+            with self.assertRaises(ValueError):
+                fleet.process(DS, RELEASE, ["EDHI"], self.sites, None)
+        self.assertFalse(fleet.marker("EDHI", DS).exists())
+
+    def test_legacy_and_late_release(self):
+        fake_parse(None, None, self.root, "LFBO", 30, DS)
+        sites = {"LFBO": (self.root, 30)}
+        with patch.object(fleet, "download") as get:
+            fleet.process(DS, RELEASE, sites, sites, None)
+            get.assert_not_called()
+        late = dict(RELEASE, pods={"prod": {"published_at": "2027-01-03"}})
+        days = {"2026-11-01": RELEASE, "2026-11-02": RELEASE, DS: late,
+                "2027-01-02": RELEASE}
+        selected = fleet.queue(days, self.sites, True, date(2027, 1, 4))
+        self.assertEqual([x[0] for x in selected], ["2027-01-02", DS, "2026-11-02"])
+
+    def test_inventory_rollover_and_pod_selection(self):
+        for year, ds in [(2026, "2026-12-31"), (2027, "2027-01-02")]:
+            fleet.write(fleet.MANIFESTS / fleet.inventory_name(year),
+                        {"days": {ds: RELEASE, f"{year}-01-01": {"pods": {"staging": {}}}}})
+        self.assertEqual(list(fleet.inventory(date(2026, 12, 31), date(2027, 1, 3))),
+                         ["2026-12-31", "2027-01-02"])
+
+    def test_private_model_requires_unambiguous_registration(self):
+        ref = self.root / "reference/phils/deliveries.json"
+        fleet.write(ref, dict(coverage={"from": DS, "to": DS}, generated_at=DS,
+                              first_flights=[dict(site="toulouse", msn="123", text="ATR 72-600",
+                                                  date=DS, test_registration="F-WWAB")],
+                              deliveries=[]))
+        def address(hexes):
+            matches = [dict(programme="ATR 72", registration="F-WWAB", hex=h) for h in hexes]
+            fleet.write(fleet.marker("LFBO", DS), dict(pod="prod", type_matches=matches))
+            model.refresh(self.root, fleet.STORE, date(2026, 12, 10))
+            report = json.loads((fleet.STORE / "probabilities.json").read_text())["reports"][0]
+            return report["aircraft"][0]["hex"]
+        self.assertEqual(address(["a"]), "a")
+        self.assertIsNone(address(["a", "b"]))
+
+    @unittest.skipUnless(os.getenv("FLEET_TEST_PARSER"), "Rust integration job")
+    def test_real_parser(self):
+        parser = Path(os.environ["FLEET_TEST_PARSER"]).resolve()
+        raw = self.root / "raw"
+        raw.mkdir()
+        trace = dict(icao="38933b", r="F-WWAB", t="AT76", timestamp=1796795800,
+                     trace=[[32,43.63,1.35,"ground",0,230,0,None,None,"adsb_icao",None,None,None,None],
+                            [70,43.63,1.35,1200,150,90,0,1200,None,"adsb_icao",None,None,None,None]])
+        (raw / "trace_full_38933b.json").write_bytes(gzip.compress(json.dumps(trace).encode()))
+        with patch.object(fleet, "download", return_value=raw):
+            fleet.process(DS, RELEASE, self.sites, self.sites, parser)
+        self.assertFalse(fleet.pending(DS, RELEASE, self.sites))
+        self.assertEqual(json.loads(fleet.marker("LFBO", DS).read_text())["departures"], 1)
+        self.assertEqual(json.loads(fleet.marker("EDHI", DS).read_text())["rows"], 0)
+
+
+class Probability(unittest.TestCase):
+    def test_maturity_and_evidence(self):
+        def event(msn, day):
+            return dict(site="LFBO", msn=str(msn), text="ATR 72-600", date=day,
+                        test_registration="F-WWAB")
+        doc = dict(coverage={"from": "2026-09-01", "to": "2026-11-30"},
+                   generated_at="2026-12-01",
+                   first_flights=[event(i, "2026-09-01") for i in range(10)]
+                   + [event(11, "2026-11-20"), event(12, "2026-11-01")],
+                   deliveries=[event(i, "2026-09-20") for i in range(5)]
+                   + [event(11, "2026-12-03")])
+        def result(address):
+            report = model.score(doc, date(2026, 11, 30), {}, lambda *args: address)
+            return next(x for x in report["aircraft"] if x["msn"] == "11")
+        self.assertEqual(result("a")["peers"], 10)
+        self.assertEqual(result("a")["probability_30d"], 0.5)
+        self.assertIsNone(result(None)["probability_30d"])
+        self.assertIsNone(model.estimate(5, [3] + [None]*9)["probability_30d"])

@@ -126,3 +126,13 @@ bd prime                # Refresh Beads context
 
 **Architecture in one line:** issues live in a local Dolt DB; sync uses `refs/dolt/data` on your git remote; `.beads/issues.jsonl` is a passive export. See https://github.com/gastownhall/beads/blob/main/docs/core-concepts/sync-concepts.md for details and anti-patterns.
 <!-- END BEADS CODEX SETUP -->
+
+## Airframe Flow publisher handoff
+
+For the six-phase adsb.lol re-ingestion mission, read
+[the publisher runbook](docs/fleet-reingest.md). The machine readiness signal
+is the successful output of `make fleet-ready` after discovery on the publisher.
+A merged PR or successful CI alone does not establish host readiness.
+Use the fleet commands for this mission. The old single-site backfill cannot
+fill the multi-manufacturer queue. Include the verification report and the
+probability support counts in the mission result.

@@ -71,6 +71,22 @@ done
 SITE_PY="$ROOT/.venv/bin/python3"
 [[ -x "$SITE_PY" ]] || SITE_PY="$PY"
 
+# The full publisher checkout uses the assembly registry. Keep the legacy
+# inventory path for standalone deployments without the processing package.
+if [[ -d scripts/processing || -f config/assembly.json ]]; then
+    fleet_args=(--daily)
+    if [[ "$DRY" == "0" ]]; then
+        if pgrep -f '^([^ ]*/)?bash [^ ]*(backfill|reparse)[.]sh( |$)' >/dev/null 2>&1; then
+            log "a backfill or reparse is running; refusing to race it"
+            exit 3
+        fi
+        fleet_args+=(--apply)
+    fi
+    if ! "$SITE_PY" scripts/processing/fleet_sync.py "${fleet_args[@]}" 2>&1 | tee -a "$LOG"; then
+        log "fleet sync failed; stopping before build and publication"
+        exit 1
+    fi
+else
 missing_list() {
     "$SITE_PY" - "$optional_year" "${years[@]}" <<'PYEOF'
 import json
@@ -145,6 +161,8 @@ else
     fi
 fi
 
+fi
+
 if [[ "$DRY" == "1" ]]; then
     log "dry-run: would run make tiers + make validate (+ deploy)"
     log "daily-update done (dry-run)"
@@ -157,6 +175,15 @@ if ! make tiers >>"$LOG" 2>&1; then
     exit 1
 fi
 log "tiers built: dist/public + dist/subscriber"
+
+# The tier build refreshes the dated reference feed. Score against that
+# snapshot and keep aircraft-level estimates outside both publication trees.
+if [[ -f config/assembly.json ]]; then
+    if ! "$SITE_PY" scripts/processing/aircraft_probability.py >>"$LOG" 2>&1; then
+        log "aircraft probability refresh failed"
+        exit 1
+    fi
+fi
 
 # --- 5. validate (integrity + no-leak gate) ------------------------------------
 if ! make validate >>"$LOG" 2>&1; then
