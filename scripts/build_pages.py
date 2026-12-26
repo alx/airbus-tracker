@@ -3,8 +3,8 @@
 The rolling release asset (``toulouse-airbus-monitoring.tar.gz``) is a
 pre-built multi-site bundle produced by ``make tier-public``: the portal at its
 root plus one subfolder per site (``toulouse/``, ``mirabel/``, ``mobile/``).
-Its internal links are root-relative (``/airbus-tracker/...``), so they resolve
-correctly under the Pages project path ``https://alx.github.io/airbus-tracker/``
+Its internal links are root-relative (``/airframe-flow/...``), so they resolve
+correctly under the Pages project path ``https://alx.github.io/airframe-flow/``
 -- the repo name *is* the subpath, exactly as on girard-davila.net.
 
 So this builder only unpacks the bundle into ``dist/pages/``; there is no Hugo

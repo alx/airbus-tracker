@@ -55,7 +55,7 @@ RELEASES = [
      "/espace-presse/publications/en-2025-evolution-du-trafic-contrastee-selon-les-destinations"),
 ]
 
-UA = "toulouse-airbus-tracker/1.0 (research; contact via project repository)"
+UA = "toulouse-airframe-flow/1.0 (research; contact via project repository)"
 
 
 def now_iso() -> str:

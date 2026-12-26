@@ -13,8 +13,8 @@
 # step someone has to remember.
 #
 # TWO consumers read this asset and serve TWO Pages sites, so BOTH must be
-# dispatched: alx/girard-davila.net (deploy.yml -> public/airbus-tracker/)
-# and alx/airbus-tracker (pages.yml/build_pages.py -> GitHub Pages). The
+# dispatched: alx/girard-davila.net (deploy.yml -> public/airframe-flow/)
+# and alx/airframe-flow (pages.yml/build_pages.py -> GitHub Pages). The
 # tracker's own 05:37 schedule is a backstop, not a guarantee - a scheduled
 # run can be skipped by the provider, which left github.io a day behind
 # gd.net on 2026-12-22.
@@ -24,7 +24,7 @@
 #   SRC_BUILD              build to publish (default $ROOT/dist/public)
 #   TOULOUSE_RELEASE_TAG   rolling release tag (default toulouse-build)
 #   DEPLOY_WORKFLOW        workflow name to dispatch (default "Deploy to GitHub Pages")
-#   TRACKER_REPO           second consumer repo (default alx/airbus-tracker)
+#   TRACKER_REPO           second consumer repo (default alx/airframe-flow)
 #   TRACKER_WORKFLOW       its workflow name (default "Deploy LFBO tracker")
 #   NO_DEPLOY=1            upload only, skip the deploy dispatches
 #   DEPLOY_TIMEOUT         seconds to wait for each deploy (default 600)
@@ -33,7 +33,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(dirname "$HERE")"
 REPO="${GIRARD_REPO:-alx/girard-davila.net}"
-TRACKER_REPO="${TRACKER_REPO:-alx/airbus-tracker}"
+TRACKER_REPO="${TRACKER_REPO:-alx/airframe-flow}"
 SRC="${SRC_BUILD:-$ROOT/dist/public}"
 TAG="${TOULOUSE_RELEASE_TAG:-toulouse-build}"
 WORKFLOW="${DEPLOY_WORKFLOW:-Deploy to GitHub Pages}"

@@ -467,7 +467,10 @@ impl.Bind(ref.component("archive_discovery")) {
 }
 
 impl.Bind(ref.component("ingest")) {
-    owns = [impl.glob("scripts/processing/ingest_day.py")]
+    owns = [
+        impl.glob("scripts/processing/ingest_day.py"),
+        impl.glob("scripts/processing/fleet_sync.py"),
+    ]
 }
 
 impl.Bind(ref.component("trace_parser")) {
@@ -496,6 +499,11 @@ impl.Bind(ref.component("industrial")) {
         impl.glob("scripts/processing/flight_legs.py"),
         impl.glob("scripts/processing/delivery_conversion.py"),
         impl.glob("scripts/processing/lfbo_inventory.py"),
+        impl.glob("scripts/processing/assembly.py"),
+        impl.glob("scripts/processing/aircraft_probability.py"),
+        impl.glob("scripts/processing/audit_lfbo_ground.py"),
+        impl.glob("scripts/processing/outlook.py"),
+        impl.glob("scripts/processing/scorecard.py"),
     ]
 }
 

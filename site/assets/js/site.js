@@ -9,10 +9,10 @@
   "use strict";
 
   // Subpath-aware data root: SITE_BASE is injected by head.html from the
-  // Hugo baseURL path ("/" in dev, "/airbus-tracker/" in prod).
+  // Hugo baseURL path ("/" in dev, "/airframe-flow/" in prod).
   var DATA = (window.SITE_BASE || "/") + "data/";
   // Subpath-aware in-site URL resolver. SITE_BASE is "/" in dev and
-  // "/airbus-tracker/" in prod; strip any leading slash on the
+  // "/airframe-flow/" in prod; strip any leading slash on the
   // input so both "/aircraft/" and "aircraft/" resolve under BASE.
   var BASE = window.SITE_BASE || "/";
   // Site identity, injected by head.html from config/sites.yaml. Falls back to

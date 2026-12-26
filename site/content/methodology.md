@@ -172,16 +172,16 @@ Two different dates must not be confused:
 
 ### Verifying what a public host actually serves
 
-Both public hosts — [www.girard-davila.net/airbus-tracker/](https://www.girard-davila.net/airbus-tracker/)
-and [alx.github.io/airbus-tracker/](https://alx.github.io/airbus-tracker/) —
+Both public hosts — [www.girard-davila.net/airframe-flow/](https://www.girard-davila.net/airframe-flow/)
+and [alx.github.io/airframe-flow/](https://alx.github.io/airframe-flow/) —
 serve the same rolling bundle. For any site:
 
 1. **Edition and provenance:** fetch
-   `<host>/airbus-tracker/<site>/data/release.json`. It records the tier,
+   `<host>/airframe-flow/<site>/data/release.json`. It records the tier,
    release id, build time, code commit, coverage statistics, and a SHA-256
    for every published file.
 2. **Cutoff compliance:** the newest date in
-   `<host>/airbus-tracker/<site>/data/daily.json` must be strictly older than
+   `<host>/airframe-flow/<site>/data/daily.json` must be strictly older than
    the cutoff for that build's date.
 3. **Coverage:** `data_quality` in the release metadata (days processed,
    coverage percentage) must match the site's expected span.

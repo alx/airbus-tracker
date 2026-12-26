@@ -12,8 +12,8 @@ single data artifact consumed by **two public hosts**:
 
 | Consumer | Repository | What it does with the asset |
 |---|---|---|
-| `www.girard-davila.net/airbus-tracker/` | `alx/girard-davila.net` `.github/workflows/deploy.yml` | downloads the asset, extracts it to `public/airbus-tracker/`, deploys |
-| `alx.github.io/airbus-tracker/` | `alx/airbus-tracker` `.github/workflows/pages.yml` | downloads the asset, runs `scripts/build_pages.py`, which unpacks it to `dist/pages/` and deploys |
+| `www.girard-davila.net/airframe-flow/` | `alx/girard-davila.net` `.github/workflows/deploy.yml` | downloads the asset, extracts it to `public/airframe-flow/`, deploys |
+| `alx.github.io/airframe-flow/` | `alx/airframe-flow` `.github/workflows/pages.yml` | downloads the asset, runs `scripts/build_pages.py`, which unpacks it to `dist/pages/` and deploys |
 
 The publisher is `scripts/daily_update.sh` (step 6). It currently uploads
 **`dist/subscriber`** — the full-data tier — as the rolling asset, with the

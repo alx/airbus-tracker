@@ -44,7 +44,7 @@ OUT = OUT_DIR / "fleetnews.json"
 CACHE = OUT_DIR / "_cache"
 
 BASE = "https://philsairlinefleetnews.co.uk"
-UA = "Mozilla/5.0 (X11; Linux x86_64) airbus-tracker reference extractor"
+UA = "Mozilla/5.0 (X11; Linux x86_64) airframe-flow reference extractor"
 
 # Month archives to mine for post URLs (the site only lists Sep-2026 onward).
 MONTHS = ["2026/09", "2026/10", "2026/11", "2026/12"]

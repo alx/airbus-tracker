@@ -69,7 +69,7 @@ production comparisons and forecasts.
 Use `python scripts/processing/assembly.py --phase 1 --date 2026-12-09`
 or replace the date option with `--probe`. Phase selection restricts type matches
 to the named manufacturer. Reception and departure totals describe all traffic.
-Existing site URLs remain stable under /airbus-tracker/ during the Airframe Flow rename.
+Site URLs are served under /airframe-flow/; /airbus-tracker/ redirects to the new paths.
 
 | Phase | Manufacturer | Airports |
 |---|---|---|
