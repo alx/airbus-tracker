@@ -47,7 +47,9 @@ class Sync(unittest.TestCase):
                       for key, (_, radius) in fleet.targets().items()}
 
     def test_one_download_resume_and_revision(self):
-        self.assertEqual(len(self.sites), 13)
+        self.assertEqual(len(self.sites), 8)
+        self.assertEqual(sorted(fleet.disabled()),
+                         ["UHKD", "UIIR", "UWKG", "ZBTJ", "ZSPD"])
         with patch.object(fleet, "download", return_value=self.root) as get, \
                 patch.object(fleet, "parse", side_effect=fake_parse):
             fleet.process(DS, RELEASE, self.sites, self.sites, None)
@@ -58,7 +60,7 @@ class Sync(unittest.TestCase):
             fleet.paths(self.sites["KRNT"][0], DS)[1].unlink()
             self.assertEqual(fleet.pending(DS, RELEASE, self.sites), ["KRNT"])
             newer = dict(RELEASE, pods={"prod": {"total_bytes": 105}})
-            self.assertEqual(len(fleet.pending(DS, newer, self.sites)), 13)
+            self.assertEqual(len(fleet.pending(DS, newer, self.sites)), len(self.sites))
 
     def test_parallel_resume_after_one_failure(self):
         from threading import Barrier
