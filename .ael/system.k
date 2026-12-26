@@ -500,6 +500,7 @@ impl.Bind(ref.component("industrial")) {
         impl.glob("scripts/processing/delivery_conversion.py"),
         impl.glob("scripts/processing/lfbo_inventory.py"),
         impl.glob("scripts/processing/assembly.py"),
+        impl.glob("scripts/processing/industrial_scope.py"),
         impl.glob("scripts/processing/aircraft_probability.py"),
         impl.glob("scripts/processing/audit_lfbo_ground.py"),
         impl.glob("scripts/processing/outlook.py"),
