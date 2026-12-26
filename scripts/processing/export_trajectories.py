@@ -12,6 +12,7 @@ stride cap of MAX_PTS points. GeoJSON coordinates are [lon, lat].
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import sys
@@ -113,11 +114,97 @@ def ground_tracks(points, start, lat, lon):
         yield kept + [track[-1]]
 
 
+def build_day(con, pf, date, cat):
+    cols = ("icao", "registration", "actype", "callsign", "ts_utc",
+            "lat", "lon", "on_ground", "new_leg", "stale")
+    start = datetime.fromisoformat(date).replace(tzinfo=UTC).timestamp()
+    fields = con.read_parquet(str(pf)).columns
+    stale = "stale" if "stale" in fields else "false"
+    rows = con.execute(
+        "SELECT icao, registration, actype, callsign, ts_utc, lat, lon, "
+        f"on_ground, new_leg, {stale} FROM read_parquet(?) ORDER BY icao, ts_utc",
+        [str(pf)]).fetchall()
+
+    by_ac = defaultdict(list)
+    for r in rows:
+        by_ac[r[0]].append(dict(zip(cols, r, strict=True)))
+
+    feats = []
+    ground = []
+    for icao, pts in by_ac.items():
+        segs, cur, prev = [], [], None
+        for p in pts:
+            if cur and (p["new_leg"] or (prev is not None and p["ts_utc"] - prev > GAP_S)):
+                segs.append(cur)
+                cur = []
+            cur.append(p)
+            prev = p["ts_utc"]
+        if cur:
+            segs.append(cur)
+
+        ccat, cconf = cat.get(icao, ("other", "UNKNOWN"))
+        paths = list(ground_tracks(pts, start, _SITE.lat, _SITE.lon))
+        if paths:
+            ground.append({
+                "icao": icao, "category": ccat,
+                "registration": pts[0]["registration"], "actype": pts[0]["actype"],
+                "paths": paths,
+            })
+        for seg in segs:
+            simp = stride(simplify([(p["lat"], p["lon"]) for p in seg], TOL_DEG), MAX_PTS)
+            if len(simp) < 2:
+                continue
+            dist = sum(haversine_km(simp[i][0], simp[i][1], simp[i + 1][0], simp[i + 1][1])
+                       for i in range(len(simp) - 1))
+            feats.append({
+                "type": "Feature",
+                "geometry": {"type": "LineString",
+                             "coordinates": [[lo, la] for la, lo in simp]},
+                "properties": {
+                    "icao": icao,
+                    "registration": seg[0]["registration"],
+                    "actype": seg[0]["actype"],
+                    "callsign": seg[0]["callsign"],
+                    "category": ccat, "confidence": cconf,
+                    "start_ts": seg[0]["ts_utc"], "end_ts": seg[-1]["ts_utc"],
+                    "points": len(seg), "distance_km": round(dist, 2),
+                    "on_ground": bool(seg[0]["on_ground"]),
+                },
+            })
+
+    return {"type": "FeatureCollection", "features": feats, "ground": ground}, len(rows)
+
+
+def digest(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def reuse_geometry(dest, record, source, cat):
+    """Reuse only verified geometry. Labels always come from this tier."""
+    if not isinstance(record, dict) or record.get("source") != source:
+        return None
+    try:
+        raw = dest.read_bytes()
+        if hashlib.sha256(raw).hexdigest() != record["output"]:
+            return None
+        doc = json.loads(raw)
+        for feature in doc["features"]:
+            props = feature["properties"]
+            props["category"], props["confidence"] = cat.get(props["icao"], ("other", "UNKNOWN"))
+        for track in doc["ground"]:
+            track["category"] = cat.get(track["icao"], ("other", "UNKNOWN"))[0]
+        return doc, int(record["points"])
+    except (OSError, KeyError, TypeError, ValueError):
+        return None
+
+
 def main():
     # Lazy import: duckdb is only needed to read the point tier; keeping it out
     # of module scope lets the pure helpers be unit-tested without duckdb present.
     import duckdb  # pyright: ignore[reportMissingImports]
     ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--reuse", action="store_true", help="reuse verified historical map geometry")
     ap.add_argument("--daily-dir", default=str(_SITE.derived / "daily"))
     ap.add_argument("--registry", default=str(_SITE.derived / "aircraft" / "registry.parquet"))
     ap.add_argument("--out-dir", default=str(_SITE.static_data / "maps"))
@@ -147,77 +234,55 @@ def main():
         print("no point-tier files; run ingest first", file=sys.stderr)
         return 1
 
-    cols = ("icao", "registration", "actype", "callsign", "ts_utc",
-            "lat", "lon", "on_ground", "new_leg", "stale")
     index = {"generated_by": "export_trajectories.py", "days": []}
     total_pts = total_trk = 0
 
+    manifest = _SITE.manifests / "trajectory-cache.json"
+    previous = {}
+    version = []
+    records = {}
+    reused = 0
+    if args.reuse:
+        try:
+            saved = json.loads(manifest.read_text())
+            if isinstance(saved, dict):
+                previous = saved
+        except (OSError, ValueError):
+            pass
+        version = [digest(Path(__file__)), _SITE.id, _SITE.lat, _SITE.lon, duckdb.__version__]
+
     for pf in point_files:
         date = pf.name[: -len(".points.parquet")]
-        start = datetime.fromisoformat(date).replace(tzinfo=UTC).timestamp()
-        fields = con.read_parquet(str(pf)).columns
-        stale = "stale" if "stale" in fields else "false"
-        rows = con.execute(
-            "SELECT icao, registration, actype, callsign, ts_utc, lat, lon, "
-            f"on_ground, new_leg, {stale} FROM read_parquet(?) ORDER BY icao, ts_utc",
-            [str(pf)]).fetchall()
-
-        by_ac = defaultdict(list)
-        for r in rows:
-            by_ac[r[0]].append(dict(zip(cols, r, strict=True)))
-
-        feats = []
-        ground = []
-        for icao, pts in by_ac.items():
-            segs, cur, prev = [], [], None
-            for p in pts:
-                if cur and (p["new_leg"] or (prev is not None and p["ts_utc"] - prev > GAP_S)):
-                    segs.append(cur)
-                    cur = []
-                cur.append(p)
-                prev = p["ts_utc"]
-            if cur:
-                segs.append(cur)
-
-            ccat, cconf = cat.get(icao, ("other", "UNKNOWN"))
-            paths = list(ground_tracks(pts, start, _SITE.lat, _SITE.lon))
-            if paths:
-                ground.append({
-                    "icao": icao, "category": ccat,
-                    "registration": pts[0]["registration"], "actype": pts[0]["actype"],
-                    "paths": paths,
-                })
-            for seg in segs:
-                simp = stride(simplify([(p["lat"], p["lon"]) for p in seg], TOL_DEG), MAX_PTS)
-                if len(simp) < 2:
-                    continue
-                dist = sum(haversine_km(simp[i][0], simp[i][1], simp[i + 1][0], simp[i + 1][1])
-                           for i in range(len(simp) - 1))
-                feats.append({
-                    "type": "Feature",
-                    "geometry": {"type": "LineString",
-                                 "coordinates": [[lo, la] for la, lo in simp]},
-                    "properties": {
-                        "icao": icao,
-                        "registration": seg[0]["registration"],
-                        "actype": seg[0]["actype"],
-                        "callsign": seg[0]["callsign"],
-                        "category": ccat, "confidence": cconf,
-                        "start_ts": seg[0]["ts_utc"], "end_ts": seg[-1]["ts_utc"],
-                        "points": len(seg), "distance_km": round(dist, 2),
-                        "on_ground": bool(seg[0]["on_ground"]),
-                    },
-                })
-
         dest = out / f"{date}.geojson"
-        dest.write_text(json.dumps({"type": "FeatureCollection", "features": feats,
-                                    "ground": ground}, separators=(",", ":")))
+        cached = None
+        source = []
+        if args.reuse:
+            source = [*version, date, digest(pf)]
+            cached = reuse_geometry(dest, previous.get(date), source, cat)
+        if cached is None:
+            doc, count = build_day(con, pf, date, cat)
+        else:
+            doc, count = cached
+            reused += 1
+        feats = doc["features"]
+        raw = json.dumps(doc, separators=(",", ":")).encode()
+        checksum = hashlib.sha256(raw).hexdigest()
+        if cached is None or checksum != previous[date]["output"]:
+            dest.write_bytes(raw)
+        if args.reuse:
+            records[date] = {"source": source, "output": checksum, "points": count}
         size = dest.stat().st_size
         index["days"].append({"date": date, "tracks": len(feats), "bytes": size})
-        total_pts += len(rows)
+        total_pts += count
         total_trk += len(feats)
-        print(f"{date}: {len(rows):>7} pts -> {len(feats):>5} tracks ({size // 1024} KiB)")
+        print(f"{date}: {count:>7} pts -> {len(feats):>5} tracks ({size // 1024} KiB)")
 
+    if args.reuse:
+        manifest.parent.mkdir(parents=True, exist_ok=True)
+        tmp = manifest.with_suffix(".tmp")
+        tmp.write_text(json.dumps(records))
+        tmp.replace(manifest)
+        print(f"Reused geometry for {reused}/{len(point_files)} days")
     (out / "index.json").write_text(json.dumps(index, indent=2))
     print(f"\n{len(index['days'])} day files: {total_pts} pts -> {total_trk} tracks "
           f"-> {out}/index.json")
