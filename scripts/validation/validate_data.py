@@ -20,7 +20,7 @@ import argparse
 import json
 import re
 import sys
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -432,8 +432,19 @@ def gate_cutoff(now: datetime | None = None) -> str:
     return (now.date() - timedelta(days=RECENT_WINDOW_DAYS)).isoformat()
 
 
+def _in_withheld_window(value: str, cutoff: str) -> bool:
+    """True when ``value`` is a date in the withheld window.
+
+    The window runs from the cutoff through today UTC. Dates after today
+    cannot be archive observations (the archive is keyed on past UTC days),
+    so a forecast window or other future-dated metadata cannot leak it.
+    """
+    today = (date.fromisoformat(cutoff) + timedelta(days=RECENT_WINDOW_DAYS)).isoformat()
+    return cutoff <= value <= today
+
+
 def _scan_json(node, path: str, cutoff: str, leaks: list[str]) -> None:
-    """Walk parsed JSON; skip metadata keys, flag dates >= cutoff."""
+    """Walk parsed JSON; skip metadata keys, flag dates in the withheld window."""
     if isinstance(node, dict):
         for key, value in node.items():
             if key in META_KEYS:
@@ -449,7 +460,7 @@ def _scan_json(node, path: str, cutoff: str, leaks: list[str]) -> None:
             _scan_json(value, f"{path}[{i}]", cutoff, leaks)
     elif isinstance(node, str):
         for m in DATE_RE.finditer(node):
-            if m.group(0) >= cutoff:
+            if _in_withheld_window(m.group(0), cutoff):
                 leaks.append(f"{path}: date {m.group(0)} >= cutoff {cutoff}")
 
 
@@ -477,7 +488,7 @@ def scan_build_for_leaks(build_dir: Path, cutoff: str,
                 continue  # malformed JSON is an integrity issue, not a leak
         else:
             for m in DATE_RE.finditer(text):
-                if m.group(0) >= cutoff:
+                if _in_withheld_window(m.group(0), cutoff):
                     leaks.append(
                         f"{rel}: date {m.group(0)} >= cutoff {cutoff}")
         if len(leaks) >= max_report:
