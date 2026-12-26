@@ -66,6 +66,12 @@ class Site:
         return self.derived / "daily"
 
     @property
+    def build_daily(self) -> Path:
+        """Make builds use the filtered view. Standalone fixtures may supply raw inputs."""
+        view = self.derived / "industrial-daily"
+        return view if os.getenv("INDUSTRIAL_BUILD") == "1" or view.exists() else self.daily
+
+    @property
     def legs(self) -> Path:
         return self.derived / "legs"
 

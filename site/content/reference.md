@@ -90,35 +90,6 @@ Other machine-readable reference files:
   read rather than trusted
 - [`sources.yaml`]({{< relurl "/data/reference/sources.yaml" >}}) — the known source document per financial year
 
-## Airport traffic (published, not measured)
-
-{{< param "airportName" >}} publishes its own traffic figures. They are reproduced here as
-**context only**. They are not a measurement by this site and are deliberately
-kept away from every observed indicator.
-
-| Period | Passengers | Commercial movements |
-|---|---|---|
-| 2026 Q1 | 1,689,291 | 14,659 |
-| 2026 Q2 | 2,132,814 | 16,845 |
-| 2026 Q3 | 2,015,286 | 15,549 |
-| 2025 (annual) | 7,621,409 | not reported |
-
-**These numbers are not comparable with anything else on this site.** The airport
-counts every commercial movement. This project counts ADS-B-equipped aircraft
-inside a 30 km circle, on days that carry a reconstructed origin and destination.
-Different quantity, different source, different denominator.
-
-Do not subtract one from the other, and do not read a difference as a coverage
-gap. A reader comparing 15,549 airport movements with a few thousand observed legs
-would conclude this dataset is far less complete than it is: the two counts are
-not measuring the same event.
-
-Only {{< param "siteName" >}} is covered here. Peer Airbus sites publish no reachable
-machine-readable traffic data: Hamburg and AENA returned 404, the French open-data
-portal holds no aviation-traffic datasets, and the DGAC traffic pages returned
-404. The source is French; the original sentence is retained with each extracted
-figure in the machine-readable file.
-
 ## FAL deliveries and first flights (trade press)
 
 Phil's Airline Fleet News, a daily fleet bulletin, records customer
@@ -145,7 +116,6 @@ site, and not comparable with the ADS-B series above.**
 | Airbus SE annual financial statements 2025 (audited) | Revenue, EBIT, deliveries, backlog | 14 December 2026 |
 | Airbus orders and deliveries, November 2026 workbook | Per-aircraft delivery rows and annual totals | 14 December 2026 |
 | Airbus production rates statements | Published target rates above | 14 December 2026 |
-| {{< param "airportName" >}} press releases | Airport traffic figures above | 14 December 2026 |
 
 Figures are reproduced from Airbus's own publications. Where this project has
 parsed a source, the parsing script and its extracted values are included in the

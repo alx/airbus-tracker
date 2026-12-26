@@ -1,6 +1,6 @@
 ---
 date: 2026-12-09
-title: "Airport map"
+title: "Industrial aircraft map"
 description: "Explore aircraft movements and facility roles at Toulouse, Mobile and Mirabel."
 dashboard: map
 ---
@@ -20,7 +20,7 @@ reflect missing reception.
 
 **Flight overview** retains simplified daily trajectories and 5 km and 30 km
 rings. Blue indicates candidate tests, amber indicates Beluga logistics and grey
-indicates other traffic.
+indicates other industrial candidates.
 
 ### Facility references
 

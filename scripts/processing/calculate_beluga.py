@@ -24,7 +24,7 @@ from tiering import add_tier_args, is_public_date, resolve_cutoff
 ROOT = Path(__file__).resolve().parents[2]
 from siteconfig import active_site  # site-scoped data paths
 _SITE = active_site()
-DAILY_DIR = _SITE.derived / "daily"
+DAILY_DIR = _SITE.build_daily
 REGISTRY = _SITE.derived / "aircraft" / "registry.parquet"
 OUT = _SITE.static_data / "beluga_tracking.json"
 

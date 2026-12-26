@@ -144,13 +144,14 @@ def compute(daily_dir: Path, registry_path: Path,
                 new_app[d].add(icao)
             prev = d
 
-    daily: dict[str, dict] = {}
-    for row in rows:
-        rec = dict(zip(cols, row, strict=True))
-        d = rec["date"]
-        cat, _conf, identity, _reg_type = cat_map.get(
-            rec["icao"], ("other", "UNKNOWN", "other_unknown", None))
-        bucket = daily.setdefault(d, {
+    # Only count an empty date when filtering removed real observations.
+    # An empty upstream file must still reach the integrity gap checks.
+    covered = set(obs_day for days in obs.values() for obs_day in days)
+    for ds in date_set - covered:
+        if "scope_zero" in pl.read_parquet_schema(daily_dir / f"{ds}.parquet"):
+            covered.add(ds)
+    daily: dict[str, dict] = {
+        d: {
             "date": d,
             "unique_aircraft": set(),
             "airbus_candidates": set(),
@@ -159,7 +160,14 @@ def compute(daily_dir: Path, registry_path: Path,
             "total_points": 0,
             "local_points": 0,
             "ground_aircraft": set(),
-        })
+        } for d in covered
+    }
+    for row in rows:
+        rec = dict(zip(cols, row, strict=True))
+        d = rec["date"]
+        cat, _conf, identity, _reg_type = cat_map.get(
+            rec["icao"], ("other", "UNKNOWN", "other_unknown", None))
+        bucket = daily[d]
         bucket["unique_aircraft"].add(rec["icao"])
         bucket["total_points"] += rec["points"] or 0
         bucket["local_points"] += rec["local_points"] or 0
@@ -240,7 +248,7 @@ def compute(daily_dir: Path, registry_path: Path,
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--daily-dir", default=str(_SITE.derived / "daily"))
+    ap.add_argument("--daily-dir", default=str(_SITE.build_daily))
     ap.add_argument("--registry", default=str(
         _SITE.derived / "aircraft" / "registry.parquet"))
     ap.add_argument("--out-dir", default=str(_SITE.derived))

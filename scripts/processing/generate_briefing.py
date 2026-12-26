@@ -59,7 +59,6 @@ def build(days: int) -> tuple[str, dict]:
     daily = load("daily.json", {})
     anomalies = load("anomalies.json", {"anomalies": []})
     routes = load("routes.json", {})
-    background = load("background.json", {})
     itineraries = load("itineraries.json", {"aircraft": []})
     beluga = load("beluga_tracking.json", {})
 
@@ -99,7 +98,6 @@ def build(days: int) -> tuple[str, dict]:
 
     # Airbus industrial links observed.
     site_links = routes.get("airbus_site_links") or []
-    tls_conn = routes.get("toulouse_connections") or []
 
     payload = {
         "generated_at": now_iso(),
@@ -122,8 +120,6 @@ def build(days: int) -> tuple[str, dict]:
         ],
         "airbus_site_links": site_links[:5],
         "beluga_aircraft": beluga.get("n_beluga"),
-        "toulouse_top_connections": tls_conn[:5],
-        "background": background.get("window"),
     }
 
     # --- Markdown briefing --------------------------------------------
@@ -206,21 +202,6 @@ def build(days: int) -> tuple[str, dict]:
         L.append("No movement between Toulouse and another Airbus industrial site "
                  "was observed in the processed data.")
     L.append("")
-    if tls_conn:
-        top = ", ".join(f"{c['airport']} ({c['count']})" for c in tls_conn[:5])
-        L.append(f"Most frequent Toulouse connections: {top}.")
-        L.append("")
-
-    if payload["background"]:
-        bg = payload["background"]
-        L.append("## Context")
-        L.append("")
-        L.append(f"Airbus-related aircraft were {bg.get('airbus_share_pct')}% of all "
-                 f"aircraft observed across the whole processed window. This is an "
-                 f"observed-data ratio, not an official airport traffic share: the "
-                 f"denominator depends on ADS-B coverage.")
-        L.append("")
-
     industrial_data = load("industrial.json", {})
     if industrial_data.get("as_of") == hi:
         payload["pipeline"] = industrial_data["briefing"]

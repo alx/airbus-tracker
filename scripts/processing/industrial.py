@@ -122,7 +122,7 @@ def signals(series):
         ]
         if len(prev) < 6:
             continue
-        for key in ("tests", "inbound", "entrants", "exits", "background"):
+        for key in ("tests", "inbound", "entrants", "exits"):
             values = [x[key] for x in prev]
             mid = median(values)
             mad = median(abs(x - mid) for x in values)
@@ -133,8 +133,6 @@ def signals(series):
                         "measure": key,
                         "value": r[key],
                         "baseline": mid,
-                        "background": r["background"],
-                        "background_baseline": median(x["background"] for x in prev),
                     }
                 )
     # Weekly changes remove fixed weekday effects and reduce trend confounding.
@@ -215,7 +213,6 @@ def analyze(coverage, by_day, history, refs=(), context=None):
             "exits": 0,
             "returns": 0,
             "inbound": 0,
-            "background": 0,
             "disrupted": bool(ctx.get("closure") or ctx.get("adverse_weather")),
         }
         baseline = all(
@@ -247,8 +244,6 @@ def analyze(coverage, by_day, history, refs=(), context=None):
                     inbound[key] = visit
                     visits.append(visit)
                 continue
-            if identity != TEST:
-                r["background"] += 1
             evidence = [
                 m
                 for m in meta[key]
@@ -344,7 +339,6 @@ def analyze(coverage, by_day, history, refs=(), context=None):
                 "exits",
                 "returns",
                 "inbound",
-                "background",
                 "active",
                 "aged",
                 "inactive",

@@ -15,7 +15,7 @@ The GitHub Pages build publishes two files derived from the adsb.lol summaries.
 - [Current briefing (JSON)]({{< relurl "data/economic-brief.json" >}}) includes the weekly series, comparison periods, aircraft types and changing ICAO addresses. The latest week is compared with the median of the previous 12 weeks when at least eight are complete.
 
 An aircraft-day is one address observed on one UTC date for a given measure.
-The area count includes aircraft on the ground. A percentage change uses the
+The industrial airframe count includes ground observations. A percentage change uses the
 earlier total as its denominator and is withheld when that total is zero.
 The default comparison is 28 days when possible, otherwise seven.
 

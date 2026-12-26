@@ -101,10 +101,6 @@ def build_indicators(daily: list[dict], monthly: list[dict],
     test_candidates = [r for r in registry
                        if _act(r) in ("candidate_test_flight",
                                       "test_candidate")]
-    # Industrial activity = seen flying industrial sorties. Ordinary commercial
-    # traffic and parked presence are counted separately, never folded in.
-    ordinary = [r for r in registry
-                if _act(r) == "ordinary_commercial_operation"]
     presence_only = [r for r in registry if _act(r) == "local_presence"]
 
     # Cumulative movements across the processed window.
@@ -128,9 +124,9 @@ def build_indicators(daily: list[dict], monthly: list[dict],
             "coverage_note": coverage_note,
         },
         "cards": [
-            {"key": "unique_aircraft", "label": "Unique aircraft observed",
+            {"key": "unique_aircraft", "label": "Industrial airframes observed",
              "value": unique_aircraft,
-             "note": "distinct ICAO hex in the processed archive"},
+             "note": "distinct addresses with industrial evidence"},
             {"key": "airbus_candidates", "label": "Aircraft with industrial activity",
              "value": len(candidates),
              "note": "seen on candidate test flights or Beluga logistics "
@@ -150,9 +146,6 @@ def build_indicators(daily: list[dict], monthly: list[dict],
             "test_candidate_aircraft": len(test_candidates),
             "beluga_aircraft": len(beluga),
             "candidate_movements": candidate_movements,
-            # Kept separate so ordinary traffic can never inflate the
-            # industrial figures above.
-            "ordinary_commercial_aircraft": len(ordinary),
             "presence_only_aircraft": len(presence_only),
             "coverage_pct": coverage_pct if coverage_pct is not None
             else q.get("coverage_pct", 0),
@@ -328,7 +321,7 @@ def main() -> int:
         daily = [r for r in daily if is_public_date(r.get("date"), cutoff)]
         events = [e for e in events if is_public_date(e.get("date"), cutoff)]
 
-    meta = {"tier": args.tier, "cutoff": cutoff,
+    meta = {"scope": "industrial_aircraft_days", "tier": args.tier, "cutoff": cutoff,
             "generated_at": datetime.now(UTC).replace(microsecond=0)
             .isoformat().replace("+00:00", "Z")}
 

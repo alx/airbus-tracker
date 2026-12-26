@@ -193,7 +193,7 @@ def build(cutoff, root=ROOT):
     # For the repo root the active site decides (a second airport has its own
     # derived tree); an explicit other root is a test fixture using the plain
     # root-relative layout.
-    source = (_SITE.derived / "daily") if root == ROOT else (root / "data/derived/daily")
+    source = (_SITE.build_daily) if root == ROOT else (root / "data/derived/daily")
     files = daily_files(source, cutoff)
     rules = load_rules(root / "config/classification_rules.yaml")
     families = {r["code"]: r["family"] for r in rules["airbus_types"]}
@@ -211,11 +211,15 @@ def build(cutoff, root=ROOT):
                 if df.height and "unavailable" not in df["boundaries"]
                 else "unavailable"
             )
+        # A filtered day can be empty even with full source coverage.
+        for value in ("full", "summary", "unavailable"):
+            if "scope_coverage_" + value in df.columns:
+                level = value
         coverage[path.stem] = level
         for r in df.sort("icao").iter_rows(named=True):
             if r["date"] != path.stem:
                 raise ValueError(f"archive date mismatch in {path}")
-            r["callsigns"] = [r["callsign"]] if r.get("callsign") else []
+            r["callsigns"] = (r.get("callsigns") or "").split("|") + [r.get("callsign") or ""]
             classification = classify(r, rules)
             r.update(
                 identity=classification["identity"],
