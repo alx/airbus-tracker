@@ -43,3 +43,12 @@ class AssemblyTest(unittest.TestCase):
         result = audit(AIRPORTS["LFBO"], pl.DataFrame(rows[::-1]))
         self.assertEqual(result["departures"], 3)
         self.assertEqual([x["manufacturer"] for x in result["type_matches"]], ["ATR", "Airbus"])
+
+    def test_expansion(self):
+        from scripts.processing.assembly import selection
+        phases = [selection(str(i), None) for i in range(1, 7)]
+        self.assertEqual(phases[0], {"LFBO": "ATR"})
+        self.assertEqual(set(phases[-1]), {"UIIR", "UHKD", "UWKG"})
+        for phase in phases:
+            for code, maker in phase.items():
+                self.assertIn(maker, AIRPORTS[code]["lines"])

@@ -6,14 +6,14 @@
         <path d="M8 29 16 20 33 4 12 19Z" fill="#789eef"/>
       </svg>
       {{ if .Site.Params.portal }}
-      <strong>Airbus Monitoring</strong>
+      <strong>Airframe Flow</strong>
       {{ else }}
       <strong>{{ .Site.Params.siteName }}</strong>
       {{ end }}
     </a>
     {{ if not .Site.Params.portal }}
     {{/* The Location links to the site root (above); this links to the portal. */}}
-    <a class="brand-portal" href="{{ .Site.Params.portalPath | relURL }}">Airbus Monitoring</a>
+    <a class="brand-portal" href="{{ .Site.Params.portalPath | relURL }}">Airframe Flow</a>
     {{ end }}
     <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
     {{ if .Site.Params.portal }}

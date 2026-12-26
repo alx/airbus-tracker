@@ -51,6 +51,12 @@ def probe(codes):
             print(json.dumps(dict(airport=code, **snapshot(site, json.load(response)))), flush=True)
 
 
+def selection(phase, airports):
+    if phase:
+        return REGISTRY["phases"][phase]
+    return dict.fromkeys(airports or AIRPORTS)
+
+
 def audit(site, points, day=None):
     """One UTC day. Count distinct addresses with a local ground-to-climb sequence."""
     import polars as pl
@@ -111,12 +117,17 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--probe", action="store_true")
     mode.add_argument("--date", type=date.fromisoformat)
-    parser.add_argument("--airport", action="append", choices=sorted(AIRPORTS))
+    scope = parser.add_mutually_exclusive_group()
+    scope.add_argument("--phase", choices=sorted(REGISTRY["phases"]))
+    scope.add_argument("--airport", action="append", choices=sorted(AIRPORTS))
     args = parser.parse_args()
-    codes = args.airport or list(AIRPORTS)
+    codes = selection(args.phase, args.airport)
     if args.probe:
         probe(codes)
     else:
-        for code in codes:
-            print(json.dumps(dict(airport=code, date=str(args.date),
-                                  **archive(code, args.date))), flush=True)
+        for code, maker in codes.items():
+            row = archive(code, args.date)
+            if maker:
+                row["type_matches"] = [x for x in row["type_matches"] if x["manufacturer"] == maker]
+            print(json.dumps(dict(airport=code, date=str(args.date), phase=args.phase,
+                                  manufacturer=maker, **row)), flush=True)
