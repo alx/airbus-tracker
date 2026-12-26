@@ -1,23 +1,35 @@
 ---
 date: 2026-12-09
-title: "Map"
-description: "Interactive geographic view of aircraft activity around the airport."
+title: "Airport map"
+description: "Explore aircraft movements and facility roles at Toulouse, Mobile and Mirabel."
 dashboard: map
 ---
 
-The map plots aircraft trajectories exported from the point tier — one
-simplified GeoJSON track set per archive day. Use the **day selector** to move
-between processed days and the **category checkboxes** to filter the traffic.
+### Reading the ground tracks
 
-- **Test candidates** (blue) and **Beluga** (amber) are shown by default — the
-  industrial-flow signals. **Airbus types** and **other** aircraft are off by
-  default to keep the view legible; enable them for the full picture.
-- The 5 km and 30 km observation zones around {{< param "airportName" >}} ({{< param "icao" >}}) are drawn
-  as circles. Click any track for its registration, type, callsign, category,
-  point count and distance.
+Select a date and an aircraft, or tap a track. **Play fixes** advances one displayed
+position at a time. The clock shows archive time in UTC. Playback skips gaps and
+does not represent actual speed. The red marker shows the selected position.
 
-Each track is Douglas-Peucker simplified (~40 m tolerance) and capped per
-flight, so the browser loads a few hundred kilobytes per day instead of the raw
-point tier. These are ADS-B-derived tracks, not official flight data; the
-simplification drops sub-40 m detail and is meant for visualising movement
-patterns, not surveying.
+The ground layer uses ADS-B surface reports within 5 km of {{< param "airportName" >}}.
+A segment needs at least two fixes. The exporter separates flights, airborne
+intervals, conflicting timestamps, large jumps and gaps over 60 seconds. It drops
+stale fixes when that flag is available and thins closely spaced observations.
+A track can represent taxiing, towing or a stationary aircraft. Blank areas can
+reflect missing reception.
+
+**Flight overview** retains simplified daily trajectories and 5 km and 30 km
+rings. Blue indicates candidate tests, amber indicates Beluga logistics and grey
+indicates other traffic.
+
+### Facility references
+
+Numbered pins locate approximate campuses or apron areas. Select a facility for
+its role and location source. Multiple hangars can share a campus marker.
+Proximity alone cannot establish an assembly milestone, engine test or delivery.
+
+- **Toulouse** · [French SIA ground chart](https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/Cartes/LFBO/AD_2_LFBO_GMC_01.pdf)
+- **Mobile Downtown at Brookley** · [Airbus assembly site](https://www.airbus.com/en/newsroom/press-releases/2020-10-airbus-delivers-its-first-us-assembled-a220-from-mobile-alabama)
+- **Mirabel** · [Airbus Canada and Airbus Atlantic campus map](https://aeroemploi.ca/evenements/comment-se-rendre-a-la-journee-portes-ouvertes-d-airbus-atlantique-canada)
+
+For historical research only. Unsuitable for navigation or operational use.
