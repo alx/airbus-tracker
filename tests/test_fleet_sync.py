@@ -60,6 +60,72 @@ class Sync(unittest.TestCase):
             newer = dict(RELEASE, pods={"prod": {"total_bytes": 105}})
             self.assertEqual(len(fleet.pending(DS, newer, self.sites)), 13)
 
+    def test_parallel_resume_after_one_failure(self):
+        from threading import Barrier
+        barrier = Barrier(2, timeout=5)
+        sites = {code: self.sites[code] for code in ("EDHI", "KRNT", "KCHS")}
+
+        def concurrent(parser, raw, stage, code, radius, ds):
+            self.assertEqual(stage.name, code)
+            barrier.wait()
+            if code == "KRNT":
+                raise ValueError("truncated")
+            return fake_parse(parser, raw, stage, code, radius, ds)
+
+        with patch.object(fleet, "download", return_value=self.root) as get, \
+                patch.object(fleet, "parse", side_effect=concurrent):
+            with self.assertRaisesRegex(ValueError, "truncated"):
+                fleet.process(DS, RELEASE, sites, sites, None, workers=2)
+            get.assert_called_once()
+        gaps = fleet.pending(DS, RELEASE, sites)
+        self.assertEqual(gaps, ["KRNT", "KCHS"])
+        self.assertFalse(list(fleet.STORE.glob("stage-*")))
+        with patch.object(fleet, "download", return_value=self.root), \
+                patch.object(fleet, "parse", side_effect=fake_parse):
+            fleet.process(DS, RELEASE, gaps, sites, None, workers=2)
+        self.assertFalse(fleet.pending(DS, RELEASE, sites))
+
+    def test_timer_windows(self):
+        from datetime import datetime, timezone
+        def fits(h, m, samples=()):
+            return fleet.window_open(datetime(2026, 12, 9, h, m, tzinfo=timezone.utc), samples)
+        self.assertTrue(fits(4, 25))
+        self.assertFalse(fits(4, 26))
+        self.assertFalse(fits(5, 0))
+        self.assertTrue(fits(5, 2))
+        self.assertFalse(fits(12, 30, [900]))
+        self.assertTrue(fits(12, 30, [900] * 3))
+        self.assertFalse(fits(12, 30, [900] * 8 + [1800] * 2))
+        self.assertFalse(fits(13, 1))
+        self.assertTrue(fits(23, 59))
+
+    def test_loop_releases_lock_and_stops(self):
+        import fcntl
+        sites = {"EDHI": self.sites["EDHI"]}
+        releases = {DS: RELEASE, "2026-12-08": RELEASE}
+        fleet.MANIFESTS.mkdir()
+        checks = []
+
+        def available(*args):
+            with (fleet.MANIFESTS / "backfill.lock").open("a") as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            checks.append(True)
+            return True
+
+        with patch.object(fleet, "targets", return_value=sites), \
+                patch.object(fleet, "window_open", side_effect=available), \
+                patch.object(fleet.subprocess, "run") as probe, \
+                patch.object(fleet, "inventory", return_value=releases), \
+                patch.object(fleet.ingest_day, "_parser_path"), \
+                patch.object(fleet, "download", return_value=self.root) as get, \
+                patch.object(fleet, "parse", side_effect=fake_parse), \
+                patch.object(sys, "argv", ["fleet_sync.py", "--apply", "--loop"]):
+            probe.return_value.returncode = 1
+            fleet.main()
+        self.assertEqual(len(checks), 2)
+        self.assertEqual(get.call_count, 2)
+        self.assertEqual(json.loads((fleet.STORE / "sync.json").read_text())["outstanding"], {})
+
     def test_download_accepts_rejected_non_trace_members(self):
         # The archive ships ~51 members outside traces/ and acas/; extraction
         # rejects them by design and the day is still complete (status ready).
@@ -147,7 +213,7 @@ class Sync(unittest.TestCase):
                             [70,43.63,1.35,1200,150,90,0,1200,None,"adsb_icao",None,None,None,None]])
         (raw / "trace_full_38933b.json").write_bytes(gzip.compress(json.dumps(trace).encode()))
         with patch.object(fleet, "download", return_value=raw):
-            fleet.process(DS, RELEASE, self.sites, self.sites, parser)
+            fleet.process(DS, RELEASE, self.sites, self.sites, parser, workers=2)
         self.assertFalse(fleet.pending(DS, RELEASE, self.sites))
         self.assertEqual(json.loads(fleet.marker("LFBO", DS).read_text())["departures"], 1)
         self.assertEqual(json.loads(fleet.marker("EDHI", DS).read_text())["rows"], 0)
