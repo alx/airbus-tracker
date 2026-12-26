@@ -196,3 +196,10 @@ python scripts/build_pages.py toulouse-airbus-monitoring.tar.gz
 
 The published site is in `dist/pages/`. Check that directory under the
 `/airbus-tracker/` prefix when previewing locally.
+
+## Multi-manufacturer research preview
+
+The [assembly airport guide](docs/assembly.md) covers Airbus, ATR, Boeing,
+COMAC and Embraer. Use `python scripts/processing/assembly.py --probe` for a
+dated reception check. The experimental archive audit is separate from the
+published Airbus metrics and does not change the default download or build scope.

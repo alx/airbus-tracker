@@ -60,6 +60,27 @@
     </nav>
   </section>
   {{ end }}
+  <section id="assembly" aria-labelledby="assembly-heading">
+    <h2 id="assembly-heading">Final assembly airports</h2>
+    <p>Research preview · 26 December 2026 UTC. These short
+      <a href="https://www.adsb.lol/docs/open-data/coverage">adsb.lol</a>
+      samples show local reception from any aircraft. They cannot establish
+      continuous coverage or confirm a first flight. Only the Airbus sites above
+      contribute to published indicators.</p>
+    <dl>
+      {{ range hugo.Data.portal.assembly }}
+      <dt><strong>{{ .icao }} · {{ .name }}</strong></dt>
+      <dd>
+        {{ range $maker, $lines := .lines }}
+          <div>{{ $maker }} · {{ delimit $lines ", " }}</div>
+        {{ end }}
+        <small>{{ if .ground }}Ground signal{{ if .low }} and low flight{{ end }}
+        {{ else if .low }}Low flight only{{ else }}Inconclusive{{ end }}
+        · {{ .samples }} {{ if eq .samples 1 }}sample{{ else }}samples{{ end }}</small>
+      </dd>
+      {{ end }}
+    </dl>
+  </section>
 </div>
 {{ partial "cta-newsletter.html" . }}
 {{ end }}

@@ -99,7 +99,18 @@ def main() -> int:
         })
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps({"sites": sites}, indent=2) + "\n")
+    registry = json.loads((ROOT / "config/assembly.json").read_text())
+    samples = json.loads((ROOT / "docs/assembly-samples.json").read_text())
+    assembly = []
+    for code, airport in registry["airports"].items():
+        observations = samples.get(code, [])
+        assembly.append({
+            "icao": code, "name": airport["name"], "lines": airport["lines"],
+            "ground": any(row["ground"] for row in observations),
+            "low": any(row["low"] for row in observations),
+            "samples": len(observations),
+        })
+    OUT.write_text(json.dumps({"sites": sites, "assembly": assembly}, indent=2) + "\n")
 
     # Hugo params for the portal build: the same chrome as the sites, but a
     # portal nav and the portal's own data dir.
