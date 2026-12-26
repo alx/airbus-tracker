@@ -252,8 +252,10 @@ def main():
     write(STORE / "sync.json", dict(start=str(args.start), end=str(args.end), airports=list(sites),
                                     releases=len(releases), outstanding=outstanding))
     print("Remaining release dates:", len(outstanding))
-    import aircraft_probability
-    aircraft_probability.refresh(DATA, STORE, today)
+    # The scheduled publisher refreshes reference labels inside make tiers.
+    if not args.daily:
+        import aircraft_probability
+        aircraft_probability.refresh(DATA, STORE, today)
 
 
 if __name__ == "__main__":

@@ -78,6 +78,28 @@ class Sync(unittest.TestCase):
         selected = fleet.queue(days, self.sites, True, date(2027, 1, 4))
         self.assertEqual([x[0] for x in selected], ["2027-01-02", DS, "2026-11-02"])
 
+    def test_inventory_rollover_and_pod_selection(self):
+        for year, ds in [(2026, "2026-12-31"), (2027, "2027-01-02")]:
+            fleet.write(fleet.MANIFESTS / fleet.inventory_name(year),
+                        {"days": {ds: RELEASE, f"{year}-01-01": {"pods": {"staging": {}}}}})
+        self.assertEqual(list(fleet.inventory(date(2026, 12, 31), date(2027, 1, 3))),
+                         ["2026-12-31", "2027-01-02"])
+
+    def test_private_model_requires_unambiguous_registration(self):
+        ref = self.root / "reference/phils/deliveries.json"
+        fleet.write(ref, dict(coverage={"from": DS, "to": DS}, generated_at=DS,
+                              first_flights=[dict(site="toulouse", msn="123", text="ATR 72-600",
+                                                  date=DS, test_registration="F-WWAB")],
+                              deliveries=[]))
+        def address(hexes):
+            matches = [dict(programme="ATR 72", registration="F-WWAB", hex=h) for h in hexes]
+            fleet.write(fleet.marker("LFBO", DS), dict(pod="prod", type_matches=matches))
+            model.refresh(self.root, fleet.STORE, date(2026, 12, 10))
+            report = json.loads((fleet.STORE / "probabilities.json").read_text())["reports"][0]
+            return report["aircraft"][0]["hex"]
+        self.assertEqual(address(["a"]), "a")
+        self.assertIsNone(address(["a", "b"]))
+
     @unittest.skipUnless(os.getenv("FLEET_TEST_PARSER"), "Rust integration job")
     def test_real_parser(self):
         parser = Path(os.environ["FLEET_TEST_PARSER"]).resolve()

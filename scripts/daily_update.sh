@@ -176,6 +176,15 @@ if ! make tiers >>"$LOG" 2>&1; then
 fi
 log "tiers built: dist/public + dist/subscriber"
 
+# The tier build refreshes the dated reference feed. Score against that
+# snapshot and keep aircraft-level estimates outside both publication trees.
+if [[ -f config/assembly.json ]]; then
+    if ! "$SITE_PY" scripts/processing/aircraft_probability.py >>"$LOG" 2>&1; then
+        log "aircraft probability refresh failed"
+        exit 1
+    fi
+fi
+
 # --- 5. validate (integrity + no-leak gate) ------------------------------------
 if ! make validate >>"$LOG" 2>&1; then
     log "make validate FAILED (integrity or no-leak gate); dist kept for inspection"

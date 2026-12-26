@@ -97,3 +97,13 @@ def refresh(data, store, today):
     tmp = output.with_suffix(".tmp")
     tmp.write_text(json.dumps(dict(model="age-cohort-v1", run=str(today), reports=reports), indent=2))
     tmp.replace(output)
+
+
+if __name__ == "__main__":
+    from datetime import datetime, timezone
+    import fcntl
+
+    data = siteconfig.ROOT / "data"
+    with (data / "manifests/backfill.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        refresh(data, data / "assembly", datetime.now(timezone.utc).date())
