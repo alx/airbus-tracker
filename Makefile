@@ -193,12 +193,16 @@ clean:
 # Airframe Flow publisher commands. Historical runs never publish.
 FLEET := $(PY) scripts/processing/fleet_sync.py
 FLEET_RANGE = $(if $(FROM),--from $(FROM)) $(if $(TO),--to $(TO))
-.PHONY: fleet-ready fleet-backfill fleet-verify
+WORKERS ?= 2
+.PHONY: fleet-ready fleet-backfill fleet-loop fleet-verify
 fleet-ready:
 	$(FLEET) $(FLEET_RANGE) --preflight
 
 fleet-backfill:
-	$(FLEET) $(FLEET_RANGE) --apply $(if $(LIMIT),--limit $(LIMIT))
+	$(FLEET) $(FLEET_RANGE) --apply --workers $(WORKERS) $(if $(LIMIT),--limit $(LIMIT))
+
+fleet-loop:
+	$(FLEET) $(FLEET_RANGE) --apply --loop --workers $(WORKERS)
 
 fleet-verify:
 	$(FLEET) $(FLEET_RANGE) --verify

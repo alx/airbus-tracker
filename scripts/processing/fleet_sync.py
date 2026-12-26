@@ -3,11 +3,15 @@ import argparse
 import fcntl
 import hashlib
 import json
+import math
 import os
 import shutil
 import subprocess
 import sys
 import tempfile
+import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from contextlib import ExitStack
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -164,38 +168,101 @@ def check_space(ds, row):
     return need
 
 
-def process(ds, row, codes, sites, parser):
+def process(ds, row, codes, sites, parser, workers=1):
     check_space(ds, row)
+
+    def checkpoint(code, stats, adopted):
+        folder, radius = sites[code]
+        write(marker(code, ds), dict(signature=signature(code, radius, row), date=ds, airport=code,
+                                     sizes=[p.stat().st_size for p in paths(folder, ds)], adopted=adopted,
+                                     pod=row["preferred_pod"], anomaly=row.get("anomaly"), **stats))
+        print(ds, code, stats["rows"], "points", flush=True)
+
+    missing = []
+    for code in codes:
+        folder, _ = sites[code]
+        pair = paths(folder, ds)
+        # Only adopt existing legacy tiers after decoding both files.
+        if (not marker(code, ds).exists() and not folder.is_relative_to(STORE)
+                and all(p.is_file() for p in pair)):
+            try:
+                stats = validate(pair, code, ds)
+            except (ValueError, OSError, pl.exceptions.PolarsError):
+                pass
+            else:
+                checkpoint(code, stats, True)
+                continue
+        missing.append(code)
+    if not missing:
+        return
+
     with tempfile.TemporaryDirectory(dir=STORE, prefix=f"stage-{ds}-") as work:
         tmp = Path(work)
-        raw = None
-        for code in codes:
-            folder, radius = sites[code]
-            pair = paths(folder, ds)
-            record = marker(code, ds)
-            # Adopt legacy tiers only after decoding both files. Experimental
-            # 10 km scans cannot stand in for the new 30 km research areas.
-            stats: dict[str, Any] | None = None
-            if (not record.exists() and not folder.is_relative_to(STORE)
-                    and all(p.is_file() for p in pair)):
-                try:
-                    stats = validate(pair, code, ds)
-                except (ValueError, OSError, pl.exceptions.PolarsError):
-                    pass
-            adopted = stats is not None
-            if not adopted:
-                if raw is None:
-                    raw = download(tmp, ds, row)
-                staged = parse(parser, raw, tmp, code, radius, ds)
-                stats = validate(staged, code, ds)
-                folder.mkdir(parents=True, exist_ok=True)
-                for src, dst in zip(reversed(staged), reversed(pair)):
-                    src.replace(dst)
-            assert stats is not None
-            write(record, dict(signature=signature(code, radius, row), date=ds, airport=code,
-                               sizes=[p.stat().st_size for p in pair], adopted=adopted,
-                               pod=row["preferred_pod"], anomaly=row.get("anomaly"), **stats))
-            print(ds, code, stats["rows"], "points", flush=True)
+        raw = download(tmp, ds, row)
+
+        def parse_airport(code):
+            stage = tmp / code
+            stage.mkdir()
+            return parse(parser, raw, stage, code, sites[code][1], ds)
+
+        # Only parser subprocesses overlap. Keep Polars validation and commits
+        # serial to bound peak memory. Drain successful siblings on failure.
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            for i in range(0, len(missing), workers):
+                batch = {pool.submit(parse_airport, c): c for c in missing[i:i + workers]}
+                error = None
+                for future in as_completed(batch):
+                    code = batch[future]
+                    folder, _ = sites[code]
+                    try:
+                        staged = future.result()
+                        stats = validate(staged, code, ds)
+                    except Exception as exc:
+                        error = exc
+                        continue
+                    folder.mkdir(parents=True, exist_ok=True)
+                    for src, dst in zip(reversed(staged), reversed(paths(folder, ds))):
+                        src.replace(dst)
+                    checkpoint(code, stats, False)
+                if error is not None:
+                    raise error
+
+
+def window_open(now, samples):
+    # UTC timer schedule. Reserve eight minutes before and two after each fire.
+    fires = [now.replace(hour=h, minute=0, second=0, microsecond=0) for h in (5, 13)]
+    if any(0 <= (now - fire).total_seconds() < 120 for fire in fires):
+        return False
+    upcoming = next((f for f in fires if f > now), fires[0] + timedelta(days=1))
+    estimate = 27 * 60
+    if samples:
+        p90 = sorted(samples)[math.ceil(0.9 * len(samples)) - 1]
+        estimate = max(estimate if len(samples) < 3 else 15 * 60, p90)
+    return (upcoming - now).total_seconds() >= estimate + 8 * 60
+
+
+def run_loop(args):
+    samples = []
+    while True:
+        now = datetime.now(timezone.utc)
+        if not window_open(now, samples) or subprocess.run(
+                ["pgrep", "-f", r"daily_update\.sh"], check=False).returncode != 1:
+            time.sleep(60)
+            continue
+        started = time.monotonic()
+        try:
+            with ExitStack() as stack:
+                remaining = run_once(args, now.date(), stack)
+        except SystemExit as exc:
+            if exc.code != 3:
+                raise
+            time.sleep(30)
+            continue
+        elapsed = time.monotonic() - started
+        print(now.isoformat(), f"day elapsed={elapsed:.1f}s remaining={remaining}", flush=True)
+        if not remaining:
+            return
+        samples = (samples + [elapsed])[-20:]
 
 
 def main():
@@ -205,6 +272,8 @@ def main():
     ap.add_argument("--to", dest="end", type=date.fromisoformat, default=today-timedelta(days=1))
     ap.add_argument("--limit", type=int)
     ap.add_argument("--daily", action="store_true")
+    ap.add_argument("--workers", type=int, choices=range(1, 5), default=1)
+    ap.add_argument("--loop", action="store_true", help="run one date per lock between daily updates")
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument("--apply", action="store_true")
     mode.add_argument("--preflight", action="store_true")
@@ -214,10 +283,21 @@ def main():
         ap.error("choose completed UTC dates and a positive limit")
     if args.daily:
         args.start = date(max(today.year-1, 2026), 1, 1)
+    if args.loop:
+        if not args.apply or args.daily or args.limit is not None:
+            ap.error("--loop requires --apply without --daily or --limit")
+        args.limit = 1
+        run_loop(args)
+        return
+    with ExitStack() as stack:
+        run_once(args, today, stack)
+
+
+def run_once(args, today, stack):
     sites = targets()
     if args.apply or args.preflight:
         STORE.mkdir(parents=True, exist_ok=True)
-        lock = (MANIFESTS / "backfill.lock").open("a")
+        lock = stack.enter_context((MANIFESTS / "backfill.lock").open("a"))
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
@@ -258,7 +338,7 @@ def main():
     if selected:
         parser = ingest_day._parser_path(ROOT, print)
         for ds, codes in selected:
-            process(ds, releases[ds], codes, sites, parser)
+            process(ds, releases[ds], codes, sites, parser, args.workers)
             if pending(ds, releases[ds], sites):
                 raise RuntimeError(f"{ds}: incomplete after parse")
     outstanding = {ds: gaps for ds, row in releases.items() if (gaps := pending(ds, row, sites))}
@@ -269,6 +349,7 @@ def main():
     if not args.daily:
         import aircraft_probability
         aircraft_probability.refresh(DATA, STORE, today)
+    return len(outstanding)
 
 
 if __name__ == "__main__":
