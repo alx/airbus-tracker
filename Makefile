@@ -189,3 +189,16 @@ verify-analytics: venv
 
 clean:
 	rm -rf $(SITE_DIR)/public $(SITE_DIR)/resources
+
+# Airframe Flow publisher commands. Historical runs never publish.
+FLEET := $(PY) scripts/processing/fleet_sync.py
+FLEET_RANGE = $(if $(FROM),--from $(FROM)) $(if $(TO),--to $(TO))
+.PHONY: fleet-ready fleet-backfill fleet-verify
+fleet-ready:
+	$(FLEET) $(FLEET_RANGE) --preflight
+
+fleet-backfill:
+	$(FLEET) $(FLEET_RANGE) --apply $(if $(LIMIT),--limit $(LIMIT))
+
+fleet-verify:
+	$(FLEET) $(FLEET_RANGE) --verify

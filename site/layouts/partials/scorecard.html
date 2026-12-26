@@ -1,0 +1,39 @@
+{{ define "partials/delivery-rows.html" }}
+<p>{{ .start }} to {{ .end }} · Gap = reported minus expected</p>
+<table>
+<thead><tr><th>Scope</th><th>Expected</th><th>Reported</th><th>Gap</th></tr></thead>
+<tbody>{{ range .rows }}
+<tr><th scope="row">{{ .maker }} · {{ title .site }}</th><td>{{ .expected }}</td>
+{{ if eq .actual nil }}<td>Pending</td><td>—</td>{{ else }}<td>{{ .actual }}</td><td>{{ .gap }}</td>{{ end }}</tr>
+{{ end }}</tbody></table>
+{{ end }}
+{{ with hugo.Data.portal.scorecard }}
+<section id="monitor" aria-labelledby="monitor-title">
+<h2 id="monitor-title">Delivery monitor</h2>
+<p>Expected pace spreads annual guidance evenly across the year. Each row uses its own reporting date.</p>
+<div style="overflow-x:auto">
+<table>
+<thead><tr><th>Manufacturer</th><th>Through</th><th>Annual goal</th><th>Expected YTD</th><th>Delivered</th><th>Gap</th><th>Still needed</th></tr></thead>
+<tbody>{{ range .pace }}
+<tr><th scope="row"><a href="{{ .source }}">{{ .maker }}</a></th><td>{{ .through }}</td>
+<td>{{ with .target }}{{ delimit (uniq .) " to " }}{{ else }}—{{ end }}</td>
+<td>{{ with .expected }}{{ delimit (uniq .) " to " }}{{ else }}—{{ end }}</td>
+<td>{{ .actual }}</td><td>{{ with .gap }}{{ delimit (uniq .) " to " }}{{ else }}—{{ end }}</td>
+<td>{{ with .remaining }}{{ delimit (uniq .) " to " }}{{ else }}—{{ end }}</td></tr>
+{{ end }}</tbody></table>
+<p class="note">A dash indicates missing guidance. Negative gaps indicate deliveries below a linear pace. Seasonal peaks can close a gap.</p>
+{{ with .activity }}
+<h3>Reported activity · {{ (index . 0).start }} to {{ (index . 0).end }}</h3>
+<table><thead><tr><th>Assembly site</th><th>First flights</th><th>Deliveries</th></tr></thead>
+<tbody>{{ range . }}<tr><th scope="row">{{ title .site }} · {{ .maker }}</th><td>{{ .first }}</td><td>{{ .delivered }}</td></tr>{{ end }}</tbody></table>
+<p class="note">Trade reports from <a href="https://philsairlinefleetnews.co.uk/">Phil’s Airline Fleet News</a>. Deliveries may include aircraft flown earlier. Subtracting these columns cannot measure inventory.</p>
+{{ end }}
+<h3>30-day forecasts against reported deliveries</h3>
+<p>Pending until the full window has matching reports. Worldwide totals and local reports overlap.</p>
+{{ range first 1 .issues }}{{ partial "delivery-rows.html" . }}{{ end }}
+{{ range after 1 .issues }}<details><summary>{{ .start }} to {{ .end }}</summary>{{ partial "delivery-rows.html" . }}</details>{{ end }}
+{{ with .replay }}<h3>Historical simulation</h3>
+<p>Reconstructed from current records using the preceding 60 days. Later revisions may affect this comparison.</p>
+{{ partial "delivery-rows.html" . }}{{ end }}
+</div></section>
+{{ end }}

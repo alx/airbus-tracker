@@ -115,6 +115,22 @@ touch "data/derived/daily/$1.parquet"
         stdout, _ = self.run_update("2027-01-05", "--dry-run")
         self.assertIn("no missing prod days in 2026 2027", stdout)
 
+    def test_fleet_queue_runs_even_when_published_site_exists(self):
+        self.feed(**{"2026": [self.release("2026-12-30")]})
+        processing = self.scripts / "processing"
+        processing.mkdir()
+        (processing / "fleet_sync.py").write_text("""
+import sys
+from pathlib import Path
+Path('fleet-call').write_text(' '.join(sys.argv[1:]))
+sys.exit(1 if '--apply' in sys.argv else 0)
+""")
+        self.run_update("2026-12-31", "--dry-run")
+        self.assertEqual((self.root / "fleet-call").read_text(), "--daily")
+        self.run_update("2026-12-31", expected=1)
+        self.assertEqual((self.root / "fleet-call").read_text(), "--daily --apply")
+        self.assertFalse(Path(self.env["MAKE_CALLS"]).exists())
+
     def test_weekly_mode_fails_closed_and_selects_public(self):
         self.feed(**{"2026": [self.release("2026-12-30")]})
         self.executable("scripts/publish_release.sh",

@@ -1,4 +1,4 @@
-# Toulouse Airbus Industrial Flow Tracker — Hugo configuration.
+# Airframe Flow — Hugo configuration.
 #
 # The site is fully static: every published value is read from the generated
 # JSON under static/data/ (client-side fetch). Hugo never touches DuckDB or the
@@ -10,7 +10,7 @@
 
 baseURL = "/"
 languageCode = "en-gb"
-title = "Toulouse Airbus Monitoring"
+title = "Toulouse Airframe Flow"
 timeZone = "Europe/Paris"
 
 # Data files are loaded client-side from static/data/*.json, so Hugo's own
@@ -50,4 +50,3 @@ enableGitInfo = false
   [markup.goldmark]
     [markup.goldmark.renderer]
       unsafe = true
-
