@@ -15,6 +15,7 @@ import json
 from pathlib import Path
 
 import siteconfig as sc
+import outlook
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "data" / "sites" / "portal" / "hugo-data" / "portal.json"
@@ -111,7 +112,7 @@ def main() -> int:
             "low": any(row["low"] for row in observations),
             "samples": len(observations), "phase": phases.get(code),
         })
-    OUT.write_text(json.dumps({"sites": sites, "assembly": assembly}, indent=2) + "\n")
+    OUT.write_text(json.dumps({"sites": sites, "assembly": assembly, "outlook": outlook.vintage(ROOT / "data/reference/forecasts")}, indent=2) + "\n")
 
     # Hugo params for the portal build: the same chrome as the sites, but a
     # portal nav and the portal's own data dir.
