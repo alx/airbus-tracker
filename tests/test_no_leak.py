@@ -99,6 +99,22 @@ class TestScanBuildForLeaks(unittest.TestCase):
             }))
             self.assertEqual(_v.scan_build_for_leaks(tmp, self.CUTOFF), [])
 
+    def test_future_forecast_date_is_not_a_leak(self):
+        # A forecast window can run past today; the archive has no future
+        # observations, so a date after today cannot leak the withheld window.
+        with TemporaryDirectory() as td:
+            tmp = Path(td)
+            self._write(tmp, "index.html",
+                        "<p>2026-12-27 to 2027-01-25 UTC</p>")
+            self.assertEqual(_v.scan_build_for_leaks(tmp, self.CUTOFF), [])
+
+    def test_today_is_still_a_leak(self):
+        with TemporaryDirectory() as td:
+            tmp = Path(td)
+            self._write(tmp, "daily.json",
+                        json.dumps({"dates": ["2026-12-11"]}))
+            self.assertEqual(len(_v.scan_build_for_leaks(tmp, self.CUTOFF)), 1)
+
     def test_csv_leak_detected(self):
         with TemporaryDirectory() as td:
             tmp = Path(td)
