@@ -384,3 +384,26 @@ body { font-variant-numeric: tabular-nums; }
   border: 1px solid var(--border); white-space: nowrap;
 }
 .brand-portal:hover { background: var(--bg-alt); text-decoration: none; }
+
+/* Airport map and archive replay */
+.ap-nav, .ap-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 14px 0; }
+.ap-nav a, .ap-controls button, .ap-controls select, .ap-places button {
+  appearance: auto; border: 1px solid var(--border); border-radius: 6px; background: white;
+  padding: 9px 12px; color: var(--text); font: 600 14px var(--font); cursor: pointer; max-width: 100%;
+}
+.ap-nav a[aria-current], .ap-controls button:hover { color: white; background: var(--accent); }
+.ap-controls[hidden], .ap-controls select[hidden] { display: none; }
+.ap-controls input[type=range] { flex: 1; min-width: 90px; accent-color: var(--accent); }
+.ap-controls output { font: 600 14px var(--mono); }
+.ap-places { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 8px; }
+.ap-places button { text-align: left; color: var(--accent); }
+.ap-places button:hover { background: var(--surface-2); }
+.ap-places span { display: block; font-size: 13px; font-weight: 400; color: var(--text-dim); margin-top: 5px; }
+#dashboard-map .ap-pin { border: 2px solid white; background: #102947; color: white; text-align: center;
+  font: bold 12px/20px var(--font); border-radius: 50%; box-shadow: 0 1px 5px #14223a55; }
+#dashboard-map .leaflet-tooltip { font: 600 12px var(--font); color: var(--text); }
+@media (max-width: 600px) {
+  .ap-nav { gap: 5px; }
+  .ap-nav a { font-size: 12px; padding: 8px 6px; }
+  .map-box { height: 54vh; min-height: 340px; }
+}
