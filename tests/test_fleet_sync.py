@@ -83,6 +83,19 @@ class Sync(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 fleet.download(self.root, DS, RELEASE)
 
+    def test_busy_lock_exits_3(self):
+        # A concurrent fleet run holding the lock must not crash the daily
+        # publisher: it exits 3 so the timer treats it as a quiet skip.
+        import fcntl
+        lock = self.root / "manifests" / "backfill.lock"
+        lock.parent.mkdir(parents=True, exist_ok=True)
+        with lock.open("a") as held:
+            fcntl.flock(held, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            with patch.object(sys, "argv", ["fleet_sync.py", "--preflight"]):
+                with self.assertRaises(SystemExit) as ctx:
+                    fleet.main()
+        self.assertEqual(ctx.exception.code, 3)
+
     def test_parser_error_is_not_complete(self):
         with patch.object(fleet, "download", return_value=self.root), \
                 patch.object(fleet, "parse", side_effect=ValueError("truncated")):

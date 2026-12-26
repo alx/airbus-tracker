@@ -82,7 +82,13 @@ if [[ -d scripts/processing || -f config/assembly.json ]]; then
         fi
         fleet_args+=(--apply)
     fi
-    if ! "$SITE_PY" scripts/processing/fleet_sync.py "${fleet_args[@]}" 2>&1 | tee -a "$LOG"; then
+    "$SITE_PY" scripts/processing/fleet_sync.py "${fleet_args[@]}" 2>&1 | tee -a "$LOG"
+    fleet_rc=${PIPESTATUS[0]}
+    if [[ "$fleet_rc" -eq 3 ]]; then
+        log "fleet sync busy (another backfill holds the lock); skipping this refresh"
+        exit 3
+    fi
+    if [[ "$fleet_rc" -ne 0 ]]; then
         log "fleet sync failed; stopping before build and publication"
         exit 1
     fi

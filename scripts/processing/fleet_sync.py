@@ -218,7 +218,14 @@ def main():
     if args.apply or args.preflight:
         STORE.mkdir(parents=True, exist_ok=True)
         lock = (MANIFESTS / "backfill.lock").open("a")
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            # Another fleet run holds the lock. Exit 3 so the daily publisher
+            # skips quietly and retries on the next fire (same as the legacy
+            # backfill race guard) instead of crashing.
+            print("busy: another backfill holds data/manifests/backfill.lock")
+            raise SystemExit(3)
     releases = inventory(args.start, args.end)
     if not releases:
         raise SystemExit("No eligible production releases in range")
