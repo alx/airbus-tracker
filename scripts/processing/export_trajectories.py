@@ -16,6 +16,8 @@ import json
 import math
 import sys
 from collections import defaultdict
+from datetime import UTC, datetime
+from itertools import groupby
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -76,6 +78,41 @@ def haversine_km(a, b, c, d):
     return 2 * R * math.asin(min(1.0, math.sqrt(x)))
 
 
+def ground_tracks(points, start, lat, lon):
+    """Retain timed surface fixes within 5 km. Never interpolate a lost signal."""
+    tracks = []
+    current = []
+    for _, fixes in groupby(points, key=lambda p: p["ts_utc"]):
+        p = next(fixes)
+        t, y, x = p["ts_utc"], p["lat"], p["lon"]
+        if (p["on_ground"] is not True or p.get("stale") is not False
+                or next(fixes, None) is not None
+                or None in (t, y, x) or not start <= t < start + 86400
+                or not (-90 <= y <= 90 and -180 <= x <= 180)
+                or haversine_km(lat, lon, y, x) > 5):
+            current = []
+            continue
+        if current:
+            last_x, last_y, last_t = current[-1]
+            dt = t - start - last_t
+            if (p["new_leg"] or not 0 < dt <= 60 or
+                    haversine_km(y, x, last_y, last_x) * 1000 > 30 + dt * 110):
+                current = []
+        if not current:
+            tracks.append(current)
+        current.append([round(x, 6), round(y, 6), t - start])
+    # Preserve the endpoints of stops and turns. Thin only redundant nearby fixes.
+    for track in tracks:
+        if len(track) < 2:
+            continue
+        kept = [track[0]]
+        for x, y, elapsed in track[1:-1]:
+            px, py, previous = kept[-1]
+            if elapsed - previous >= 15 or haversine_km(y, x, py, px) >= 0.015:
+                kept.append([x, y, elapsed])
+        yield kept + [track[-1]]
+
+
 def main():
     # Lazy import: duckdb is only needed to read the point tier; keeping it out
     # of module scope lets the pure helpers be unit-tested without duckdb present.
@@ -111,15 +148,18 @@ def main():
         return 1
 
     cols = ("icao", "registration", "actype", "callsign", "ts_utc",
-            "lat", "lon", "on_ground", "new_leg")
+            "lat", "lon", "on_ground", "new_leg", "stale")
     index = {"generated_by": "export_trajectories.py", "days": []}
     total_pts = total_trk = 0
 
     for pf in point_files:
         date = pf.name[: -len(".points.parquet")]
+        start = datetime.fromisoformat(date).replace(tzinfo=UTC).timestamp()
+        fields = con.read_parquet(str(pf)).columns
+        stale = "stale" if "stale" in fields else "false"
         rows = con.execute(
             "SELECT icao, registration, actype, callsign, ts_utc, lat, lon, "
-            "on_ground, new_leg FROM read_parquet(?) ORDER BY icao, ts_utc",
+            f"on_ground, new_leg, {stale} FROM read_parquet(?) ORDER BY icao, ts_utc",
             [str(pf)]).fetchall()
 
         by_ac = defaultdict(list)
@@ -127,6 +167,7 @@ def main():
             by_ac[r[0]].append(dict(zip(cols, r, strict=True)))
 
         feats = []
+        ground = []
         for icao, pts in by_ac.items():
             segs, cur, prev = [], [], None
             for p in pts:
@@ -139,6 +180,13 @@ def main():
                 segs.append(cur)
 
             ccat, cconf = cat.get(icao, ("other", "UNKNOWN"))
+            paths = list(ground_tracks(pts, start, _SITE.lat, _SITE.lon))
+            if paths:
+                ground.append({
+                    "icao": icao, "category": ccat,
+                    "registration": pts[0]["registration"], "actype": pts[0]["actype"],
+                    "paths": paths,
+                })
             for seg in segs:
                 simp = stride(simplify([(p["lat"], p["lon"]) for p in seg], TOL_DEG), MAX_PTS)
                 if len(simp) < 2:
@@ -162,7 +210,8 @@ def main():
                 })
 
         dest = out / f"{date}.geojson"
-        dest.write_text(json.dumps({"type": "FeatureCollection", "features": feats}))
+        dest.write_text(json.dumps({"type": "FeatureCollection", "features": feats,
+                                    "ground": ground}, separators=(",", ":")))
         size = dest.stat().st_size
         index["days"].append({"date": date, "tracks": len(feats), "bytes": size})
         total_pts += len(rows)
