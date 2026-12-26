@@ -224,13 +224,13 @@ def _validate_site(site, args, con) -> Report:
             f"{len(daily_files)} daily tier file(s) present",
             "no daily tier files found (run the ingest loop first)")
     if not daily_files:
-        return _finish(r)
+        return r
 
     # 2. registry
     reg_path = derived / "aircraft/registry.parquet"
     if not reg_path.exists():
         r.fail("aircraft registry missing (run classify_aircraft.py)")
-        return _finish(r)
+        return r
     reg_cols = {row[0] for row in
                 con.execute("DESCRIBE SELECT * FROM read_parquet(?)",
                             [str(reg_path)]).fetchall()}
@@ -247,7 +247,7 @@ def _validate_site(site, args, con) -> Report:
     metrics_path = derived / "daily_metrics.parquet"
     if not metrics_path.exists():
         r.fail("daily_metrics missing (run calculate_metrics.py)")
-        return _finish(r)
+        return r
     metric_dates = {row[0] for row in con.execute(
         "SELECT date FROM read_parquet(?)", [str(metrics_path)]).fetchall()}
     tier_dates = {p.stem for p in daily_files}
@@ -401,17 +401,6 @@ def main() -> int:
             print(f"  - {f}")
         return 1
     print(f"VALIDATION PASSED: {checks} check(s) across {len(sites)} site(s)")
-    return 0
-
-
-def _finish(r: Report) -> int:
-    print()
-    if r.failures:
-        print(f"VALIDATION FAILED: {len(r.failures)} of {r.checks} check(s) failed")
-        for f in r.failures:
-            print(f"  - {f}")
-        return 1
-    print(f"VALIDATION PASSED: {r.checks} check(s)")
     return 0
 
 

@@ -5,6 +5,7 @@ from datetime import date
 from pathlib import Path
 import sys
 import tempfile
+from typing import Any, cast
 import unittest
 from unittest.mock import patch
 
@@ -58,6 +59,29 @@ class Sync(unittest.TestCase):
             self.assertEqual(fleet.pending(DS, RELEASE, self.sites), ["KRNT"])
             newer = dict(RELEASE, pods={"prod": {"total_bytes": 105}})
             self.assertEqual(len(fleet.pending(DS, newer, self.sites)), 13)
+
+    def test_download_accepts_rejected_non_trace_members(self):
+        # The archive ships ~51 members outside traces/ and acas/; extraction
+        # rejects them by design and the day is still complete (status ready).
+        def fake_run(cmd, check):
+            out = Path(cmd[cmd.index("--out") + 1])
+            fleet.write(out / "manifests/downloads" / f"{DS}.json",
+                        {"status": "ready",
+                         "extract": {"files": 100, "bytes": 1, "skipped": 0,
+                                     "rejected": 51}})
+        with patch.object(fleet.subprocess, "run", side_effect=fake_run):
+            raw = fleet.download(self.root, DS, RELEASE)
+        self.assertTrue(raw.is_relative_to(self.root))
+
+    def test_download_requires_ready_manifest(self):
+        def fake_run(cmd, check):
+            out = Path(cmd[cmd.index("--out") + 1])
+            fleet.write(out / "manifests/downloads" / f"{DS}.json",
+                        {"status": "extracted",
+                         "extract": {"files": 100, "rejected": 0}})
+        with patch.object(fleet.subprocess, "run", side_effect=fake_run):
+            with self.assertRaises(RuntimeError):
+                fleet.download(self.root, DS, RELEASE)
 
     def test_parser_error_is_not_complete(self):
         with patch.object(fleet, "download", return_value=self.root), \
@@ -129,7 +153,8 @@ class Probability(unittest.TestCase):
                    + [event(11, "2026-12-03")])
         def result(address):
             report = model.score(doc, date(2026, 11, 30), {}, lambda *args: address)
-            return next(x for x in report["aircraft"] if x["msn"] == "11")
+            rows = cast(list[dict[str, Any]], report["aircraft"])
+            return next(x for x in rows if x["msn"] == "11")
         self.assertEqual(result("a")["peers"], 10)
         self.assertEqual(result("a")["probability_30d"], 0.5)
         self.assertIsNone(result(None)["probability_30d"])
