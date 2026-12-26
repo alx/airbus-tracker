@@ -721,71 +721,237 @@
 
   var MAP_COLORS = { test_candidate: "#2957bb", beluga: "#b45412", airbus_type: "#64748b", other: "#3b4a63" };
 
+  // Approximate facility references only. Never used for aircraft classification.
+  var CHART = "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/Cartes/LFBO/AD_2_LFBO_GMC_01.pdf";
+  var AIRPORTS = {
+    LFBO: { name: "Toulouse", slug: "toulouse", places: [
+      [43.65102, 1.35519, "Lagardère", "A320 family assembly apron", CHART],
+      [43.63336, 1.34981, "Ziegler", "Aircraft apron near the delivery centre", CHART],
+      [43.62516, 1.34710, "Clément Ader", "Widebody assembly campus", "https://www.airbus.com/sites/g/files/jlcbta136/files/2021-11/Welcome-on-board-France-Sites.pdf#page=4"],
+      [43.62368, 1.35927, "Bikini", "Engine run-up area", CHART],
+      [43.61892, 1.36082, "Vendée", "Saint-Martin aircraft parking", CHART],
+      [43.63168, 1.36865, "Blagnac 2", "Commercial apron", CHART]
+    ] },
+    KBFM: { name: "Mobile", slug: "mobile", places: [
+      [30.63541, -88.07128, "Airbus Mobile", "A220 and A320 family assembly campus", "https://mapcarta.com/W1253447178"],
+      [30.64335, -88.06960, "ST Engineering", "Aircraft maintenance and overhaul campus", "https://registryhound.com/epa/entity/110000780414"],
+      [30.63531, -88.07706, "Signature", "General aviation services", "https://mapcarta.com/W362683776"]
+    ] },
+    CYMX: { name: "Mirabel", slug: "mirabel", places: [
+      [45.6873, -74.0199, "Airbus Canada", "A220 final assembly campus", "https://pollution-waste.canada.ca/sradapi/v2/npri/Details/ReportPdf?language=4105&npriId=6216&reportYear=2023"],
+      [45.67531, -74.04931, "Airbus Atlantic", "Aerostructures and systems integration", "https://mapcarta.com/N6923577079"],
+      [45.67775, -74.03218, "Avianor", "Aircraft heavy maintenance", "https://mapcarta.com/W92687398"],
+      [45.67649, -74.05619, "Pratt & Whitney", "Engine assembly and flight testing", "https://mapcarta.com/W182100426"]
+    ] }
+  };
+
   function dashboardMap() {
     var host = document.getElementById("dashboard");
-    fetchJSON("maps/index.json").then(function (index) {
-      clear(host);
-      var days = index.days || [];
-      if (!days.length || typeof L === "undefined") {
-        host.appendChild(el("p", { class: "loading" }, [days.length ? "Map library not loaded." : "No trajectory data yet."]));
+    clear(host);
+    if (typeof L === "undefined") {
+      host.textContent = "Map library unavailable.";
+      return;
+    }
+    var airport = AIRPORTS[SITE.icao] || { places: [] };
+    var nav = el("nav", { class: "ap-nav", "aria-label": "Airport maps" });
+    Object.keys(AIRPORTS).forEach(function (code) {
+      var a = AIRPORTS[code];
+      var link = el("a", { href: new URL("../" + a.slug + "/map/", new URL(BASE, location.href)).href }, [a.name + " · " + code]);
+      if (code === SITE.icao) link.setAttribute("aria-current", "page");
+      nav.appendChild(link);
+    });
+    host.appendChild(nav);
+    function control(label, choices) {
+      var select = el("select", { "aria-label": label });
+      choices.forEach(function (c) { select.add(new Option(c[1], c[0])); });
+      return select;
+    }
+    function button(text, fn) {
+      var b = el("button", { type: "button" }, [text]);
+      b.onclick = fn;
+      return b;
+    }
+    var day = control("Archive day UTC", []);
+    var mode = control("View", [["ground", "Ground movements"], ["flight", "Flight overview"]]);
+    var aircraft = control("Aircraft", []);
+    var reset = button("Reset view", home);
+    var labels = el("input", { type: "checkbox" });
+    labels.checked = true;
+    var filters = el("div", { class: "map-cats" });
+    var categories = Object.keys(MAP_COLORS);
+    if (!SITE.beluga) categories.splice(1, 1);
+    var checks = categories.map(function (category) {
+      var cb = el("input", { type: "checkbox", value: category });
+      cb.checked = true;
+      cb.onchange = populate;
+      filters.appendChild(el("label", { class: "map-cat" }, [cb, category.replace(/_/g, " ")]));
+      return cb;
+    });
+    host.appendChild(el("div", { class: "ap-controls" }, [mode, day, aircraft, reset]));
+    host.appendChild(el("div", { class: "ap-controls" }, [filters, el("label", { class: "map-cat" }, [labels, "Facility labels"])]));
+    var div = el("div", { id: "dashboard-map" });
+    host.appendChild(el("div", { class: "map-box" }, [div]));
+    var map = L.map(div, { preferCanvas: true });
+    var centre = [SITE.lat, SITE.lon];
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors', maxZoom: 19
+    }).addTo(map);
+    var traffic = L.layerGroup().addTo(map);
+    var marks = L.layerGroup().addTo(map);
+    var status = el("p", { class: "section-note", role: "status" }, ["Loading archive…"]);
+    var slider = el("input", { type: "range", min: 0, step: 1, "aria-label": "Observed position" });
+    var clock = el("output");
+    var play = button("Play fixes", toggle);
+    var replay = el("div", { class: "ap-controls" }, [play, slider, clock]);
+    replay.hidden = true;
+    host.appendChild(replay);
+    host.appendChild(status);
+    var directory = el("div", { class: "ap-places" });
+    host.appendChild(directory);
+    var pins = [];
+    airport.places.forEach(function (place, i) {
+      var point = place.slice(0, 2);
+      var name = (i + 1) + " · " + place[2];
+      var pin = L.marker(point, { title: place[2], icon: L.divIcon({
+        className: "ap-pin", iconSize: [24, 24], html: String(i + 1)
+      }) }).addTo(marks);
+      pin.bindPopup(el("div", {}, [el("strong", {}, [place[2]]), el("p", {}, [place[3] + " · approximate"]),
+        el("a", { href: place[4], target: "_blank", rel: "noopener" }, ["Location source"])]));
+      pins.push(pin);
+      var b = button(name, function () {
+        labels.checked = true;
+        map.addLayer(marks);
+        map.setView(point, 16, { animate: false });
+        pin.openPopup();
+      });
+      b.appendChild(el("span", {}, [place[3]]));
+      directory.appendChild(b);
+    });
+    labels.onchange = function () { if (labels.checked) map.addLayer(marks); else map.removeLayer(marks); };
+    function updateLabels() {
+      var occupied = pins.map(function (pin) { return map.latLngToContainerPoint(pin.getLatLng()); });
+      pins.forEach(function (pin, i) {
+        pin.unbindTooltip();
+        var pt = map.latLngToContainerPoint(pin.getLatLng());
+        var left = pt.x > map.getSize().x / 2;
+        var x = pt.x + (left ? -85 : 85);
+        if (occupied.some(function (q) { return Math.abs(x - q.x) < (q.label ? 150 : 81) && Math.abs(pt.y - q.y) < 34; })) return;
+        occupied.push({ x: x, y: pt.y, label: true });
+        pin.bindTooltip(airport.places[i][2], { permanent: true, direction: left ? "left" : "right", offset: [left ? -10 : 10, 0] });
+      });
+    }
+    map.on("moveend", updateLabels);
+    function home() {
+      if (mode.value === "flight") map.setView(centre, 11, { animate: false });
+      else map.fitBounds(airport.places.map(function (p) { return p.slice(0, 2); }).concat([centre]),
+                         { padding: [40, 55], maxZoom: 15, animate: false });
+    }
+    home();
+    var geo = null, serial = 0, timer, fixes = [], cursor;
+    function utc(seconds) { return new Date(seconds * 1000).toISOString().slice(11, 19) + " UTC"; }
+    function stop() { clearInterval(timer); timer = null; play.textContent = "Play fixes"; }
+    function seek() {
+      var fix = fixes[Number(slider.value)];
+      cursor.setLatLng([fix[1], fix[0]]);
+      clock.textContent = utc(fix[2]);
+      if (!map.getBounds().contains(cursor.getLatLng())) map.panTo(cursor.getLatLng(), { animate: false });
+    }
+    function toggle() {
+      if (timer) { stop(); return; }
+      if (+slider.value === fixes.length - 1) slider.value = 0;
+      seek();
+      play.textContent = "Pause";
+      timer = setInterval(function () {
+        slider.stepUp();
+        seek();
+        if (+slider.value >= fixes.length - 1) stop();
+      }, 350);
+    }
+    slider.oninput = function () { stop(); seek(); };
+    function allowed(p) {
+      return checks.some(function (cb) { return cb.checked && cb.value === (MAP_COLORS[p.category] ? p.category : "other"); });
+    }
+    function identity(p) { return [p.registration || p.icao, p.actype, p.icao !== p.registration && p.registration ? p.icao : ""].filter(Boolean).join(" · "); }
+    function populate() {
+      clear(aircraft);
+      aircraft.add(new Option("All aircraft", ""));
+      aircraft.hidden = mode.value === "flight";
+      if (geo && !aircraft.hidden) {
+        (geo.ground || []).filter(allowed).sort(function (a,b) { return identity(a).localeCompare(identity(b)); })
+          .forEach(function (p) { aircraft.add(new Option(identity(p), p.icao)); });
+      }
+      draw();
+    }
+    function draw() {
+      stop();
+      map.closePopup();
+      traffic.clearLayers();
+      fixes = [];
+      replay.hidden = true;
+      if (!geo) return;
+      var count = 0;
+      if (mode.value === "flight") {
+        [5000, 30000].forEach(function (r) { L.circle(centre, {radius:r, weight:1, fillOpacity:0.03}).addTo(traffic); });
+        geo.features.forEach(function (f) {
+          var p = f.properties;
+          if (!allowed(p)) return;
+          var line = L.polyline(f.geometry.coordinates.map(function (x) { return [x[1],x[0]]; }),
+            {color: MAP_COLORS[p.category] || MAP_COLORS.other, weight: 2}).addTo(traffic);
+          line.bindPopup(el("div", {}, [identity(p), el("br"), [p.callsign,p.category,p.confidence,p.points + " fixes",p.distance_km + " km"].join(" · ")]));
+          count++;
+        });
+        status.textContent = count + " flight tracks · 5 and 30 km rings";
         return;
       }
-      var controls = el("div", { class: "filter-bar" });
-      var dateSel = el("select", { "aria-label": "Archive day" });
-      days.forEach(function (d) { dateSel.appendChild(el("option", { value: d.date }, [d.date + " · " + d.tracks + " tracks"])); });
-      dateSel.value = days[days.length - 1].date;
-      controls.appendChild(dateSel);
-      var catWrap = el("span", { class: "map-cats" });
-      ["test_candidate", "beluga", "airbus_type", "other"].forEach(function (c) {
-        var id = "mapcat-" + c;
-        var lbl = el("label", { class: "map-cat", for: id }, [el("input", { type: "checkbox", id: id, value: c }), " " + c.replace("_", " ")]);
-        if (c === "test_candidate" || c === "beluga") lbl.querySelector("input").checked = true;
-        catWrap.appendChild(lbl);
+      if (!geo.ground) { status.textContent = "No timed ground layer in this archive. Flight overview is available."; return; }
+      geo.ground.forEach(function (p) {
+        if (!allowed(p) || (aircraft.value && aircraft.value !== p.icao)) return;
+        count++;
+        p.paths.forEach(function (path) {
+          var coords = path.map(function (x) { return [x[1], x[0]]; });
+          var style = {color: MAP_COLORS[p.category] || MAP_COLORS.other, weight: aircraft.value ? 4 : 2.5, opacity: 0.85};
+          var line = L.polyline(coords, style).addTo(traffic);
+          var dot = L.circleMarker(coords[coords.length - 1], { radius: 4, color: style.color, fillOpacity: 1 }).addTo(traffic);
+          function choose() { aircraft.value = p.icao; draw(); }
+          [line, dot].forEach(function (item) { item.bindTooltip(el("span", {}, [identity(p) + " · " + utc(path[0][2])])).on("click", choose); });
+          if (aircraft.value) path.forEach(function (fix) { fixes.push(fix); });
+        });
       });
-      controls.appendChild(catWrap);
-      host.appendChild(controls);
-      var box = el("div", { class: "map-box" });
-      var mapDiv = el("div", { id: "dashboard-map" });
-      box.appendChild(mapDiv);
-      host.appendChild(box);
-      var status = el("p", { class: "section-note" }, ["Loading…"]);
-      host.appendChild(status);
-      var map = L.map(mapDiv).setView([43.6291, 1.3638], 11);
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors', maxZoom: 19 }).addTo(map);
-      L.circle([SITE.lat, SITE.lon], { radius: 5000, color: "#2957bb", fillOpacity: 0.06, weight: 1 }).addTo(map);
-      L.circle([SITE.lat, SITE.lon], { radius: 30000, color: "#b45412", fillOpacity: 0.03, weight: 1, dashArray: "6 6" }).addTo(map);
-      L.circleMarker([SITE.lat, SITE.lon], { radius: 6, color: "#2957bb", fillColor: "#2957bb", fillOpacity: 0.9 }).addTo(map).bindPopup(SITE.airportName + " (" + SITE.icao + ")");
-      var layer = L.layerGroup().addTo(map);
-      function render(date) {
-        layer.clearLayers();
-        status.textContent = "Loading " + date + "…";
-        fetchJSON("maps/" + date + ".geojson").then(function (geo) {
-          var cats = [];
-          host.querySelectorAll(".map-cat input:checked").forEach(function (cb) { cats.push(cb.value); });
-          var bounds = [], shown = 0;
-          (geo.features || []).forEach(function (f) {
-            var p = f.properties || {};
-            if (cats.indexOf(p.category) === -1) return;
-            var coords = (f.geometry.coordinates || []).map(function (c) { return [c[1], c[0]]; });
-            if (coords.length < 2) return;
-            shown++;
-            bounds.push(coords[0], coords[coords.length - 1]);
-            var strong = p.category === "test_candidate" || p.category === "beluga";
-            var line = L.polyline(coords, { color: MAP_COLORS[p.category] || "#64748b", weight: strong ? 2.5 : 1.2, opacity: 0.85 });
-            line.bindPopup("<strong>" + (p.registration || p.icao || "?") + "</strong> " + (p.actype || "") + "<br>" + (p.callsign || "") + "<br>" + p.category + " · " + p.confidence + "<br>" + p.points + " pts · " + p.distance_km + " km");
-            layer.addLayer(line);
-          });
-          if (bounds.length) map.fitBounds(bounds, { padding: [30, 30] });
-          status.textContent = shown + " track(s) for " + date + " · " + (cats.join(", ") || "none");
-        }).catch(function (err) { status.textContent = "Could not load " + date + ": " + err.message; });
+      status.textContent = count ? count + " aircraft · select a track to replay recorded fixes. Dots mark segment ends." : "No matching ground tracks with at least two fixes.";
+      if (fixes.length) {
+        replay.hidden = false;
+        slider.max = fixes.length - 1;
+        slider.value = 0;
+        cursor = L.circleMarker(centre, { radius: 7, color: "#fff", fillColor: "#b83214", weight: 2, fillOpacity: 1 }).addTo(traffic);
+        map.fitBounds(fixes.map(function (f) { return [f[1],f[0]]; }), { padding: [35,35], maxZoom: 17, animate: false });
+        seek();
+        status.textContent = aircraft.selectedOptions[0].text + " · " + fixes.length + " displayed fixes · gaps skipped";
       }
-      dateSel.addEventListener("change", function () { render(dateSel.value); });
-      host.querySelectorAll(".map-cat input").forEach(function (cb) { cb.addEventListener("change", function () { render(dateSel.value); }); });
-      render(dateSel.value);
-    }).catch(function (err) {
-      clear(host);
-      host.appendChild(el("p", { class: "loading" }, ["Could not load map index: " + err.message]));
-    });
+    }
+    aircraft.onchange = draw;
+    mode.onchange = function () {
+      checks.forEach(function (cb) { cb.checked = mode.value === "ground" || cb.value === "test_candidate" || cb.value === "beluga"; });
+      home();
+      populate();
+    };
+    day.onchange = function () {
+      var request = ++serial;
+      home();
+      geo = null;
+      populate();
+      status.textContent = "Loading " + day.value + "…";
+      fetchJSON("maps/" + day.value + ".geojson").then(function (data) {
+        if (request !== serial) return;
+        geo = data;
+        populate();
+      }).catch(function () { if (request === serial) status.textContent = "No tracks available for " + day.value; });
+    };
+    fetchJSON("maps/index.json").then(function (index) {
+      (index.days || []).forEach(function (d) { day.add(new Option(d.date + " UTC", d.date)); });
+      if (!day.length) { status.textContent = "No archive days available."; return; }
+      day.selectedIndex = day.length - 1;
+      day.onchange();
+    }).catch(function () { status.textContent = "Archive unavailable. Facility locations are still shown."; });
   }
 
   function dashboardAnalysis() {
