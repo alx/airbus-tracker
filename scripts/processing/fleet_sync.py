@@ -10,6 +10,7 @@ import sys
 import tempfile
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+from typing import Any
 
 import polars as pl
 
@@ -114,7 +115,10 @@ def download(tmp, ds, row):
     subprocess.run([sys.executable, ROOT / "scripts/adsblol/download_archive.py",
                     "--out", tmp, "--date", ds, "--extract"], check=True)
     report = json.loads((tmp / "manifests/downloads" / f"{ds}.json").read_text())
-    if not report["extract"]["files"] or report["extract"]["rejected"]:
+    # The archive ships ~51 non-trace members (outside traces/ and acas/), which
+    # extraction rejects by design; only a non-ready manifest or an empty trace
+    # set means the day is incomplete.
+    if report.get("status") != "ready" or not report.get("extract", {}).get("files"):
         raise RuntimeError(f"{ds}: incomplete extraction")
     return tmp / "raw/adsblol" / ds[:4] / ds / "extracted"
 
@@ -143,7 +147,8 @@ def validate(pair, code, ds):
         raise ValueError("inconsistent point and daily tiers")
     if not {"registration", "callsign", "lat", "lon"} <= set(points.columns):
         raise ValueError("missing point columns")
-    stats = assembly.audit(assembly.AIRPORTS[code], points, date.fromisoformat(ds))
+    stats: dict[str, Any] = assembly.audit(
+        assembly.AIRPORTS[code], points, date.fromisoformat(ds))
     # Attach the observed registration only to a qualifying departure.
     registrations = dict(zip(daily["icao"], daily["registration"]))
     for match in stats["type_matches"]:
@@ -170,7 +175,7 @@ def process(ds, row, codes, sites, parser):
             record = marker(code, ds)
             # Adopt legacy tiers only after decoding both files. Experimental
             # 10 km scans cannot stand in for the new 30 km research areas.
-            stats = None
+            stats: dict[str, Any] | None = None
             if (not record.exists() and not folder.is_relative_to(STORE)
                     and all(p.is_file() for p in pair)):
                 try:
@@ -186,6 +191,7 @@ def process(ds, row, codes, sites, parser):
                 folder.mkdir(parents=True, exist_ok=True)
                 for src, dst in zip(reversed(staged), reversed(pair)):
                     src.replace(dst)
+            assert stats is not None
             write(record, dict(signature=signature(code, radius, row), date=ds, airport=code,
                                sizes=[p.stat().st_size for p in pair], adopted=adopted,
                                pod=row["preferred_pod"], anomaly=row.get("anomaly"), **stats))
