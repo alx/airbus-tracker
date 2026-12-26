@@ -78,8 +78,14 @@ aggregate: venv
 	$(PY) scripts/processing/detect_events.py --tier $(TIER)
 	$(PY) scripts/processing/calculate_metrics.py --tier $(TIER)
 
-export: venv trajectories
+# Global sources are independent of SITE and TIER. Recursive exports in a
+# tier build consume the same snapshot. Standalone exports still refresh it.
+.PHONY: shared-references
+shared-references:
 	-$(PY) scripts/reference/extract_phils_fleetnews.py
+	-$(PY) scripts/reference/extract_airport_traffic.py
+
+export: venv trajectories $(if $(REFERENCES_READY),,shared-references)
 	$(PY) scripts/processing/publish_industrial.py --tier $(TIER)
 	$(PY) scripts/processing/export_site_data.py --tier $(TIER)
 	$(PY) scripts/processing/calculate_test_durations.py --tier $(TIER)
@@ -97,7 +103,6 @@ export: venv trajectories
 	$(PY) scripts/processing/calculate_anomalies.py --tier $(TIER)
 	$(PY) scripts/processing/generate_briefing.py --days 7
 	$(MAKE) reference-reconciliation
-	-$(PY) scripts/reference/extract_airport_traffic.py
 	-$(PY) scripts/processing/calculate_cohorts.py --tier $(TIER)
 	-$(PY) scripts/processing/calculate_replay.py --tier $(TIER)
 	@# Publish the reference-layer JSON so the /reference/ page links resolve.
@@ -126,7 +131,7 @@ economic-brief:
 	$(PY) scripts/economic_brief.py "$(SITE_DIR)"
 
 trajectories: venv
-	$(PY) scripts/processing/export_trajectories.py --tier $(TIER)
+	$(PY) scripts/processing/export_trajectories.py --reuse --tier $(TIER)
 
 aircraft-pages: venv
 	$(PY) scripts/processing/generate_aircraft_pages.py
@@ -150,26 +155,27 @@ site-params: venv
 build-site: site-params
 	@cd $(SITE_DIR) && $(HUGO) --gc --minify --config hugo.toml,site-params.toml --baseURL "$(PROD_BASE_URL)" --destination ../dist/$(TIER)/$(SITE_ID)
 
-tier-public:
+tier-public: shared-references
 	@for s in $(SITE_IDS); do \
 	  $(MAKE) aggregate TIER=public SITE=$$s || exit 1; \
-	  $(MAKE) export TIER=public SITE=$$s || exit 1; \
+	  $(MAKE) export REFERENCES_READY=1 TIER=public SITE=$$s || exit 1; \
 	done
 	@rm -rf dist/public
 	@for s in $(SITE_IDS); do $(MAKE) build-site TIER=public SITE=$$s || exit 1; done
 	@$(PY) scripts/processing/build_portal.py
 	@cd $(SITE_DIR) && $(HUGO) --gc --minify --config hugo.toml,portal-params.toml --contentDir portal-content --baseURL "$(PORTAL_BASE_URL)" --destination ../dist/public
 
-tier-subscriber:
+tier-subscriber: shared-references
 	@for s in $(SITE_IDS); do \
 	  $(MAKE) aggregate TIER=subscriber SITE=$$s || exit 1; \
-	  $(MAKE) export TIER=subscriber SITE=$$s || exit 1; \
+	  $(MAKE) export REFERENCES_READY=1 TIER=subscriber SITE=$$s || exit 1; \
 	done
 	@rm -rf dist/subscriber
 	@for s in $(SITE_IDS); do $(MAKE) build-site TIER=subscriber SITE=$$s || exit 1; done
 	@$(PY) scripts/processing/build_portal.py
 	@cd $(SITE_DIR) && $(HUGO) --gc --minify --config hugo.toml,portal-params.toml --contentDir portal-content --baseURL "$(PORTAL_BASE_URL)" --destination ../dist/subscriber
 
+.NOTPARALLEL: tiers
 tiers: tier-public tier-subscriber
 
 daily-update:

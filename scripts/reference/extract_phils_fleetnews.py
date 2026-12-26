@@ -64,6 +64,7 @@ def fetch(url: str, cache_name: str) -> str:
     p = CACHE / cache_name
     if p.is_file() and p.stat().st_size > 0:
         return p.read_text(encoding="utf-8", errors="replace")
+    time.sleep(0.2)  # Throttle network requests only.
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=30) as r:
         data = r.read().decode("utf-8", errors="replace")
@@ -309,7 +310,6 @@ def main() -> int:
         post = parse_post(raw)
         post["url"] = u
         posts.append(post)
-        time.sleep(0.2)
 
     posts.sort(key=lambda p: p.get("date") or "")
     dates = [p["date"] for p in posts if p.get("date")]

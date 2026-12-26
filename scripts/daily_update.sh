@@ -34,6 +34,12 @@ mkdir -p "$ROOT/data/manifests"
 PY="${PYTHON:-python3}"
 log() { printf '%s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$*" | tee -a "$LOG"; }
 
+phase_start=$SECONDS
+timing() {
+    log "timing phase=$1 elapsed_s=$((SECONDS - phase_start))"
+    phase_start=$SECONDS
+}
+
 log "daily-update start (dry-run=$DRY, log=$LOG)"
 
 # --- 1. refresh inventory ---------------------------------------------------
@@ -61,6 +67,8 @@ for archive_year in "${years[@]}"; do
     log "archive checked: $archive_year"
 done
 
+timing discovery
+
 # --- 2. missing days ---------------------------------------------------------
 # A day is missing when ANY configured site lacks its parquet: the adsb.lol
 # release is global and every site's circle is parsed from the same file.
@@ -81,6 +89,9 @@ if [[ -d scripts/processing || -f config/assembly.json ]]; then
             exit 3
         fi
         fleet_args+=(--apply)
+        if [[ -n "${DAILY_WORKERS:-}" ]]; then
+            fleet_args+=(--workers "$DAILY_WORKERS")
+        fi
     fi
     "$SITE_PY" scripts/processing/fleet_sync.py "${fleet_args[@]}" 2>&1 | tee -a "$LOG"
     fleet_rc=${PIPESTATUS[0]}
@@ -175,11 +186,14 @@ if [[ "$DRY" == "1" ]]; then
     exit 0
 fi
 
+timing ingestion
+
 # --- 4. rebuild both tiers ----------------------------------------------------
 if ! make tiers >>"$LOG" 2>&1; then
     log "make tiers FAILED"
     exit 1
 fi
+timing tiers
 log "tiers built: dist/public + dist/subscriber"
 
 # The tier build refreshes the dated reference feed. Score against that
@@ -191,11 +205,14 @@ if [[ -f config/assembly.json ]]; then
     fi
 fi
 
+timing probabilities
+
 # --- 5. validate (integrity + no-leak gate) ------------------------------------
 if ! make validate >>"$LOG" 2>&1; then
     log "make validate FAILED (integrity or no-leak gate); dist kept for inspection"
     exit 1
 fi
+timing validation
 log "validate passed"
 
 # --- 6. Optional delayed public release. Never fall back on failure.
@@ -214,6 +231,7 @@ if [[ "${PUBLISH_RELEASE:-1}" == "1" ]]; then
         log "publish release FAILED"
         exit 1
     fi
+    timing publication
     log "published $edition release asset and dispatched Pages deploys"
 else
     log "PUBLISH_RELEASE=0; builds remain in dist/"

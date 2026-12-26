@@ -129,6 +129,8 @@ sys.exit(1 if '--apply' in sys.argv else 0)
         self.assertEqual((self.root / "fleet-call").read_text(), "--daily")
         self.run_update("2026-12-31", expected=1)
         self.assertEqual((self.root / "fleet-call").read_text(), "--daily --apply")
+        self.run_update("2026-12-31", expected=1, DAILY_WORKERS="2")
+        self.assertEqual((self.root / "fleet-call").read_text(), "--daily --apply --workers 2")
         self.assertFalse(Path(self.env["MAKE_CALLS"]).exists())
 
     def test_weekly_mode_fails_closed_and_selects_public(self):

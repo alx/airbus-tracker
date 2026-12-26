@@ -325,7 +325,6 @@ def _validate_site(site, args, con) -> Report:
         r.ok(f"no public build at {build_dir} yet; leak gate skipped "
              "(run make tier-public)")
     else:
-        cutoff = args.cutoff_date or gate_cutoff()
         # The build is the multi-site bundle: the site sits in its own
         # subfolder (toulouse/, mirabel/, ...). Fall back to the old root
         # layout when the site folder is absent.
@@ -344,10 +343,6 @@ def _validate_site(site, args, con) -> Report:
                 "build declares tier=public",
                 f"build daily.json meta.tier is {tier!r}, expected 'public' "
                 "- wrong variant in the build dir?")
-        leaks = scan_build_for_leaks(build_dir, cutoff)
-        r.check(not leaks,
-                f"no-leak gate: nothing dated >= {cutoff} in the public build",
-                f"LEAK: {len(leaks)} recent-window date(s): {leaks[:5]}")
         sub_dir = Path(args.subscriber_dir)
         sub_daily = sub_dir / site.id / "data" / "daily.json"
         if not sub_daily.exists():
@@ -393,6 +388,18 @@ def main() -> int:
         r = _validate_site(site, args, con)
         checks += r.checks
         failures += [f"[{site.id}] {f}" for f in r.failures]
+
+    # The portal and all site folders share one public bundle. Scan it once
+    # even with --site, keeping the per-site metadata and parity checks above.
+    build_dir = Path(args.build_dir)
+    if build_dir.exists():
+        cutoff = args.cutoff_date or gate_cutoff()
+        leaks = scan_build_for_leaks(build_dir, cutoff)
+        checks += 1
+        if leaks:
+            failures.append(f"LEAK: {len(leaks)} recent-window date(s): {leaks[:5]}")
+        else:
+            print(f"no-leak gate: nothing dated >= {cutoff} in the public build")
 
     print()
     if failures:
@@ -482,6 +489,10 @@ def scan_build_for_leaks(build_dir: Path, cutoff: str,
         except OSError:
             continue
         if f.suffix.lower() in (".json", ".geojson"):
+            # Escapes can encode digits or hyphens. Always decode those files.
+            # Ordinary trajectory coordinates contain no date candidates.
+            if "\\" not in text and not DATE_RE.search(text):
+                continue
             try:
                 _scan_json(json.loads(text), rel, cutoff, leaks)
             except ValueError:
