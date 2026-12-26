@@ -131,6 +131,8 @@
     },
     "ZBTJ": {
       "name": "Tianjin Binhai",
+      "refill": false,
+      "refill_reason": "adsb.lol carries only airline traffic; no qualifying industrial signal",
       "lat": 39.1244,
       "lon": 117.3462,
       "elevation_ft": 10,
@@ -192,6 +194,8 @@
     },
     "ZSPD": {
       "name": "Shanghai Pudong",
+      "refill": false,
+      "refill_reason": "no adsb.lol reception in the circle (scope_coverage_unavailable)",
       "lat": 31.1434,
       "lon": 121.8052,
       "elevation_ft": 13,
@@ -204,6 +208,8 @@
     },
     "UIIR": {
       "name": "Irkutsk Northwest",
+      "refill": false,
+      "refill_reason": "no adsb.lol reception in the circle (scope_coverage_unavailable)",
       "lat": 52.3683,
       "lon": 104.1833,
       "elevation_ft": 1470,
@@ -215,6 +221,8 @@
     },
     "UHKD": {
       "name": "Komsomolsk Dzyomgi",
+      "refill": false,
+      "refill_reason": "no adsb.lol reception in the circle (scope_coverage_unavailable)",
       "lat": 50.605,
       "lon": 137.0817,
       "elevation_ft": 89,
@@ -226,6 +234,8 @@
     },
     "UWKG": {
       "name": "Kazan Borisoglebskoye",
+      "refill": false,
+      "refill_reason": "adsb.lol carries only Russian transports; no qualifying industrial signal",
       "lat": 55.8667,
       "lon": 49.1333,
       "elevation_ft": 213,

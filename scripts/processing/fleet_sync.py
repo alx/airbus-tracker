@@ -36,10 +36,18 @@ def write(path, obj):
     tmp.replace(path)
 
 
+def disabled():
+    """Airports removed from the refill queue until a usable source exists."""
+    return {code for code, spec in assembly.AIRPORTS.items()
+            if spec.get("refill") is False}
+
+
 def targets():
     active = {s.icao: s for s in map(siteconfig.load_site, siteconfig.site_ids())}
     result = {}
     for code, spec in assembly.AIRPORTS.items():
+        if spec.get("refill") is False:
+            continue
         s = active.get(code)
         if s and (s.lat, s.lon) != (spec["lat"], spec["lon"]):
             raise ValueError(f"{code}: conflicting centres")
@@ -325,7 +333,8 @@ def run_once(args, today, stack):
         return
     if args.preflight:
         phase_codes = {code for phase in assembly.REGISTRY["phases"].values() for code in phase}
-        if not phase_codes <= sites.keys() or set(assembly.REGISTRY["phases"]) != set("123456"):
+        if (not phase_codes <= (sites.keys() | disabled())
+                or set(assembly.REGISTRY["phases"]) != set("123456")):
             raise SystemExit("Incomplete phase configuration")
         for ds, row in releases.items():
             source = row["pods"][row["preferred_pod"]]
