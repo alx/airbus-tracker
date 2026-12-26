@@ -6,11 +6,10 @@
 <link rel="stylesheet" href="{{ $css.RelPermalink }}">
 <div class="wrap portal" id="landing">
   <header class="hero">
-    <p class="hero-kicker">Airbus industrial monitoring</p>
-    <h1>Airbus Monitoring</h1>
-    <p class="hero-sub">ADS-B derived observation of Airbus industrial activity, by
-      site. Independent research: not affiliated with, endorsed by, or operated
-      by Airbus or any airport.</p>
+    <p class="hero-kicker">Commercial aircraft production</p>
+    <h1>Airframe Flow</h1>
+    <p class="hero-sub">Independent aircraft production research. Explore Airbus test activity
+      at three sites and <a href="#assembly">six phases of wider coverage</a>.</p>
   </header>
 
   {{ range hugo.Data.portal.sites }}
@@ -62,7 +61,7 @@
   {{ end }}
   <section id="assembly" aria-labelledby="assembly-heading">
     <h2 id="assembly-heading">Final assembly airports</h2>
-    <p>Research preview · 26 December 2026 UTC. These short
+    <p>Research preview · 26 December 2026 UTC where sampled. These short
       <a href="https://www.adsb.lol/docs/open-data/coverage">adsb.lol</a>
       samples show local reception from any aircraft. They cannot establish
       continuous coverage or confirm a first flight. Only the Airbus sites above
@@ -74,7 +73,7 @@
         {{ range $maker, $lines := .lines }}
           <div>{{ $maker }} · {{ delimit $lines ", " }}</div>
         {{ end }}
-        <small>{{ if .ground }}Ground signal{{ if .low }} and low flight{{ end }}
+        <small>{{ with .phase }}Phase {{ . }} · {{ end }}{{ if not .samples }}Awaiting reception check{{ else if .ground }}Ground signal{{ if .low }} and low flight{{ end }}
         {{ else if .low }}Low flight only{{ else }}Inconclusive{{ end }}
         · {{ .samples }} {{ if eq .samples 1 }}sample{{ else }}samples{{ end }}</small>
       </dd>

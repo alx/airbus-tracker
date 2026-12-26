@@ -64,14 +64,24 @@ Resolve temporary registrations to serial numbers and check earlier activity.
 Use runway polygons at adjacent airports. Keep unknown coverage out of
 production comparisons and forecasts.
 
-## Further scope and naming
+## Six commercial expansion phases
 
-UAC is the next major commercial group to assess, particularly Yakovlev's
-[MC-21](https://eng.yakovlev.ru/press-centre/releases/airliner-mc-21-300-with-wings-made-of-russian-composites-performs-its-first-flight/)
-and [Superjet](https://uacrussia.ru/en/aircraft/lineup/civil/superjet-100/).
-Keep certification and series flights separate. De Havilland Canada is a
-possible extension for smaller turboprops. Refurbishments need their own category.
+Use `python scripts/processing/assembly.py --phase 1 --date 2026-12-09`
+or replace the date option with `--probe`. Phase selection restricts type matches
+to the named manufacturer. Reception and departure totals describe all traffic.
+Existing site URLs remain stable under /airbus-tracker/ during the Airframe Flow rename.
 
-Airframe Flow is the proposed umbrella brand. Other options are First Flight
-Index and Airliner Production Monitor. Retain the current repository, public
-paths and feed identifiers pending a name decision and redirect plan.
+| Phase | Manufacturer | Airports |
+|---|---|---|
+| 1 | ATR | LFBO |
+| 2 | Airbus | EDHI |
+| 3 | Boeing | KRNT, KPAE, KCHS |
+| 4 | Embraer | SBSJ |
+| 5 | Airbus and COMAC | ZBTJ, ZSPD |
+| 6 | UAC | UIIR, UHKD, UWKG |
+
+Phase 6 covers the [MC-21](https://eng.yakovlev.ru/products/mc-21/),
+[Superjet](https://uacrussia.ru/en/aircraft/lineup/civil/superjet-100/) and
+[Tu-214](https://uacrussia.ru/en/aircraft/lineup/civil/tu-214/).
+These fields are unsampled. Screen civil type matches only. Certification,
+refurbishment and non-commercial operations must be reviewed before attribution.

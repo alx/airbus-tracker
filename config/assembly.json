@@ -66,6 +66,15 @@
     ],
     "C909 (ARJ21)": [
       "AJ27"
+    ],
+    "MC-21": [
+      "MC23"
+    ],
+    "Superjet": [
+      "SU95"
+    ],
+    "Tu-214": [
+      "T214"
     ]
   },
   "airports": {
@@ -144,7 +153,9 @@
     },
     "KPAE": {
       "name": "Everett Paine Field",
-      "since": {"737 MAX": "2026-12-01"},
+      "since": {
+        "737 MAX": "2026-12-01"
+      },
       "lat": 47.9063,
       "lon": -122.2816,
       "elevation_ft": 606,
@@ -190,6 +201,64 @@
           "C909 (ARJ21)"
         ]
       }
+    },
+    "UIIR": {
+      "name": "Irkutsk Northwest",
+      "lat": 52.3683,
+      "lon": 104.1833,
+      "elevation_ft": 1470,
+      "lines": {
+        "UAC": [
+          "MC-21"
+        ]
+      }
+    },
+    "UHKD": {
+      "name": "Komsomolsk Dzyomgi",
+      "lat": 50.605,
+      "lon": 137.0817,
+      "elevation_ft": 89,
+      "lines": {
+        "UAC": [
+          "Superjet"
+        ]
+      }
+    },
+    "UWKG": {
+      "name": "Kazan Borisoglebskoye",
+      "lat": 55.8667,
+      "lon": 49.1333,
+      "elevation_ft": 213,
+      "lines": {
+        "UAC": [
+          "Tu-214"
+        ]
+      }
+    }
+  },
+  "phases": {
+    "1": {
+      "LFBO": "ATR"
+    },
+    "2": {
+      "EDHI": "Airbus"
+    },
+    "3": {
+      "KRNT": "Boeing",
+      "KPAE": "Boeing",
+      "KCHS": "Boeing"
+    },
+    "4": {
+      "SBSJ": "Embraer"
+    },
+    "5": {
+      "ZBTJ": "Airbus",
+      "ZSPD": "COMAC"
+    },
+    "6": {
+      "UIIR": "UAC",
+      "UHKD": "UAC",
+      "UWKG": "UAC"
     }
   }
 }
