@@ -135,11 +135,12 @@ sys.exit(1 if '--apply' in sys.argv else 0)
         self.feed(**{"2026": [self.release("2026-12-30")]})
         self.executable("scripts/publish_release.sh",
                         '#!/bin/bash\necho "$SRC_BUILD" > published\n')
-        args = dict(WEEKLY_ARCHIVES="1", PUBLISH_RELEASE="1")
-        self.run_update("2026-12-31", expected=1, **args)
+        self.run_update("2026-12-31", expected=1,
+                        WEEKLY_ARCHIVES="1", PUBLISH_RELEASE="1")
         self.assertFalse((self.root / "published").exists())
         (self.scripts / "weekly_archives.py").write_text("pass")
-        self.run_update("2026-12-31", **args)
+        self.run_update("2026-12-31",
+                        WEEKLY_ARCHIVES="1", PUBLISH_RELEASE="1")
         self.assertEqual((self.root / "published").read_text().strip(),
                          str(self.root / "dist/public"))
 
