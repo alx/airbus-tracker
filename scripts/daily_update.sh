@@ -71,6 +71,22 @@ done
 SITE_PY="$ROOT/.venv/bin/python3"
 [[ -x "$SITE_PY" ]] || SITE_PY="$PY"
 
+# The full publisher checkout uses the assembly registry. Keep the legacy
+# inventory path for standalone deployments without the processing package.
+if [[ -d scripts/processing || -f config/assembly.json ]]; then
+    fleet_args=(--daily)
+    if [[ "$DRY" == "0" ]]; then
+        if pgrep -f '^([^ ]*/)?bash [^ ]*(backfill|reparse)[.]sh( |$)' >/dev/null 2>&1; then
+            log "a backfill or reparse is running; refusing to race it"
+            exit 3
+        fi
+        fleet_args+=(--apply)
+    fi
+    if ! "$SITE_PY" scripts/processing/fleet_sync.py "${fleet_args[@]}" 2>&1 | tee -a "$LOG"; then
+        log "fleet sync failed; stopping before build and publication"
+        exit 1
+    fi
+else
 missing_list() {
     "$SITE_PY" - "$optional_year" "${years[@]}" <<'PYEOF'
 import json
@@ -143,6 +159,8 @@ else
     if [[ -n "$remaining" ]]; then
         log "WARNING: still missing prod day(s); next run retries: ${remaining//$'\n'/ }"
     fi
+fi
+
 fi
 
 if [[ "$DRY" == "1" ]]; then
