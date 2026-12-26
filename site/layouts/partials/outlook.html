@@ -1,0 +1,24 @@
+{{ with hugo.Data.portal.outlook }}
+<section id="outlook" aria-labelledby="outlook-title">
+  <h2 id="outlook-title">30-day delivery outlook</h2>
+  <p>{{ .start }} to {{ .end }} UTC · Experimental estimates at recent delivery rates.</p>
+  <div class="signals">
+    {{ range .global_rows }}
+    <article>
+      <h3>{{ .maker }} · worldwide</h3>
+      <div class="value"><strong>{{ .expected }}</strong> aircraft</div>
+      <p class="note"><a href="{{ .source }}">{{ .delivered }} delivered</a> from January through {{ .through }}</p>
+    </article>
+    {{ else }}<p>No recent manufacturer reports available.</p>{{ end }}
+  </div>
+  {{ with .sites }}
+    <details><summary>Assembly site estimates</summary>
+      <ul>{{ range . }}<li>{{ title .site }} · {{ .maker }} · <strong>{{ .expected }}</strong> expected
+          ({{ .sample }} deliveries reported in 60 days through {{ .through }})</li>{{ end }}</ul>
+      <p>Source · <a href="https://philsairlinefleetnews.co.uk/">Phil’s Airline Fleet News</a>. Site reporting can be incomplete. Site estimates overlap worldwide totals.</p>
+    </details>
+  {{ end }}
+  <p class="note">Worldwide estimates use year-to-date deliveries per day × 30. No seasonal adjustment.
+  Missing manufacturers lack sufficient data. Year-end delivery surges can make these estimates unreliable.</p>
+</section>
+{{ end }}

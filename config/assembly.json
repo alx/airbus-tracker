@@ -1,0 +1,264 @@
+{
+  "types": {
+    "A320 family": [
+      "A319",
+      "A320",
+      "A321",
+      "A19N",
+      "A20N",
+      "A21N"
+    ],
+    "A330": [
+      "A332",
+      "A333",
+      "A338",
+      "A339"
+    ],
+    "A350": [
+      "A359",
+      "A35K"
+    ],
+    "ATR 42": [
+      "AT45",
+      "AT46"
+    ],
+    "ATR 72": [
+      "AT75",
+      "AT76"
+    ],
+    "A220": [
+      "BCS1",
+      "BCS3"
+    ],
+    "737 MAX": [
+      "B37M",
+      "B38M",
+      "B39M",
+      "B3XM"
+    ],
+    "767F": [
+      "B763"
+    ],
+    "777 / 777X": [
+      "B77L",
+      "B77W",
+      "B778",
+      "B779"
+    ],
+    "787": [
+      "B788",
+      "B789",
+      "B78X"
+    ],
+    "E-Jets": [
+      "E170",
+      "E75L",
+      "E75S",
+      "E190",
+      "E195"
+    ],
+    "E-Jets E2": [
+      "E290",
+      "E295"
+    ],
+    "C919": [
+      "C919"
+    ],
+    "C909 (ARJ21)": [
+      "AJ27"
+    ],
+    "MC-21": [
+      "MC23"
+    ],
+    "Superjet": [
+      "SU95"
+    ],
+    "Tu-214": [
+      "T214"
+    ]
+  },
+  "airports": {
+    "LFBO": {
+      "name": "Toulouse-Blagnac",
+      "lat": 43.6291,
+      "lon": 1.3638,
+      "elevation_ft": 499,
+      "lines": {
+        "Airbus": [
+          "A320 family",
+          "A330",
+          "A350"
+        ],
+        "ATR": [
+          "ATR 42",
+          "ATR 72"
+        ]
+      }
+    },
+    "CYMX": {
+      "name": "Montréal-Mirabel",
+      "lat": 45.6795,
+      "lon": -74.0387,
+      "elevation_ft": 270,
+      "lines": {
+        "Airbus": [
+          "A220"
+        ]
+      }
+    },
+    "KBFM": {
+      "name": "Mobile Downtown",
+      "lat": 30.6268,
+      "lon": -88.0681,
+      "elevation_ft": 26,
+      "lines": {
+        "Airbus": [
+          "A220",
+          "A320 family"
+        ]
+      }
+    },
+    "EDHI": {
+      "name": "Hamburg-Finkenwerder",
+      "lat": 53.5353,
+      "lon": 9.8356,
+      "elevation_ft": 23,
+      "lines": {
+        "Airbus": [
+          "A320 family"
+        ]
+      }
+    },
+    "ZBTJ": {
+      "name": "Tianjin Binhai",
+      "lat": 39.1244,
+      "lon": 117.3462,
+      "elevation_ft": 10,
+      "lines": {
+        "Airbus": [
+          "A320 family"
+        ]
+      }
+    },
+    "KRNT": {
+      "name": "Renton Municipal",
+      "lat": 47.4931,
+      "lon": -122.2158,
+      "elevation_ft": 32,
+      "lines": {
+        "Boeing": [
+          "737 MAX"
+        ]
+      }
+    },
+    "KPAE": {
+      "name": "Everett Paine Field",
+      "since": {
+        "737 MAX": "2026-12-01"
+      },
+      "lat": 47.9063,
+      "lon": -122.2816,
+      "elevation_ft": 606,
+      "lines": {
+        "Boeing": [
+          "737 MAX",
+          "767F",
+          "777 / 777X"
+        ]
+      }
+    },
+    "KCHS": {
+      "name": "Charleston International",
+      "lat": 32.8986,
+      "lon": -80.0405,
+      "elevation_ft": 46,
+      "lines": {
+        "Boeing": [
+          "787"
+        ]
+      }
+    },
+    "SBSJ": {
+      "name": "São José dos Campos",
+      "lat": -23.2292,
+      "lon": -45.8615,
+      "elevation_ft": 2120,
+      "lines": {
+        "Embraer": [
+          "E-Jets",
+          "E-Jets E2"
+        ]
+      }
+    },
+    "ZSPD": {
+      "name": "Shanghai Pudong",
+      "lat": 31.1434,
+      "lon": 121.8052,
+      "elevation_ft": 13,
+      "lines": {
+        "COMAC": [
+          "C919",
+          "C909 (ARJ21)"
+        ]
+      }
+    },
+    "UIIR": {
+      "name": "Irkutsk Northwest",
+      "lat": 52.3683,
+      "lon": 104.1833,
+      "elevation_ft": 1470,
+      "lines": {
+        "UAC": [
+          "MC-21"
+        ]
+      }
+    },
+    "UHKD": {
+      "name": "Komsomolsk Dzyomgi",
+      "lat": 50.605,
+      "lon": 137.0817,
+      "elevation_ft": 89,
+      "lines": {
+        "UAC": [
+          "Superjet"
+        ]
+      }
+    },
+    "UWKG": {
+      "name": "Kazan Borisoglebskoye",
+      "lat": 55.8667,
+      "lon": 49.1333,
+      "elevation_ft": 213,
+      "lines": {
+        "UAC": [
+          "Tu-214"
+        ]
+      }
+    }
+  },
+  "phases": {
+    "1": {
+      "LFBO": "ATR"
+    },
+    "2": {
+      "EDHI": "Airbus"
+    },
+    "3": {
+      "KRNT": "Boeing",
+      "KPAE": "Boeing",
+      "KCHS": "Boeing"
+    },
+    "4": {
+      "SBSJ": "Embraer"
+    },
+    "5": {
+      "ZBTJ": "Airbus",
+      "ZSPD": "COMAC"
+    },
+    "6": {
+      "UIIR": "UAC",
+      "UHKD": "UAC",
+      "UWKG": "UAC"
+    }
+  }
+}

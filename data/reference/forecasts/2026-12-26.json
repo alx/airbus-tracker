@@ -1,0 +1,63 @@
+{
+  "model": "delivery-pace-v1",
+  "issued": "2026-12-26",
+  "start": "2026-12-27",
+  "end": "2027-01-25",
+  "global_rows": [
+    {
+      "maker": "Embraer",
+      "through": "2026-09-30",
+      "published": "2026-10-02",
+      "delivered": 52,
+      "target": [
+        80,
+        85
+      ],
+      "source": "https://www.sec.gov/Archives/edgar/data/1355444/000129281426004832/embj20261002_6k.htm",
+      "expected": 5.7
+    },
+    {
+      "maker": "Airbus",
+      "through": "2026-11-30",
+      "published": "2026-12-07",
+      "delivered": 709,
+      "target": [
+        870,
+        870
+      ],
+      "source": "https://www.reuters.com/business/aerospace-defense/airbus-delivers-88-aircraft-november-facing-record-year-end-sprint-2026-12-07/",
+      "expected": 63.7
+    },
+    {
+      "maker": "Boeing",
+      "through": "2026-11-30",
+      "published": "2026-12-08",
+      "delivered": 569,
+      "source": "https://www.reuters.com/business/aerospace-defense/boeing-jetliner-deliveries-dip-november-2026-12-08/",
+      "expected": 51.1
+    }
+  ],
+  "sites": [
+    {
+      "site": "mirabel",
+      "maker": "Airbus",
+      "expected": 7.0,
+      "sample": 14,
+      "through": "2026-12-12"
+    },
+    {
+      "site": "mobile",
+      "maker": "Airbus",
+      "expected": 12.0,
+      "sample": 24,
+      "through": "2026-12-12"
+    },
+    {
+      "site": "toulouse",
+      "maker": "Airbus",
+      "expected": 33.0,
+      "sample": 66,
+      "through": "2026-12-12"
+    }
+  ]
+}
