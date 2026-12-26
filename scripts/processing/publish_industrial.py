@@ -203,7 +203,8 @@ def publish(tier, cutoff, root=ROOT):
     dump(api / "aircraft/lifecycle.json", result["aircraft"])
     if _SITE.icao == "LFBO":
         stock = inventory_snapshot(
-            result, coverage, legs, history, cfg.get("aircraft", []), derived / "daily"
+            result, coverage, legs, history, cfg.get("aircraft", []),
+            _SITE.build_daily if root == ROOT else derived / "daily"
         )
         news = root / "data/reference/phils/deliveries.json"
         stock["outlook"] = (

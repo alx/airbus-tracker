@@ -440,7 +440,7 @@ def daily_callsigns_sets(files: list[Path],
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--daily-dir", default=str(_SITE.derived / "daily"),
+    ap.add_argument("--daily-dir", default=str(_SITE.build_daily),
                     help="directory holding the daily tier parquet files")
     ap.add_argument("--rules", default=str(ROOT / "config/classification_rules.yaml"))
     ap.add_argument("--out-dir", default=str(_SITE.derived / "aircraft"))
@@ -463,6 +463,12 @@ def main() -> int:
 
     records: list[dict] = []
     for reg in registry:
+        result = classify(reg, rules)
+        if Path(args.daily_dir).name == "industrial-daily" and result["category"] == "test_registration_non_airbus":
+            result["activity"] = "industrial_candidate"
+        if Path(args.daily_dir).name == "industrial-daily" and result["category"] in ("other", "airbus_type"):
+            result.update(category="industrial_candidate", activity="industrial_candidate",
+                          evidence=result["evidence"] + "; site test identifier or dated airframe event")
         records.append({"icao": reg["icao"],
                         "registration": reg["registration"],
                         "actype": reg["actype"],
@@ -475,7 +481,7 @@ def main() -> int:
                         "min_dist_km": reg["min_dist_km"],
                         "max_alt_ft": reg["max_alt_ft"],
                         "callsigns": "|".join(reg["callsigns"]),
-                        **classify(reg, rules)})
+                        **result})
 
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)

@@ -158,7 +158,7 @@ def build_events(daily_dir: Path, registry: dict[str, dict],
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--daily-dir", default=str(_SITE.derived / "daily"))
+    ap.add_argument("--daily-dir", default=str(_SITE.build_daily))
     ap.add_argument("--registry", default=str(
         _SITE.derived / "aircraft" / "registry.parquet"))
     ap.add_argument("--out-dir", default=str(_SITE.derived / "events"))

@@ -34,7 +34,7 @@ from tiering import add_tier_args, is_public_date, resolve_cutoff
 ROOT = Path(__file__).resolve().parents[2]
 from siteconfig import active_site  # site-scoped data paths
 _SITE = active_site()
-DAILY_DIR = _SITE.derived / "daily"
+DAILY_DIR = _SITE.build_daily
 OUT = _SITE.static_data / "new_airframes.json"
 
 # Aircraft first seen within this many days of the dataset start are treated as
@@ -123,10 +123,8 @@ def main() -> int:
 
     out = {
         "description": (
-            "True new-airframe detection: first-appearance date per aircraft. "
-            "Aircraft first seen within BASELINE_DAYS of the dataset start are "
-            "'present at start' (not genuinely new); later first-seen aircraft "
-            "are true new airframes that entered the Toulouse traffic."
+            "First industrial observation by address. Aircraft seen during the "
+            "baseline are excluded. Later observations do not prove manufacture."
         ),
         "generated_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "tier": "public" if cutoff else "subscriber",

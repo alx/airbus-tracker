@@ -67,33 +67,6 @@
     return node;
   }
 
-  // ---------- homepage: partial-data warning ----------
-  // The banner self-cancels: when the back-fill completes every day is
-  // replayable, and the notice must disappear rather than becoming a permanent
-  // stale claim about data that is now complete.
-  function renderCoverageWarning() {
-    var box = document.getElementById("coverage-warning");
-    if (!box) return;
-    fetchJSON("replay.json").then(function (r) {
-      var c = (r && r.coverage) || {};
-      var ready = c.replayable_days;
-      var total = c.total_archive_days;
-      if (ready === undefined || !total) return;
-      if (ready >= total) {
-        box.parentNode.removeChild(box);
-        return;
-      }
-      var days = document.getElementById("cw-days");
-      var missing = document.getElementById("cw-missing");
-      if (days) days.textContent = ready + " of " + total + " days";
-      if (missing) missing.textContent = (total - ready) + " days";
-    }).catch(function (err) {
-      // Leave the static wording in place: the warning is still broadly true and
-      // a network error must not silently remove a caveat.
-      console.error("coverage warning unavailable:", err);
-    });
-  }
-
   // ---------- homepage: hero meta ----------
   function displayDate(iso) {
     return new Date(iso + "T00:00:00Z").toLocaleDateString("en-GB", {day:"numeric", month:"short", year:"numeric", timeZone:"UTC"});
@@ -144,7 +117,7 @@
       grid.appendChild(el("p", { class: "loading" }, ["No indicator data yet."]));
       return;
     }
-    var labels = { unique_aircraft:"All aircraft", airbus_candidates:"Industrial aircraft",
+    var labels = { unique_aircraft:"Industrial airframes", airbus_candidates:"Industrial aircraft",
       new_aircraft:"New sightings", test_movements:"Test aircraft-days", beluga_movements:"Beluga aircraft-days" };
     cards.forEach(function (c) {
       var href = siteUrl(CARD_LINKS[c.key] || "/");
@@ -719,7 +692,7 @@
     });
   }
 
-  var MAP_COLORS = { test_candidate: "#2957bb", beluga: "#b45412", airbus_type: "#64748b", other: "#3b4a63" };
+  var MAP_COLORS = { test_candidate: "#2957bb", beluga: "#b45412", other: "#3b4a63" };
 
   // Approximate facility references only. Never used for aircraft classification.
   var CHART = "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/FRANCE/AIRAC-2026-11-26/html/eAIP/Cartes/LFBO/AD_2_LFBO_GMC_01.pdf";
@@ -730,7 +703,7 @@
       [43.62516, 1.34710, "Clément Ader", "Widebody assembly campus", "https://www.airbus.com/sites/g/files/jlcbta136/files/2021-11/Welcome-on-board-France-Sites.pdf#page=4"],
       [43.62368, 1.35927, "Bikini", "Engine run-up area", CHART],
       [43.61892, 1.36082, "Vendée", "Saint-Martin aircraft parking", CHART],
-      [43.63168, 1.36865, "Blagnac 2", "Commercial apron", CHART]
+
     ] },
     KBFM: { name: "Mobile", slug: "mobile", places: [
       [30.63541, -88.07128, "Airbus Mobile", "A220 and A320 family assembly campus", "https://mapcarta.com/W1253447178"],
@@ -874,7 +847,7 @@
     function identity(p) { return [p.registration || p.icao, p.actype, p.icao !== p.registration && p.registration ? p.icao : ""].filter(Boolean).join(" · "); }
     function populate() {
       clear(aircraft);
-      aircraft.add(new Option("All aircraft", ""));
+      aircraft.add(new Option("Industrial airframes", ""));
       aircraft.hidden = mode.value === "flight";
       if (geo && !aircraft.hidden) {
         (geo.ground || []).filter(allowed).sort(function (a,b) { return identity(a).localeCompare(identity(b)); })
@@ -1366,7 +1339,7 @@
     ]).then(function (res) {
       var indicators = res[0], daily = res[1], monthly = res[2], events = res[3];
       renderHeroMeta(indicators);
-      renderCoverageWarning();
+
       renderCards(indicators);
       renderProduction();
       renderDeliveryConversion();

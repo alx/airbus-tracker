@@ -62,9 +62,13 @@ prefix, callsign prefix, and aircraft type — combined into a confidence level:
 - **POSSIBLE** — weak evidence only.
 - **UNKNOWN** — insufficient evidence.
 
-Every classification carries an explicit evidence string. An Airbus-built
-airliner in ordinary service is reported as context, **not** as industrial
-activity.
+The archive selects aircraft by UTC day using test registrations, manufacturer
+callsigns, dedicated Beluga types and exact site, registration and date matches
+to serial-numbered first-flight or delivery reports. Aircraft type or proximity alone cannot
+qualify an ordinary airliner. Counts cover this industrial sample only.
+All fixes for a qualifying aircraft-day are kept together so that ground
+activity remains connected to test flights. Mixed-use days can include other
+legs. Delivery flights without industrial identifiers may be missed.
 
 ## What the numbers count
 

@@ -17,7 +17,7 @@ else:
 TEST = "test_flight_candidates"
 BELUGA = "beluga_movements"
 AREA = "unique_aircraft"
-MEASURES = {TEST: "Test candidates", BELUGA: "Belugas in flight", AREA: "All aircraft in area"}
+MEASURES = {TEST: "Test candidates", BELUGA: "Belugas in flight", AREA: "Industrial airframes observed"}
 WINDOWS = (7, 28, 91)
 DAY = timedelta(days=1)
 

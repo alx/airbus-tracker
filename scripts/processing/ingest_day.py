@@ -87,6 +87,18 @@ def run(cmd: Sequence[str | Path], root: Path, log) -> int:
     return proc.returncode
 
 
+def retain_industrial(derived, code):
+    from industrial_scope import filter_pair
+    import tempfile
+    with tempfile.TemporaryDirectory(dir=derived.parent) as tmp:
+        pair = (derived, derived.with_suffix(".points.parquet"))
+        staged = tuple(Path(tmp) / path.name for path in pair)
+        filter_pair(pair, staged, code)
+        for src, dst in zip(reversed(staged), reversed(pair)):
+            if src.exists():
+                src.replace(dst)
+
+
 def ingest_one(ds: str, root: Path, args, log) -> dict:
     """Process one archive date. Returns a manifest record."""
     record = {
@@ -173,6 +185,7 @@ def ingest_one(ds: str, root: Path, args, log) -> dict:
         record["rc"] = rc
         return record
 
+    retain_industrial(derived, _siteconfig.active_site().icao)
     # 3. measure what we kept
     size = derived.stat().st_size if derived.exists() else 0
     record["daily_bytes"] = size
@@ -245,6 +258,7 @@ def _parse_site(ds: str, root: Path, site, args, log) -> dict:
         rec["status"] = "parse_failed"
         rec["rc"] = rc
         return rec
+    retain_industrial(derived, site.icao)
     rec["daily_bytes"] = derived.stat().st_size if derived.exists() else 0
     rec["status"] = "ok"
     log(f"{ds} [{site.icao}]: ok ({derived.stat().st_size if derived.exists() else 0} bytes)")

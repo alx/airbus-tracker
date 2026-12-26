@@ -36,7 +36,7 @@ HOME = active_site().icao
 from tiering import add_tier_args, is_public_date, resolve_cutoff  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-DAILY = _SITE.derived / "daily" / "*.parquet"
+DAILY = _SITE.build_daily / "*.parquet"
 REGISTRY = _SITE.derived / "aircraft" / "registry.parquet"
 OUT_PARQUET = _SITE.derived / "aircraft" / "itinerary.parquet"
 OUT_JSON = _SITE.static_data / "itineraries.json"

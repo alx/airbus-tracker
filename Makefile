@@ -22,7 +22,7 @@ help:
 	@echo "  make ingest   DATE=YYYY-MM-DD download + parse one day, free the raw archive"
 	@echo "  make backfill FROM=YYYY-MM-DD TO=YYYY-MM-DD  process a date range (serial)"
 	@echo "  make aggregate                classify aircraft + detect events + metrics"
-	@echo "  make export                   generate static site data + aircraft detail pages"
+	@echo "  make export                   aggregate industrial observations and export site data"
 	@echo "  make aircraft-pages           regenerate /aircraft/<hex>/ detail pages only"
 	@echo "  make test                     run the Python test suite"
 	@echo "  make site                     build the Hugo site"
@@ -73,7 +73,19 @@ SITE_STATIC_DATA := $(shell $(PY) -c "import sys; sys.path.insert(0, 'scripts/pr
 PROD_BASE_URL ?= https://girard-davila.net$(SITE_BASE_PATH)
 PORTAL_BASE_URL ?= https://girard-davila.net/airframe-flow/
 
-aggregate: venv
+# Keep ingestion on the original paths. Only build consumers use the view.
+.PHONY: industrial-inputs industrial-preview industrial-compact
+aggregate export trajectories: export INDUSTRIAL_BUILD=1
+industrial-inputs: venv
+	$(PY) scripts/processing/industrial_scope.py --prepare
+
+industrial-preview:
+	$(PY) scripts/processing/industrial_scope.py
+
+industrial-compact:
+	$(PY) scripts/processing/industrial_scope.py --apply
+
+aggregate: industrial-inputs
 	$(PY) scripts/processing/classify_aircraft.py --tier $(TIER)
 	$(PY) scripts/processing/detect_events.py --tier $(TIER)
 	$(PY) scripts/processing/calculate_metrics.py --tier $(TIER)
@@ -83,9 +95,13 @@ aggregate: venv
 .PHONY: shared-references
 shared-references:
 	-$(PY) scripts/reference/extract_phils_fleetnews.py
-	-$(PY) scripts/reference/extract_airport_traffic.py
 
-export: venv trajectories $(if $(REFERENCES_READY),,shared-references)
+.NOTPARALLEL: export
+export: aggregate trajectories $(if $(REFERENCES_READY),,shared-references)
+	@test -n "$(SITE_STATIC_DATA)"
+	@rm -f "$(SITE_STATIC_DATA)"/background.json "$(SITE_STATIC_DATA)"/movements.json \
+	  "$(SITE_STATIC_DATA)"/cohorts.json "$(SITE_STATIC_DATA)"/production.json \
+	  "$(SITE_STATIC_DATA)"/replay.json "$(SITE_STATIC_DATA)"/reference/traffic.json
 	$(PY) scripts/processing/publish_industrial.py --tier $(TIER)
 	$(PY) scripts/processing/export_site_data.py --tier $(TIER)
 	$(PY) scripts/processing/calculate_test_durations.py --tier $(TIER)
@@ -96,20 +112,16 @@ export: venv trajectories $(if $(REFERENCES_READY),,shared-references)
 	-$(PY) scripts/reference/enrich_phils.py
 	$(PY) scripts/processing/calculate_beluga.py --tier $(TIER)
 	$(PY) scripts/processing/calculate_sortie_durations.py --tier $(TIER)
-	$(PY) scripts/processing/calculate_movements.py --tier $(TIER)
 	$(PY) scripts/processing/calculate_itinerary.py --tier $(TIER)
 	$(PY) scripts/processing/calculate_routes.py --tier $(TIER)
-	$(PY) scripts/processing/calculate_background.py --tier $(TIER)
 	$(PY) scripts/processing/calculate_anomalies.py --tier $(TIER)
 	$(PY) scripts/processing/generate_briefing.py --days 7
 	$(MAKE) reference-reconciliation
 	-$(PY) scripts/processing/calculate_cohorts.py --tier $(TIER)
-	-$(PY) scripts/processing/calculate_replay.py --tier $(TIER)
 	@# Publish the reference-layer JSON so the /reference/ page links resolve.
 	@mkdir -p $(SITE_STATIC_DATA)/reference
 	-cp -f data/reference/airbus/fy-*.json $(SITE_STATIC_DATA)/reference/
 	-cp -f data/reference/airbus/sources.yaml $(SITE_STATIC_DATA)/reference/
-	-cp -f data/reference/toulouse-airport/traffic.json $(SITE_STATIC_DATA)/reference/
 	@mkdir -p $(SITE_STATIC_DATA)/reference/phils
 	-cp -f data/reference/phils/deliveries.json $(SITE_STATIC_DATA)/reference/phils/
 	-cp -f data/reference/airbus/deliveries-annual.json $(SITE_STATIC_DATA)/reference/
@@ -130,7 +142,7 @@ reference-reconciliation:
 economic-brief:
 	$(PY) scripts/economic_brief.py "$(SITE_DIR)"
 
-trajectories: venv
+trajectories: industrial-inputs
 	$(PY) scripts/processing/export_trajectories.py --reuse --tier $(TIER)
 
 aircraft-pages: venv
@@ -157,7 +169,6 @@ build-site: site-params
 
 tier-public: shared-references
 	@for s in $(SITE_IDS); do \
-	  $(MAKE) aggregate TIER=public SITE=$$s || exit 1; \
 	  $(MAKE) export REFERENCES_READY=1 TIER=public SITE=$$s || exit 1; \
 	done
 	@rm -rf dist/public
@@ -167,7 +178,6 @@ tier-public: shared-references
 
 tier-subscriber: shared-references
 	@for s in $(SITE_IDS); do \
-	  $(MAKE) aggregate TIER=subscriber SITE=$$s || exit 1; \
 	  $(MAKE) export REFERENCES_READY=1 TIER=subscriber SITE=$$s || exit 1; \
 	done
 	@rm -rf dist/subscriber

@@ -20,6 +20,7 @@ import polars as pl
 
 import assembly
 import ingest_day
+import industrial_scope
 import siteconfig
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -216,7 +217,10 @@ def process(ds, row, codes, sites, parser, workers=1):
                     folder, _ = sites[code]
                     try:
                         staged = future.result()
+                        # Reduce both temporary files before promoting either.
+                        industrial_scope.filter_pair(staged, staged, code)
                         stats = validate(staged, code, ds)
+                        stats["scope"] = industrial_scope.SCOPE
                     except Exception as exc:
                         error = exc
                         continue
