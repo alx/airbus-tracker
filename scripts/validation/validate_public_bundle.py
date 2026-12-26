@@ -2,8 +2,8 @@
 """Validate a candidate public bundle before it may enter public output.
 
 The rolling release asset (``toulouse-build``) is consumed by two public
-hosts: ``www.girard-davila.net/airbus-tracker/`` (girard-davila.net
-deploy.yml) and ``alx.github.io/airbus-tracker/`` (this repository's
+hosts: ``www.girard-davila.net/airframe-flow/`` (girard-davila.net
+deploy.yml) and ``alx.github.io/airframe-flow/`` (this repository's
 pages.yml via build_pages.py). Neither consumer verifies which edition of
 the data the asset carries, and the publisher (scripts/daily_update.sh)
 currently uploads the subscriber (full-data) tier with gating deferred.

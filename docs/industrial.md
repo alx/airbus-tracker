@@ -81,10 +81,10 @@ A successful workflow run only proves the build published; it proves nothing
 about the edition of data served. Before quoting figures or republishing
 derived data, verify the artifacts on each public host:
 
-1. `<host>/airbus-tracker/<site>/data/release.json` — `tier` must be
+1. `<host>/airframe-flow/<site>/data/release.json` — `tier` must be
    `public` for the public hosts; note the `release` id, `generated_at`,
    `code_commit` and `data_quality`.
-2. `<host>/airbus-tracker/<site>/data/daily.json` — the newest date must be
+2. `<host>/airframe-flow/<site>/data/daily.json` — the newest date must be
    strictly older than the cutoff for the build date (build date − 7 days,
    exclusive, UTC).
 3. Both hosts must report the same release id and tier.

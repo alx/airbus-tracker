@@ -173,7 +173,7 @@ Pages deploy by itself does not prove that new data arrived.
 
 ## GitHub Pages
 
-[The project site](https://alx.github.io/airbus-tracker/) deploys from
+[The project site](https://alx.github.io/airframe-flow/) deploys from
 `.github/workflows/pages.yml` on pushes to main, daily at 05:37 UTC, and on
 manual dispatch. Keep the Pages source set to **GitHub Actions**.
 
@@ -181,7 +181,7 @@ The workflow publishes the rolling multi-site bundle — the portal at the root
 plus one subfolder per site (toulouse/, mirabel/, mobile/) — from the
 `toulouse-build` release in `alx/girard-davila.net`. The bundle is pre-built by
 the pipeline (`make tier-public`); the Pages build only unpacks it, so its
-root-relative `/airbus-tracker/...` links resolve under the project path.
+root-relative `/airframe-flow/...` links resolve under the project path.
 A deploy refreshes the UI immediately. New observations depend on the upstream
 ingest and release job. The pipeline view needs a release containing
 `data/industrial.json`.
@@ -195,7 +195,7 @@ python scripts/build_pages.py toulouse-airbus-monitoring.tar.gz
 ```
 
 The published site is in `dist/pages/`. Check that directory under the
-`/airbus-tracker/` prefix when previewing locally.
+`/airframe-flow/` prefix when previewing locally.
 
 ## Multi-manufacturer research preview
 

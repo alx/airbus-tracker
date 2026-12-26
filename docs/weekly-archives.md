@@ -18,7 +18,7 @@ For a complete publisher rehearsal without upload or dispatch:
 
 The latter updates inventories, ingests missing days and rebuilds both editions. Use the publisher environment with project dependencies. Each site gets its own catalogue:
 
-- dist/public/<site>/weekly/ contains a browsable index.html, index.json with SHA-256 checksums and omitted week starts, and ZIPs named <site>-YYYY-MM-DD.zip by Monday. The deployed path is /airbus-tracker/<site>/weekly/.
+- dist/public/<site>/weekly/ contains a browsable index.html, index.json with SHA-256 checksums and omitted week starts, and ZIPs named <site>-YYYY-MM-DD.zip by Monday. The deployed path is /airframe-flow/<site>/weekly/.
 - dist/weekly-private/<site>/ contains the separate subscriber catalogue. Keep this directory and dist/subscriber outside any public server, CDN origin, Pages artifact and public release. The private directory name alone provides no access control.
 - Each ZIP contains daily.csv, summary.json and LICENSE.txt. The subscriber ZIP adds signals.json with previous-week and four-week comparisons and candidate test aircraft-days per 1,000 area aircraft-days. No raw tracks, identity records, third-party stories or prospective delivery matches are bundled.
 - Counts are aircraft-days. Blank comparisons are JSON null when inputs are missing or a denominator is zero. Beluga applies only at Toulouse. Each week needs all seven days of usable counts. The first partial calendar week is omitted. Regeneration replaces managed catalogues from current inputs, so backfills can change checksums. Retain each first-published vintage privately for backtesting.

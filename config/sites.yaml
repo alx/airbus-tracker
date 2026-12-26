@@ -37,7 +37,7 @@ sites:
     utc_offset_dst: "+02:00"
     programmes: [A320, A330, A350]
     data_dir: data
-    base_path: /airbus-tracker/toulouse/
+    base_path: /airframe-flow/toulouse/
     active: true
     # The Beluga fleet is based at Toulouse; it does not serve the A220 sites.
     beluga: true
@@ -54,7 +54,7 @@ sites:
     utc_offset_dst: "-04:00"
     programmes: [A220]
     data_dir: data/sites/mirabel
-    base_path: /airbus-tracker/mirabel/
+    base_path: /airframe-flow/mirabel/
     # Beluga freighters do not serve the A220 FALs - Toulouse only.
     beluga: false
     # Onboarded 2026-12-20: full-year archive backfilled and verified
@@ -83,7 +83,7 @@ sites:
     # the fleet observed at the site: both families.
     programmes: [A220, A320]
     data_dir: data/sites/mobile
-    base_path: /airbus-tracker/mobile/
+    base_path: /airframe-flow/mobile/
     # Beluga freighters do not serve the A220 FALs - Toulouse only.
     beluga: false
     # Onboarded 2026-12-20: full-year archive backfilled and verified

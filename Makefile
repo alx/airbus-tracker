@@ -71,7 +71,7 @@ SITE_ID := $(shell $(PY) -c "import sys; sys.path.insert(0, 'scripts/processing'
 SITE_IDS := $(shell $(PY) -c "import sys; sys.path.insert(0, 'scripts/processing'); from siteconfig import site_ids; print(' '.join(site_ids()))")
 SITE_STATIC_DATA := $(shell $(PY) -c "import sys; sys.path.insert(0, 'scripts/processing'); from siteconfig import active_site; print(active_site().static_data)")
 PROD_BASE_URL ?= https://girard-davila.net$(SITE_BASE_PATH)
-PORTAL_BASE_URL ?= https://girard-davila.net/airbus-tracker/
+PORTAL_BASE_URL ?= https://girard-davila.net/airframe-flow/
 
 aggregate: venv
 	$(PY) scripts/processing/classify_aircraft.py --tier $(TIER)
